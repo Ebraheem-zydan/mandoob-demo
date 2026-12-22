@@ -80,6 +80,7 @@ function initial() {
   return {
     page: 'home', sel: 0, locSel: 0, routeRep: 'محمد السيد', routeDay: 'النهارده', repSel: 'محمد السيد',
     fRep: 'الكل', fStatus: 'الكل', fMarkaz: 'الكل', cStatus: 'الكل', cMarkaz: 'الكل', range: 150, modal: null,
+    tree: null, mGov: 'كفر الشيخ', del: null,
     review: [
       { rep: 'كريم عادل', cust: 'محل الأمل للمبيدات', area: 'دسوق المدينة', time: 'النهارده 9:10 ص', kind: 'attempt', flags: [['red', 'محاولة مرفوضة: كان بعيد عن العميل بـ850 متر. التطبيق منعه يسجّل']], v: off(0.006, -0.004), c: off(0.0005, 0.0002), photo: false },
       { rep: 'أحمد فتحي', cust: 'الحاج سعيد الشربيني', area: 'الجزيرة · دسوق', time: 'النهارده 10:25 ص', kind: 'flagged', flags: [['', 'الموقع كان ضعيف: الدقة 140 متر بعد محاولتين']], v: off(-0.008, 0.009), c: off(-0.0085, 0.0092), photo: true },
@@ -138,9 +139,17 @@ const TREE = [
     ['دسوق', ['محمد السيد', 'أحمد فتحي'], [['سنهور', 12, []], ['الجزيرة', 8, []], ['دسوق المدينة', 20, ['كريم عادل']]]],
     ['قلين', ['أحمد فتحي'], [['شباس عمير', 9, []], ['شباس الملح', 6, []]]],
     ['مطوبس', ['يوسف حمدي'], [['منية المرشد', 7, ['محمد السيد']], ['الحمراوي', 4, []]]],
-    ['فوه', [], [['المعدية', 5, []]]]
+    ['فوه', [], [['المعدية', 0, []]]]
   ]]
 ];
+// القائمة الموحدة لمراكز مصر (عيّنة للنموذج)
+const NAT = {
+  'كفر الشيخ': ['كفر الشيخ', 'دسوق', 'قلين', 'مطوبس', 'فوه', 'سيدي سالم', 'الحامول', 'بيلا', 'الرياض', 'البرلس', 'سيدي غازي'],
+  'الغربية': ['طنطا', 'المحلة الكبرى', 'كفر الزيات', 'زفتى', 'السنطة', 'قطور', 'بسيون', 'سمنود'],
+  'البحيرة': ['دمنهور', 'كفر الدوار', 'إيتاي البارود', 'أبو حمص', 'حوش عيسى', 'كوم حمادة', 'الدلنجات', 'شبراخيت'],
+  'الدقهلية': ['المنصورة', 'طلخا', 'ميت غمر', 'أجا', 'السنبلاوين', 'دكرنس', 'شربين', 'بلقاس']
+};
+const custCount = (m) => m[2].reduce((s, a) => s + a[1], 0);
 
 const PAGES = [
   ['home', 'الرئيسية'], ['review', 'المراجعة'], ['locs', 'مواقع العملاء'], ['reqs', 'طلبات المناطق'], ['route', 'خط السير'],
@@ -266,9 +275,13 @@ const PG = {
     ${rows.map((c) => `<tr><td>${esc(c[0])}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td><td><span class="badge ${c[6]}">${c[5]}</span></td></tr>`).join('') || '<tr><td colspan="6" class="empty">مفيش عملاء بالفلاتر دي</td></tr>'}
     </tbody></table></div>`;
   },
-  areas: () => `<div class="row" style="justify-content:space-between"><div><h1>المناطق</h1><p class="sub">جنب كل مكان المناديب اللي ليهم صلاحية عليه</p></div><button class="btn2" data-act="toast" data-arg="في التطبيق الحقيقي هتختار المركز وتكتب اسم المنطقة">+ منطقة جديدة</button></div>
-    <div class="tree">${TREE.map((g) => `<div class="tnode" style="background:#1B5E20;color:#fff;border:0"><b>محافظة ${g[0]}</b></div>
-      ${g[1].map((m) => `<div class="tnode" style="margin-inline-start:24px"><b>مركز ${m[0]}</b><span>${m[1].map((r) => `<span class="chip">${r}</span>`).join(' ') || '<span class="note">مفيش مندوب على المركز كله</span>'}</span></div>
+  areas: () => `<div class="row" style="justify-content:space-between"><div><h1>المناطق</h1><p class="sub">المراكز اللي شركتك شغالة فيها، وجنب كل مكان المناديب اللي ليهم صلاحية عليه</p></div>
+    <div class="row"><button class="btn" data-act="addmarkaz">+ مركز</button><button class="btn2" data-act="toast" data-arg="في التطبيق الحقيقي هتختار المركز وتكتب اسم المنطقة">+ منطقة جديدة</button></div></div>
+    <div class="tree">${S.tree.map((g, gi) => `<div class="tnode" style="background:#1B5E20;color:#fff;border:0"><b>محافظة ${g[0]}</b></div>
+      ${g[1].length ? '' : '<div class="tnode note" style="margin-inline-start:24px">مفيش مراكز في المحافظة دي</div>'}
+      ${g[1].map((m, mi) => `<div class="tnode" style="margin-inline-start:24px"><span><b>مركز ${m[0]}</b> <span class="note">· ${custCount(m)} عميل</span></span>
+        <span class="row">${m[1].map((r) => `<span class="chip">${r}</span>`).join(' ') || '<span class="note">مفيش مندوب على المركز كله</span>'}
+        <button class="btn2 red sm" data-act="delmarkaz" data-arg="${gi},${mi}" aria-label="حذف مركز ${m[0]}">حذف</button></span></div>
         ${m[2].map((a) => { const covered = m[1].length || a[2].length; return `<div class="tnode" style="margin-inline-start:48px;${covered ? '' : 'border:2px solid #B91C1C;background:#FFF8F8'}">
           <span>${a[0]} <span class="note">· ${a[1]} عميل</span></span>
           <span>${a[2].map((r) => `<span class="chip">${r}</span>`).join(' ')}${covered ? (m[1].length && !a[2].length ? '<span class="note">من المركز</span>' : '') : '<b style="color:#B91C1C">مفيش ولا مندوب، العملاء دول محدش شايفهم</b>'}</span></div>`; }).join('')}`).join('')}`).join('')}</div>`,
@@ -293,7 +306,40 @@ const PG = {
     <div><button class="btn" data-act="toast" data-arg="اتحفظ">احفظ</button></div></div>`
 };
 
+const MODALS = {
+  addMarkaz: () => {
+    const g = S.tree.find((x) => x[0] === S.mGov);
+    const have = g ? g[1].map((m) => m[0]) : [];
+    const free = NAT[S.mGov].filter((n) => !have.includes(n));
+    return `<div class="modal"><div><h2>إضافة مركز لشركتك</h2>
+      <p class="note" style="margin:0">اختار من قائمة مراكز مصر. المراكز اللي عندك أصلاً مش هتظهر.</p>
+      <label class="lbl" for="mg">المحافظة</label><select id="mg" class="field" data-model="mGov">${Object.keys(NAT).map((n) => `<option ${n === S.mGov ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      ${free.length ? `<label class="lbl" for="mk">المركز أو المدينة</label><select id="mk" class="field">${free.map((n) => `<option>${n}</option>`).join('')}</select>
+      <div class="row"><button class="btn" data-act="doaddmarkaz">أضف المركز</button><button class="btn2" data-act="closemodal">إلغاء</button></div>`
+      : `<div class="empty">كل مراكز المحافظة دي عندك</div><div class="row"><button class="btn2" data-act="closemodal">رجوع</button></div>`}</div></div>`;
+  },
+  cantDel: () => {
+    const m = S.tree[S.del[0]][1][S.del[1]];
+    return `<div class="modal"><div><h2>مينفعش تحذف مركز ${m[0]}</h2>
+      <div class="flag red">المركز ده فيه ${custCount(m)} عميل.</div>
+      <p style="margin:0;line-height:1.8">عشان محدش يمسح عملاء بالغلط، انقل العملاء دول لمركز تاني أو أرشفهم من شاشة العملاء الأول، وبعدها احذف المركز.</p>
+      <div class="row"><button class="btn" data-act="page" data-arg="custs">روح للعملاء</button><button class="btn2" data-act="closemodal">رجوع</button></div></div></div>`;
+  },
+  confirmDel: () => {
+    const m = S.tree[S.del[0]][1][S.del[1]];
+    const names = [m[0], ...m[2].map((a) => a[0])];
+    const reps = Object.keys(S.terr).filter((r) => S.terr[r].some((t) => names.includes(t[1])));
+    return `<div class="modal"><div><h2>تحذف مركز ${m[0]}؟</h2>
+      <p style="margin:0;line-height:1.8">المركز مفيهوش عملاء. لما تحذفه:</p>
+      <ul style="margin:0;line-height:1.9">${m[2].length ? `<li>مناطقه (${m[2].map((a) => a[0]).join('، ')}) هتتمسح معاه</li>` : ''}
+        <li>${reps.length ? `صلاحية ${reps.join(' و')} عليه هتتسحب` : 'مفيش مناديب ليهم صلاحية عليه'}</li>
+        <li>أي طلب مستني على المركز ده هيترفض</li></ul>
+      <div class="row"><button class="btn red" data-act="dodelmarkaz">أيوه، احذف</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>`;
+  }
+};
+
 function render() {
+  if (!S.tree) S.tree = JSON.parse(JSON.stringify(TREE));
   const counts = { review: S.review.length, locs: S.locs.length, reqs: S.reqs.length };
   document.getElementById('side').innerHTML = `<div class="brand">[اسم التطبيق]<div class="note" style="font-weight:600">شركة [اسم الشركة]</div></div>` +
     PAGES.map((p) => `<button class="nav ${S.page === p[0] ? 'on' : ''}" data-act="page" data-arg="${p[0]}"><span>${p[1]}</span>${counts[p[0]] ? `<span class="count">${counts[p[0]]}</span>` : ''}</button>`).join('');
@@ -306,12 +352,12 @@ function render() {
     <div class="tbl"><table><thead><tr><th>الصف</th><th>المشكلة</th></tr></thead><tbody>
       <tr><td>14</td><td>المركز "دسوك" مش موجود. تقصد "دسوق"؟</td></tr><tr><td>52</td><td>اسم العميل فاضي</td></tr><tr><td>98</td><td>النوع لازم يبقى تاجر أو مزرعة</td></tr></tbody></table></div>
     <p class="note" style="margin:0">الصفوف اللي فيها غلط مش هتترفع. صلّحها في الملف وارفعه تاني.</p>
-    <div class="row"><button class="btn" data-act="doupload">ارفع الـ117 صف</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>` : '';
+    <div class="row"><button class="btn" data-act="doupload">ارفع الـ117 صف</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>` : MODALS[S.modal] ? MODALS[S.modal]() : '';
   buildMaps();
 }
 
 const ACT = {
-  page: (a) => set({ page: a }), sel: (a) => set({ sel: Number(a) }), locsel: (a) => set({ locSel: Number(a) }),
+  page: (a) => set({ page: a, modal: null }), sel: (a) => set({ sel: Number(a) }), locsel: (a) => set({ locSel: Number(a) }),
   route: (a) => set({ page: 'route', routeRep: a }), rep: (a) => set({ repSel: a }), toast: (a) => toast(a),
   decide: (a) => {
     const note = document.getElementById('tonote').value.trim();
@@ -325,6 +371,24 @@ const ACT = {
   reqno: (a) => { const r = S.reqs.splice(Number(a), 1)[0]; render(); toast(`الطلب اترفض، و${r.rep} هيشوف الرفض`); },
   unterr: (a) => { const x = S.terr[S.repSel].splice(Number(a), 1)[0]; render(); toast(`اتسحبت صلاحية ${x[0]} ${x[1]} من ${S.repSel}`); },
   addterr: () => { const l = document.getElementById('tl').value, p = document.getElementById('tp').value; S.terr[S.repSel].push([l, p, 'كفر الشيخ']); render(); toast(`${S.repSel} بقى يشوف عملاء ${l} ${p}`); },
+  addmarkaz: () => set({ modal: 'addMarkaz' }),
+  doaddmarkaz: () => {
+    const gov = S.mGov, name = document.getElementById('mk').value;
+    let g = S.tree.find((x) => x[0] === gov);
+    if (!g) { g = [gov, []]; S.tree.push(g); }
+    g[1].push([name, [], []]);
+    set({ modal: null }); toast(`مركز ${name} اتضاف لشركتك. ضيف له مناطق ووزّعه على المناديب`);
+  },
+  delmarkaz: (a) => { const [gi, mi] = a.split(',').map(Number); set({ del: [gi, mi], modal: custCount(S.tree[gi][1][mi]) ? 'cantDel' : 'confirmDel' }); },
+  dodelmarkaz: () => {
+    const [gi, mi] = S.del; const m = S.tree[gi][1].splice(mi, 1)[0];
+    const names = [m[0], ...m[2].map((a) => a[0])];
+    let pulled = 0;
+    for (const r in S.terr) { const before = S.terr[r].length; S.terr[r] = S.terr[r].filter((t) => !names.includes(t[1])); pulled += before - S.terr[r].length; }
+    const reqsBefore = S.reqs.length; S.reqs = S.reqs.filter((q) => !names.includes(q.place));
+    set({ modal: null, del: null });
+    toast(`مركز ${m[0]} اتحذف` + (pulled ? `، واتسحبت ${pulled} صلاحية من المناديب` : '') + (reqsBefore > S.reqs.length ? '، واترفضت الطلبات عليه' : ''));
+  },
   upload: () => set({ modal: 'upload' }), closemodal: () => set({ modal: null }),
   doupload: () => { set({ modal: null }); toast('اترفع 117 عميل، واتعملت 5 مناطق جديدة'); }
 };
