@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نموذج لوحة المدير</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#F4F5F2;font-family:Cairo,system-ui,sans-serif;color:#111;font-size:15px}
+button,input,select,textarea{font-family:inherit;font-size:15px}
+.wrap{display:flex;flex-wrap:wrap;min-height:100vh}
+aside{flex:1 1 220px;max-width:240px;background:#fff;border-inline-end:1px solid #E0E0E0;padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+@media (max-width:760px){aside{max-width:none;flex-basis:100%;flex-direction:row;flex-wrap:wrap}}
+.brand{font-weight:700;font-size:18px;padding:4px 10px 14px;color:#1B5E20}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:#222;font-weight:600;cursor:pointer;text-align:start}
+.nav:hover{background:#F0F3EE}.nav.on{background:#E8F3EA;color:#1B5E20}
+.count{min-width:24px;padding:0 7px;border-radius:999px;background:#B91C1C;color:#fff;font-size:13px;font-weight:700;text-align:center}
+main{flex:999 1 560px;min-width:0;padding:24px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:24px}h2{margin:0;font-size:18px}
+.sub{color:#555;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.kpi{background:#fff;border:1px solid #DDD;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:start}
+.kpi:hover{border-color:#1B5E20}
+.kpi b{font-size:34px;line-height:1}
+.panel{background:#fff;border:1px solid #DDD;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;align-items:start}
+.split{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.split>.listcol{flex:1 1 260px;max-width:320px;display:flex;flex-direction:column;gap:8px}
+.split>.detail{flex:999 1 380px;min-width:0}
+@media (max-width:760px){.split>.listcol{max-width:none}}
+.item{display:flex;flex-direction:column;gap:4px;width:100%;text-align:start;background:#fff;border:1.5px solid #DDD;border-radius:12px;padding:12px;cursor:pointer;color:#111}
+.item.on{border-color:#1B5E20;box-shadow:0 0 0 2px #1B5E20 inset}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid #EEE;white-space:nowrap}
+th{font-size:13px;color:#555;font-weight:700;background:#FAFAF8}
+tr.click{cursor:pointer}tr.click:hover td{background:#F6FAF5}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.ok{background:#E8F3EA;color:#1B5E20}.wait{background:#FFF4D6;color:#6B4500}.bad{background:#FDECEC;color:#B91C1C}.none{background:#EEE;color:#333}
+.flag{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:#FFF4D6;color:#5C3B00;font-weight:600}
+.flag.red{background:#FDECEC;color:#B91C1C}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#1B5E20;color:#fff;font-weight:700;cursor:pointer}
+.btn.red{background:#B91C1C}
+.btn2{min-height:44px;padding:0 18px;border:2px solid #1B5E20;border-radius:10px;background:#fff;color:#1B5E20;font-weight:700;cursor:pointer}
+.btn2.red{border-color:#B91C1C;color:#B91C1C}
+.sm{min-height:36px;padding:0 12px;font-size:14px}
+.field{min-height:44px;border:1.5px solid #9A9A9A;border-radius:10px;padding:8px 12px;background:#fff;color:#111;width:100%}
+.lbl{font-weight:600;font-size:14px;color:#333}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap}.filters .field{width:auto;min-width:150px}
+.map{height:340px;border-radius:12px;border:1px solid #DDD;background:#E7ECE4;display:flex;align-items:center;justify-content:center;color:#555}
+.photo{border-radius:12px;background:#D9DDD6;display:flex;align-items:center;justify-content:center;color:#444;font-size:14px;text-align:center}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#E8F3EA;color:#1B5E20;font-size:13px;font-weight:700}
+.tree{display:flex;flex-direction:column;gap:6px}
+.tnode{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #E2E2E2}
+.empty{color:#555;text-align:center;padding:32px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:2000;display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:1500;padding:16px}
+.modal>div{background:#fff;border-radius:16px;padding:20px;max-width:560px;width:100%;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+.note{font-size:13px;color:#555}
+</style>
+</head>
+<body>
+<div class="wrap"><aside id="side"></aside><main id="main"></main></div>
+<div id="toast" role="status"></div>
+<div id="modal"></div>
+<script>
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const C0 = [31.1325, 30.6450];
+const off = (a, b) => [C0[0] + a, C0[1] + b];
+const REPS = ['محمد السيد', 'أحمد فتحي', 'كريم عادل', 'يوسف حمدي'];
+
+function initial() {
+  return {
+    page: 'home', sel: 0, locSel: 0, routeRep: 'محمد السيد', routeDay: 'النهارده', repSel: 'محمد السيد',
+    fRep: 'الكل', fStatus: 'الكل', fMarkaz: 'الكل', cStatus: 'الكل', cMarkaz: 'الكل', range: 150, modal: null,
+    review: [
+      { rep: 'كريم عادل', cust: 'محل الأمل للمبيدات', area: 'دسوق المدينة', time: 'النهارده 9:10 ص', kind: 'attempt', flags: [['red', 'محاولة مرفوضة: كان بعيد عن العميل بـ850 متر. التطبيق منعه يسجّل']], v: off(0.006, -0.004), c: off(0.0005, 0.0002), photo: false },
+      { rep: 'أحمد فتحي', cust: 'الحاج سعيد الشربيني', area: 'الجزيرة · دسوق', time: 'النهارده 10:25 ص', kind: 'flagged', flags: [['', 'الموقع كان ضعيف: الدقة 140 متر بعد محاولتين']], v: off(-0.008, 0.009), c: off(-0.0085, 0.0092), photo: true },
+      { rep: 'محمد السيد', cust: 'مزرعة الصفا', area: 'سنهور · دسوق', time: 'النهارده 11:40 ص', kind: 'flagged', flags: [['', 'الصورة متصوّرة قبل الزيارة بـ55 دقيقة']], v: off(0.014, 0.012), c: off(0.0141, 0.0122), photo: true },
+      { rep: 'يوسف حمدي', cust: 'محل البركة', area: 'منية المرشد · مطوبس', time: 'امبارح 4:15 م', kind: 'flagged', flags: [['', 'ساعة التليفون مختلفة عن الساعة الحقيقية بـ25 دقيقة'], ['', 'اترفعت بعد 30 ساعة من تسجيلها']], v: off(0.05, -0.03), c: off(0.0502, -0.0301), photo: true },
+      { rep: 'محمد السيد', cust: 'الحاج رضا عوض', area: 'الجزيرة · دسوق', time: 'النهارده 12:05 م', kind: 'flagged', flags: [['red', 'سرعة مستحيلة: 14 كيلو في 6 دقايق من الزيارة اللي قبلها']], v: off(-0.01, 0.006), c: off(-0.0101, 0.0062), photo: true }
+    ],
+    locs: [
+      { cust: 'مزرعة أبو سليمان', isNew: false, area: 'سنهور', markaz: 'دسوق', gov: 'كفر الشيخ', rep: 'محمد السيد', time: 'النهارده 9:45 ص', acc: '18 متر', p: off(0.012, 0.01) },
+      { cust: 'محل النور للأسمدة', isNew: true, area: 'منية المرشد', markaz: 'مطوبس', gov: 'كفر الشيخ', rep: 'يوسف حمدي', time: 'النهارده 11:00 ص', acc: '9 متر', p: off(0.048, -0.028) }
+    ],
+    reqs: [
+      { rep: 'محمد السيد', level: 'مركز', place: 'قلين', parent: 'كفر الشيخ', count: 34, others: ['أحمد فتحي'], reason: 'عندي تجار هناك بعرفهم', rejecting: false },
+      { rep: 'يوسف حمدي', level: 'منطقة', place: 'شباس الملح', parent: 'مركز قلين', count: 6, others: [], reason: '', rejecting: false }
+    ],
+    terr: {
+      'محمد السيد': [['مركز', 'دسوق', 'كفر الشيخ'], ['منطقة', 'منية المرشد', 'مطوبس']],
+      'أحمد فتحي': [['مركز', 'دسوق', 'كفر الشيخ'], ['مركز', 'قلين', 'كفر الشيخ']],
+      'كريم عادل': [['منطقة', 'دسوق المدينة', 'دسوق']],
+      'يوسف حمدي': [['مركز', 'مطوبس', 'كفر الشيخ']]
+    }
+  };
+}
+let S = initial();
+const set = (o) => { Object.assign(S, o); render(); };
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 2600); }
+
+const VISITS = [
+  ['محمد السيد', 'الحاج محمود عبد الفتاح', 'سنهور', 'دسوق', '8:50 ص', 'اتقبلت', 'ok', off(0.003, 0.002)],
+  ['محمد السيد', 'مزرعة أبو سليمان', 'سنهور', 'دسوق', '9:45 ص', 'مشكوك فيها', 'wait', off(0.012, 0.01)],
+  ['محمد السيد', 'مزرعة الصفا', 'سنهور', 'دسوق', '11:40 ص', 'مشكوك فيها', 'wait', off(0.014, 0.012)],
+  ['محمد السيد', 'الحاج رضا عوض', 'الجزيرة', 'دسوق', '12:05 م', 'مشكوك فيها', 'wait', off(-0.01, 0.006)],
+  ['محمد السيد', 'محل الفلاح', 'دسوق المدينة', 'دسوق', '1:30 م', 'اتقبلت', 'ok', off(-0.002, -0.004)],
+  ['أحمد فتحي', 'الحاج سعيد الشربيني', 'الجزيرة', 'دسوق', '10:25 ص', 'مشكوك فيها', 'wait', off(-0.008, 0.009)],
+  ['أحمد فتحي', 'مزرعة الأمل', 'الجزيرة', 'دسوق', '11:15 ص', 'اتقبلت', 'ok', off(-0.012, 0.004)],
+  ['أحمد فتحي', 'محل الخير', 'شباس عمير', 'قلين', '1:00 م', 'اتقبلت', 'ok', off(-0.04, 0.03)],
+  ['كريم عادل', 'محل الأمل للمبيدات', 'دسوق المدينة', 'دسوق', '9:10 ص', 'مرفوضة', 'bad', off(0.006, -0.004)],
+  ['كريم عادل', 'محل السلام', 'دسوق المدينة', 'دسوق', '10:00 ص', 'اتقبلت', 'ok', off(0.001, -0.006)],
+  ['يوسف حمدي', 'محل النور للأسمدة', 'منية المرشد', 'مطوبس', '11:00 ص', 'مشكوك فيها', 'wait', off(0.048, -0.028)],
+  ['يوسف حمدي', 'الحاج عبده سالم', 'منية المرشد', 'مطوبس', '12:20 م', 'اتقبلت', 'ok', off(0.052, -0.026)]
+];
+const CUSTS = [
+  ['الحاج محمود عبد الفتاح', 'تاجر', 'كفر الشيخ', 'دسوق', 'سنهور', 'معتمد', 'ok'],
+  ['مزرعة أبو سليمان', 'مزرعة', 'كفر الشيخ', 'دسوق', 'سنهور', 'موقع مستني موافقة', 'wait'],
+  ['مزرعة الصفا', 'مزرعة', 'كفر الشيخ', 'دسوق', 'سنهور', 'معتمد', 'ok'],
+  ['محل الأمل للمبيدات', 'تاجر', 'كفر الشيخ', 'دسوق', 'دسوق المدينة', 'معتمد', 'ok'],
+  ['الحاج سعيد الشربيني', 'تاجر', 'كفر الشيخ', 'دسوق', 'الجزيرة', 'معتمد', 'ok'],
+  ['الحاج رضا عوض', 'تاجر', 'كفر الشيخ', 'دسوق', 'الجزيرة', 'من غير موقع', 'none'],
+  ['محل الخير', 'تاجر', 'كفر الشيخ', 'قلين', 'شباس عمير', 'معتمد', 'ok'],
+  ['محل البركة', 'تاجر', 'كفر الشيخ', 'مطوبس', 'منية المرشد', 'معتمد', 'ok'],
+  ['محل النور للأسمدة', 'تاجر', 'كفر الشيخ', 'مطوبس', 'منية المرشد', 'موقع مستني موافقة', 'wait'],
+  ['مزرعة الحاج فوزي', 'مزرعة', 'كفر الشيخ', 'قلين', 'شباس الملح', 'من غير موقع', 'none']
+];
+const TREE = [
+  ['كفر الشيخ', [
+    ['دسوق', ['محمد السيد', 'أحمد فتحي'], [['سنهور', 12, []], ['الجزيرة', 8, []], ['دسوق المدينة', 20, ['كريم عادل']]]],
+    ['قلين', ['أحمد فتحي'], [['شباس عمير', 9, []], ['شباس الملح', 6, []]]],
+    ['مطوبس', ['يوسف حمدي'], [['منية المرشد', 7, ['محمد السيد']], ['الحمراوي', 4, []]]],
+    ['فوه', [], [['المعدية', 5, []]]]
+  ]]
+];
+
+const PAGES = [
+  ['home', 'الرئيسية'], ['review', 'المراجعة'], ['locs', 'مواقع العملاء'], ['reqs', 'طلبات المناطق'], ['route', 'خط السير'],
+  ['visits', 'الزيارات'], ['custs', 'العملاء'], ['areas', 'المناطق'], ['reps', 'المناديب'], ['settings', 'الإعدادات']
+];
+const MAPS = {};
+let mapSeq = 0;
+function mapBox(spec, h) { const id = 'm' + (++mapSeq); MAPS[id] = spec; return `<div class="map" id="${id}" data-map="${id}" style="height:${h || 340}px">الخريطة محتاجة نت</div>`; }
+const COLORS = { ok: '#1B5E20', wait: '#C77700', bad: '#B91C1C', cust: '#1F4FB5', none: '#666' };
+function buildMaps() {
+  if (typeof L === 'undefined') return;
+  document.querySelectorAll('[data-map]').forEach((el) => {
+    const sp = MAPS[el.dataset.map]; el.textContent = '';
+    const m = L.map(el, { scrollWheelZoom: false }).setView(sp.center || C0, sp.zoom || 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+    const pts = [];
+    if (sp.line) L.polyline(sp.line, { color: '#1B5E20', weight: 3, dashArray: '6 6' }).addTo(m);
+    if (sp.circle) L.circle(sp.circle[0], { radius: sp.circle[1], color: '#1F4FB5', weight: 1, fillOpacity: 0.08 }).addTo(m);
+    (sp.markers || []).forEach((k) => {
+      pts.push(k.ll);
+      const mk = k.num
+        ? L.marker(k.ll, { icon: L.divIcon({ className: '', html: `<div style="width:26px;height:26px;border-radius:50%;background:${COLORS[k.tone]};color:#fff;font:700 13px Cairo;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)">${k.num}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) })
+        : L.circleMarker(k.ll, { radius: 9, color: '#fff', weight: 2, fillColor: COLORS[k.tone], fillOpacity: 1 });
+      mk.addTo(m); if (k.label) mk.bindTooltip(k.label, { direction: 'top' });
+    });
+    const fit = () => { m.invalidateSize(); if (sp.fit && pts.length > 1) m.fitBounds(pts, { padding: [40, 40], maxZoom: 16 }); };
+    fit(); setTimeout(fit, 250);
+  });
+}
+
+const toneOf = (k) => k === 'attempt' ? 'bad' : 'wait';
+const PG = {
+  home: () => {
+    const byRep = REPS.map((r) => { const vs = VISITS.filter((v) => v[0] === r); return [r, vs.length, vs.filter((v) => v[6] !== 'ok').length]; });
+    return `<div><h1>صباح الخير</h1><p class="sub">النهارده، الاتنين 22 ديسمبر</p></div>
+    <div class="cards">
+      <button class="kpi" data-act="page" data-arg="review"><span>زيارات محتاجة مراجعة</span><b style="color:#B91C1C">${S.review.length}</b></button>
+      <button class="kpi" data-act="page" data-arg="locs"><span>مواقع عملاء مستنية موافقة</span><b style="color:#6B4500">${S.locs.length}</b></button>
+      <button class="kpi" data-act="page" data-arg="reqs"><span>طلبات مناطق</span><b style="color:#1F4FB5">${S.reqs.length}</b></button>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h2>المناديب النهارده</h2><div class="tbl"><table><thead><tr><th>المندوب</th><th>الزيارات</th><th>مشكوك فيها</th><th></th></tr></thead><tbody>
+        ${byRep.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2] ? `<span class="badge wait">${r[2]}</span>` : '0'}</td><td><button class="btn2 sm" data-act="route" data-arg="${r[0]}">خط السير</button></td></tr>`).join('')}
+      </tbody></table></div></div>
+      <div class="panel"><h2>زيارات النهارده على الخريطة</h2>${mapBox({ fit: true, markers: VISITS.map((v) => ({ ll: v[7], tone: v[6], label: v[0] + ' · ' + v[1] + ' · ' + v[4] })) })}
+      <div class="row note"><span class="badge ok">اتقبلت</span><span class="badge wait">مشكوك فيها</span><span class="badge bad">مرفوضة</span></div></div>
+    </div>`;
+  },
+  review: () => {
+    if (!S.review.length) return `<h1>المراجعة</h1><div class="panel empty">مفيش زيارات محتاجة مراجعة. كله تمام.</div>`;
+    const i = Math.min(S.sel, S.review.length - 1); const r = S.review[i];
+    const dist = r.kind === 'attempt' ? '850 متر' : (r.flags[0][1].includes('ضعيف') ? '35 متر' : '20 متر');
+    return `<div><h1>المراجعة</h1><p class="sub">${S.review.length} زيارات ومحاولات محتاجة قرارك</p></div>
+    <div class="split"><div class="listcol">${S.review.map((x, j) => `<button class="item ${j === i ? 'on' : ''}" data-act="sel" data-arg="${j}">
+      <div class="row" style="justify-content:space-between"><b>${esc(x.cust)}</b><span class="badge ${toneOf(x.kind)}">${x.kind === 'attempt' ? 'محاولة مرفوضة' : 'مشكوك فيها'}</span></div>
+      <span class="note">${esc(x.rep)} · ${esc(x.time)}</span></button>`).join('')}</div>
+    <div class="detail panel">
+      <div class="row" style="justify-content:space-between"><div><h2>${esc(r.cust)}</h2><span class="note">${esc(r.area)} · ${esc(r.rep)} · ${esc(r.time)}</span></div><span class="note">المسافة من العميل: <b>${dist}</b></span></div>
+      ${r.flags.map((f) => `<div class="flag ${f[0]}">⚑ ${esc(f[1])}</div>`).join('')}
+      <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+        <div style="display:flex;flex-direction:column;gap:6px"><span class="lbl">صورة الزيارة</span><div class="photo" style="height:240px">${r.photo ? 'صورة الزيارة' : 'مفيش صورة: التطبيق منعه قبل التصوير'}</div></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><span class="lbl">مكان الزيارة (أخضر) وموقع العميل (أزرق) ونطاق ${S.range} متر</span>
+        ${mapBox({ fit: true, circle: [r.c, S.range], markers: [{ ll: r.c, tone: 'cust', label: 'موقع العميل' }, { ll: r.v, tone: r.kind === 'attempt' ? 'bad' : 'ok', label: 'مكان الزيارة' }] }, 240)}</div>
+      </div>
+      <span class="lbl">آخر 3 صور لنفس العميل</span>
+      <div class="photos"><div class="photo" style="height:90px">من 5 أيام</div><div class="photo" style="height:90px">من 12 يوم</div><div class="photo" style="height:90px">من 20 يوم</div></div>
+      <label class="lbl" for="why">السبب (ليك إنت بس، ومش بيظهر للمندوب)</label>
+      <textarea id="why" class="field" rows="2" placeholder="مثلاً: الصورة شبه صورة الأسبوع اللي فات"></textarea>
+      <label class="lbl" for="tonote">ملحوظة للمندوب (بتظهر له في التطبيق)</label>
+      <textarea id="tonote" class="field" rows="2" placeholder="مثلاً: المرة الجاية صوّر اليافطة"></textarea>
+      <div class="row"><button class="btn" data-act="decide" data-arg="accept">قبول الزيارة</button><button class="btn red" data-act="decide" data-arg="reject">رفض الزيارة</button></div>
+    </div></div>`;
+  },
+  locs: () => {
+    if (!S.locs.length) return `<h1>مواقع العملاء</h1><div class="panel empty">مفيش مواقع مستنية موافقة.</div>`;
+    const i = Math.min(S.locSel, S.locs.length - 1); const l = S.locs[i];
+    return `<div><h1>مواقع العملاء</h1><p class="sub">مواقع اقترحها المناديب في أول زيارة، أو عملاء جداد</p></div>
+    <div class="split"><div class="listcol">${S.locs.map((x, j) => `<button class="item ${j === i ? 'on' : ''}" data-act="locsel" data-arg="${j}">
+      <div class="row" style="justify-content:space-between"><b>${esc(x.cust)}</b>${x.isNew ? '<span class="badge wait">عميل جديد</span>' : ''}</div>
+      <span class="note">${esc(x.area)} · ${esc(x.markaz)} · ${esc(x.rep)}</span></button>`).join('')}</div>
+    <div class="detail panel"><h2>${esc(l.cust)}</h2>
+      <span class="note">المحافظة: ${esc(l.gov)} · المركز: ${esc(l.markaz)} · المنطقة: ${esc(l.area)}</span>
+      <span class="note">اقترحه ${esc(l.rep)} · ${esc(l.time)} · الدقة ${esc(l.acc)}</span>
+      <div class="flag" style="background:#EEF3FB;color:#1F3F80">اتأكد إن النقطة دي فعلاً في ${esc(l.area)}، وإن الصورة شكلها مكان العميل</div>
+      <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+        ${mapBox({ center: l.p, zoom: 16, markers: [{ ll: l.p, tone: 'cust', label: 'الموقع المقترح' }] }, 260)}
+        <div class="photo" style="height:260px">صورة الزيارة</div></div>
+      <div class="row"><button class="btn" data-act="loc" data-arg="ok">موافقة على الموقع</button><button class="btn2 red" data-act="loc" data-arg="no">رفض الموقع</button></div>
+      <p class="note" style="margin:0">لو رفضت، العميل بيرجع "من غير موقع"، والزيارات اللي اتعملت على الموقع ده بتتعلّم.</p></div></div>`;
+  },
+  reqs: () => `<div><h1>طلبات المناطق</h1><p class="sub">المندوب مش بيشوف أي عميل في المكان غير بعد موافقتك</p></div>
+    <div class="panel">${S.reqs.length ? `<div class="tbl"><table><thead><tr><th>المندوب</th><th>طالب</th><th>عدد العملاء فيه</th><th>مناديب تانيين ليهم نفس المكان</th><th>السبب</th><th></th></tr></thead><tbody>
+    ${S.reqs.map((r, j) => `<tr><td>${esc(r.rep)}</td><td><b>${r.level} ${esc(r.place)}</b><div class="note">${esc(r.parent)}</div></td><td>${r.count}</td>
+      <td>${r.others.length ? r.others.map((o) => `<span class="chip">${esc(o)}</span>`).join(' ') : '<span class="note">مفيش</span>'}</td><td style="white-space:normal">${esc(r.reason) || '<span class="note">من غير سبب</span>'}</td>
+      <td>${r.rejecting ? `<div class="row"><input class="field" id="rj${j}" placeholder="سبب الرفض (لو حابب)" style="width:200px"><button class="btn red sm" data-act="reqno" data-arg="${j}">ارفض</button><button class="btn2 sm" data-act="reqcancel" data-arg="${j}">رجوع</button></div>`
+        : `<div class="row"><button class="btn sm" data-act="reqok" data-arg="${j}">موافقة</button><button class="btn2 red sm" data-act="reqrej" data-arg="${j}">رفض</button></div>`}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty">مفيش طلبات مستنية.</div>'}</div>`,
+  route: () => {
+    const vs = VISITS.filter((v) => v[0] === S.routeRep);
+    const sel = (id, opts, cur, model) => `<select id="${id}" class="field" data-model="${model}">${opts.map((o) => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+    return `<div><h1>خط السير</h1><p class="sub">نقط الزيارات بس بالترتيب، مش تتبع طول اليوم</p></div>
+    <div class="filters">${sel('rr', REPS, S.routeRep, 'routeRep')}${sel('rd', ['النهارده', 'امبارح'], S.routeDay, 'routeDay')}</div>
+    <div class="grid2"><div class="panel">${mapBox({ fit: true, line: vs.map((v) => v[7]), markers: vs.map((v, i) => ({ ll: v[7], tone: v[6], num: i + 1, label: v[1] + ' · ' + v[4] })) }, 420)}</div>
+    <div class="panel"><div class="tbl"><table><thead><tr><th>#</th><th>العميل</th><th>الوقت</th><th>من اللي قبلها</th><th>الحالة</th></tr></thead><tbody>
+    ${vs.map((v, i) => `<tr><td>${i + 1}</td><td>${esc(v[1])}<div class="note">${esc(v[2])}</div></td><td>${v[4]}</td><td>${i ? ['2.1 كم · 45 د', '1.4 كم · 30 د', '3.0 كم · 25 د', '1.8 كم · 85 د'][(i - 1) % 4] : '<span class="note">أول زيارة</span>'}</td><td><span class="badge ${v[6]}">${v[5]}</span></td></tr>`).join('')}
+    </tbody></table></div></div></div>`;
+  },
+  visits: () => {
+    const rows = VISITS.filter((v) => (S.fRep === 'الكل' || v[0] === S.fRep) && (S.fStatus === 'الكل' || v[5] === S.fStatus) && (S.fMarkaz === 'الكل' || v[3] === S.fMarkaz));
+    const sel = (id, opts, cur, model, label) => `<select id="${id}" class="field" data-model="${model}" aria-label="${label}">${opts.map((o) => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+    return `<div><h1>الزيارات</h1></div><div class="filters"><select class="field" aria-label="التاريخ"><option>النهارده</option><option>امبارح</option><option>آخر 7 أيام</option></select>
+      ${sel('f1', ['الكل', ...REPS], S.fRep, 'fRep', 'المندوب')}${sel('f2', ['الكل', 'اتقبلت', 'مشكوك فيها', 'مرفوضة'], S.fStatus, 'fStatus', 'الحالة')}${sel('f3', ['الكل', 'دسوق', 'قلين', 'مطوبس'], S.fMarkaz, 'fMarkaz', 'المركز')}</div>
+    <div class="panel tbl"><table><thead><tr><th>الوقت</th><th>المندوب</th><th>العميل</th><th>المنطقة</th><th>المركز</th><th>الحالة</th></tr></thead><tbody>
+    ${rows.map((v) => `<tr><td>${v[4]}</td><td>${esc(v[0])}</td><td>${esc(v[1])}</td><td>${esc(v[2])}</td><td>${esc(v[3])}</td><td><span class="badge ${v[6]}">${v[5]}</span></td></tr>`).join('') || '<tr><td colspan="6" class="empty">مفيش زيارات بالفلاتر دي</td></tr>'}
+    </tbody></table></div>`;
+  },
+  custs: () => {
+    const rows = CUSTS.filter((c) => (S.cMarkaz === 'الكل' || c[3] === S.cMarkaz) && (S.cStatus === 'الكل' || c[5] === S.cStatus));
+    const sel = (opts, cur, model, label) => `<select class="field" data-model="${model}" aria-label="${label}">${opts.map((o) => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+    return `<div class="row" style="justify-content:space-between"><h1>العملاء</h1><button class="btn" data-act="upload">رفع عملاء من ملف</button></div>
+    <div class="filters"><select class="field" aria-label="المحافظة"><option>كفر الشيخ</option></select>${sel(['الكل', 'دسوق', 'قلين', 'مطوبس'], S.cMarkaz, 'cMarkaz', 'المركز')}${sel(['الكل', 'معتمد', 'موقع مستني موافقة', 'من غير موقع'], S.cStatus, 'cStatus', 'الحالة')}</div>
+    <div class="panel tbl"><table><thead><tr><th>العميل</th><th>النوع</th><th>المحافظة</th><th>المركز</th><th>المنطقة</th><th>الموقع</th></tr></thead><tbody>
+    ${rows.map((c) => `<tr><td>${esc(c[0])}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td><td><span class="badge ${c[6]}">${c[5]}</span></td></tr>`).join('') || '<tr><td colspan="6" class="empty">مفيش عملاء بالفلاتر دي</td></tr>'}
+    </tbody></table></div>`;
+  },
+  areas: () => `<div class="row" style="justify-content:space-between"><div><h1>المناطق</h1><p class="sub">جنب كل مكان المناديب اللي ليهم صلاحية عليه</p></div><button class="btn2" data-act="toast" data-arg="في التطبيق الحقيقي هتختار المركز وتكتب اسم المنطقة">+ منطقة جديدة</button></div>
+    <div class="tree">${TREE.map((g) => `<div class="tnode" style="background:#1B5E20;color:#fff;border:0"><b>محافظة ${g[0]}</b></div>
+      ${g[1].map((m) => `<div class="tnode" style="margin-inline-start:24px"><b>مركز ${m[0]}</b><span>${m[1].map((r) => `<span class="chip">${r}</span>`).join(' ') || '<span class="note">مفيش مندوب على المركز كله</span>'}</span></div>
+        ${m[2].map((a) => { const covered = m[1].length || a[2].length; return `<div class="tnode" style="margin-inline-start:48px;${covered ? '' : 'border:2px solid #B91C1C;background:#FFF8F8'}">
+          <span>${a[0]} <span class="note">· ${a[1]} عميل</span></span>
+          <span>${a[2].map((r) => `<span class="chip">${r}</span>`).join(' ')}${covered ? (m[1].length && !a[2].length ? '<span class="note">من المركز</span>' : '') : '<b style="color:#B91C1C">مفيش ولا مندوب، العملاء دول محدش شايفهم</b>'}</span></div>`; }).join('')}`).join('')}`).join('')}</div>`,
+  reps: () => {
+    const t = S.terr[S.repSel] || [];
+    return `<div class="row" style="justify-content:space-between"><h1>المناديب</h1><button class="btn" data-act="toast" data-arg="في التطبيق الحقيقي هتكتب الاسم ورقم الموبايل وكلمة سر أولى">+ مندوب جديد</button></div>
+    <div class="split"><div class="listcol">${REPS.map((r) => `<button class="item ${r === S.repSel ? 'on' : ''}" data-act="rep" data-arg="${r}"><b>${r}</b><span class="note">نشط · ${(S.terr[r] || []).length} صلاحيات</span></button>`).join('')}</div>
+    <div class="detail panel"><h2>${esc(S.repSel)}</h2><span class="note">01xxxxxxxxx · نشط</span>
+      <h2 style="font-size:16px;margin-top:6px">المناطق اللي يشوفها</h2>
+      ${t.length ? t.map((x, j) => `<div class="tnode"><span><b>${x[0]} ${esc(x[1])}</b> <span class="note">· ${esc(x[2])}${x[0] !== 'منطقة' ? ' · كل اللي تحته' : ''}</span></span><button class="btn2 red sm" data-act="unterr" data-arg="${j}">اسحب</button></div>`).join('') : '<div class="empty">مالوش مناطق، ومش هيشوف أي عميل</div>'}
+      <div class="row" style="align-items:flex-end;margin-top:6px">
+        <div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="tl">المستوى</label><select id="tl" class="field" style="width:auto"><option>محافظة</option><option selected>مركز</option><option>منطقة</option></select></div>
+        <div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="tp">المكان</label><select id="tp" class="field" style="width:auto"><option>فوه</option><option>قلين</option><option>مطوبس</option><option>شباس الملح</option><option>كفر الشيخ</option></select></div>
+        <button class="btn" data-act="addterr">أضف</button></div>
+      <p class="note" style="margin:0">أي سحب أو إضافة بيتسجّل باسمك ووقته. والعملاء بيختفوا من تليفون المندوب مع أول تحديث.</p>
+      <div class="row"><button class="btn2 sm" data-act="toast" data-arg="في التطبيق الحقيقي بتكتب كلمة سر جديدة">تغيير كلمة السر</button><button class="btn2 red sm" data-act="toast" data-arg="في التطبيق الحقيقي المندوب مش هيقدر يدخل، ومش هيتحسب في الاشتراك">إيقاف المندوب</button></div>
+    </div></div>`;
+  },
+  settings: () => `<h1>الإعدادات</h1><div class="panel" style="max-width:560px"><label class="lbl" for="rg">نطاق المسافة المسموح: <b id="rv">${S.range} متر</b></label>
+    <input id="rg" type="range" min="50" max="500" step="10" value="${S.range}" data-model="range" style="width:100%">
+    <p class="note" style="margin:0">لو المندوب أبعد من كده عن موقع العميل، التطبيق بيمنعه يسجّل الزيارة. التغيير بيتطبق على الزيارات الجاية بس.</p>
+    <div><button class="btn" data-act="toast" data-arg="اتحفظ">احفظ</button></div></div>`
+};
+
+function render() {
+  const counts = { review: S.review.length, locs: S.locs.length, reqs: S.reqs.length };
+  document.getElementById('side').innerHTML = `<div class="brand">[اسم التطبيق]<div class="note" style="font-weight:600">شركة [اسم الشركة]</div></div>` +
+    PAGES.map((p) => `<button class="nav ${S.page === p[0] ? 'on' : ''}" data-act="page" data-arg="${p[0]}"><span>${p[1]}</span>${counts[p[0]] ? `<span class="count">${counts[p[0]]}</span>` : ''}</button>`).join('');
+  mapSeq = 0; for (const k in MAPS) delete MAPS[k];
+  document.getElementById('main').innerHTML = PG[S.page]();
+  document.getElementById('modal').innerHTML = S.modal === 'upload' ? `<div class="modal"><div><h2>رفع عملاء من ملف</h2>
+    <p class="note" style="margin:0">الملف فيه: الاسم، والنوع، والمحافظة، والمركز، والمنطقة، والموبايل، والموقع (اختياري)</p>
+    <div class="panel" style="background:#FAFAF8"><b>عملاء_الشركة.csv</b>
+      <div class="row"><span class="badge ok">117 صف جاهز</span><span class="badge bad">3 صفوف فيها غلط</span><span class="badge wait">5 مناطق جديدة هتتعمل</span></div></div>
+    <div class="tbl"><table><thead><tr><th>الصف</th><th>المشكلة</th></tr></thead><tbody>
+      <tr><td>14</td><td>المركز "دسوك" مش موجود. تقصد "دسوق"؟</td></tr><tr><td>52</td><td>اسم العميل فاضي</td></tr><tr><td>98</td><td>النوع لازم يبقى تاجر أو مزرعة</td></tr></tbody></table></div>
+    <p class="note" style="margin:0">الصفوف اللي فيها غلط مش هتترفع. صلّحها في الملف وارفعه تاني.</p>
+    <div class="row"><button class="btn" data-act="doupload">ارفع الـ117 صف</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>` : '';
+  buildMaps();
+}
+
+const ACT = {
+  page: (a) => set({ page: a }), sel: (a) => set({ sel: Number(a) }), locsel: (a) => set({ locSel: Number(a) }),
+  route: (a) => set({ page: 'route', routeRep: a }), rep: (a) => set({ repSel: a }), toast: (a) => toast(a),
+  decide: (a) => {
+    const note = document.getElementById('tonote').value.trim();
+    S.review.splice(Math.min(S.sel, S.review.length - 1), 1);
+    set({ sel: 0 }); toast((a === 'accept' ? 'الزيارة اتقبلت' : 'الزيارة اترفضت') + (note ? '، والملحوظة وصلت للمندوب' : ''));
+  },
+  loc: (a) => { const l = S.locs.splice(Math.min(S.locSel, S.locs.length - 1), 1)[0]; set({ locSel: 0 }); toast(a === 'ok' ? `موقع ${l.cust} اتعتمد، وزياراته اتعاد الحكم عليها` : `موقع ${l.cust} اترفض، والعميل رجع من غير موقع`); },
+  reqok: (a) => { const r = S.reqs.splice(Number(a), 1)[0]; S.terr[r.rep].push([r.level, r.place, r.parent]); render(); toast(`${r.rep} بقى يشوف عملاء ${r.level} ${r.place}`); },
+  reqrej: (a) => { S.reqs[Number(a)].rejecting = true; render(); },
+  reqcancel: (a) => { S.reqs[Number(a)].rejecting = false; render(); },
+  reqno: (a) => { const r = S.reqs.splice(Number(a), 1)[0]; render(); toast(`الطلب اترفض، و${r.rep} هيشوف الرفض`); },
+  unterr: (a) => { const x = S.terr[S.repSel].splice(Number(a), 1)[0]; render(); toast(`اتسحبت صلاحية ${x[0]} ${x[1]} من ${S.repSel}`); },
+  addterr: () => { const l = document.getElementById('tl').value, p = document.getElementById('tp').value; S.terr[S.repSel].push([l, p, 'كفر الشيخ']); render(); toast(`${S.repSel} بقى يشوف عملاء ${l} ${p}`); },
+  upload: () => set({ modal: 'upload' }), closemodal: () => set({ modal: null }),
+  doupload: () => { set({ modal: null }); toast('اترفع 117 عميل، واتعملت 5 مناطق جديدة'); }
+};
+document.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (el) ACT[el.dataset.act](el.dataset.arg); });
+document.addEventListener('change', (e) => { const m = e.target.dataset && e.target.dataset.model; if (m) set({ [m]: m === 'range' ? Number(e.target.value) : e.target.value }); });
+document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.model === 'range') document.getElementById('rv').textContent = e.target.value + ' متر'; });
+render();
+</script>
+</body>
+</html>

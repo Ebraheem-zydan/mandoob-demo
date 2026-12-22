@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B5E20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>نموذج تطبيق المندوب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#E9EBE6;font-family:Cairo,system-ui,sans-serif;color:#111}
+button,input,select,textarea{font-family:inherit}
+#phone{position:relative;width:100%;height:100%;max-width:430px;margin:0 auto;background:#F6F6F4;display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:600px){body{display:flex;align-items:center;justify-content:center;padding:24px}#phone{height:844px;max-height:calc(100vh - 48px);width:390px;border-radius:32px;box-shadow:0 0 0 10px #222,0 20px 60px rgba(0,0,0,.25)}}
+.screen{flex:1;display:flex;flex-direction:column;min-height:0}
+.pad{padding:8px 16px 20px;gap:12px}
+.scroll{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.head{padding:16px;background:#fff;border-bottom:1px solid #E2E2E2;display:flex;flex-direction:column;gap:10px}
+h1{margin:0;font-size:22px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border:0;border-radius:14px;background:#1B5E20;color:#fff;font-weight:700;font-size:18px;cursor:pointer}
+.btn2{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:2px solid #1B5E20;border-radius:14px;background:#fff;color:#1B5E20;font-weight:700;font-size:17px;cursor:pointer}
+.field{width:100%;min-height:52px;border:2px solid #9A9A9A;border-radius:12px;padding:10px 14px;font-size:17px;color:#111;background:#fff}
+.field:focus{outline:3px solid #A5D6A7;border-color:#1B5E20}
+.lbl{font-weight:600;font-size:15px;color:#333}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:#fff;border:1.5px solid #D6D6D6;border-radius:14px;padding:14px;cursor:pointer;color:#111}
+.card{background:#fff;border:1.5px solid #D6D6D6;border-radius:14px;padding:14px}
+.name{font-size:18px;font-weight:700}
+.muted{font-size:14px;color:#555}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.ok{background:#E8F3EA;color:#1B5E20}.wait{background:#FFF4D6;color:#6B4500}.bad{background:#FDECEC;color:#B91C1C}.none{background:#EEE;color:#333}
+.back{min-height:44px;min-width:44px;background:none;border:0;font-weight:600;font-size:16px;color:#1B5E20;cursor:pointer;align-self:flex-start;padding:0}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.circle{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.big{font-size:22px;font-weight:700}
+.txt{font-size:17px;color:#333;line-height:1.7;margin:0}
+.spin{width:96px;height:96px;border-radius:50%;border:6px solid #E8F3EA;border-top-color:#1B5E20;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.pill{flex:1;min-height:48px;border-radius:12px;font-weight:700;font-size:16px;cursor:pointer;border:2px solid #1B5E20;background:#fff;color:#1B5E20}
+.pill.on{background:#1B5E20;color:#fff}
+nav{display:flex;background:#fff;border-top:1px solid #DADADA;padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;justify-content:center;background:none;border:0;font-weight:600;font-size:14px;cursor:pointer;color:#555}
+.tab.on{color:#1B5E20}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;font-size:15px;font-weight:600}
+.photo{border-radius:14px;background:#D9DDD6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#444}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;z-index:5}
+.sheet>div{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:24px 16px;display:flex;flex-direction:column;gap:12px}
+#demo{position:fixed;left:12px;bottom:12px;z-index:10;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:#333;color:#fff;font-weight:700;font-size:14px;cursor:pointer;opacity:.85}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px;font-weight:600;min-height:52px}
+.sw input{width:28px;height:28px}
+</style>
+</head>
+<body>
+<div id="phone"></div>
+<button id="demo" type="button" data-act="demo">أدوات التجربة</button>
+<script>
+const ICON = {
+  pin: '<svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  check: '<svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>',
+  x: '<svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  warn: '<svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>',
+  cam: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  people: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>',
+  list: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  map: '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>',
+  wifi: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2.2-1.6M12 20h.01"/></svg>'
+};
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function initialState() {
+  return {
+    screen: 'login', cust: 0, isNew: false, stage: 'searching', attempts: 0, pending: 0, query: '',
+    ask: false, demo: false, offline: false, visit: 0, lastOffline: false,
+    newName: '', newType: 'تاجر', level: 'مركز', gov: 'كفر الشيخ', markaz: 'قلين', area: 'شباس الملح', reqError: false,
+    custs: [
+      { id: 0, name: 'الحاج محمود عبد الفتاح', type: 'تاجر', area: 'سنهور · دسوق', dist: '40 م', kind: 'near' },
+      { id: 1, name: 'مزرعة أبو سليمان', type: 'مزرعة', area: 'سنهور · دسوق', dist: '', kind: 'noloc' },
+      { id: 2, name: 'محل الأمل للمبيدات', type: 'تاجر', area: 'دسوق المدينة', dist: '850 م', kind: 'far' },
+      { id: 3, name: 'الحاج سعيد الشربيني', type: 'تاجر', area: 'الجزيرة · دسوق', dist: '1.2 كم', kind: 'weak' }
+    ],
+    visits: [
+      { name: 'الحاج محمود عبد الفتاح', time: 'امبارح 11:20 ص', status: 'اتقبلت', tone: 'ok', note: '', seen: true },
+      { name: 'محل الأمل للمبيدات', time: 'امبارح 1:05 م', status: 'اترفضت', tone: 'bad', note: 'الصورة مش باين فيها المحل. المرة الجاية صوّر اليافطة أو الرفوف.', seen: false },
+      { name: 'الحاج سعيد الشربيني', time: 'امبارح 3:40 م', status: 'تحت المراجعة', tone: 'wait', note: '', seen: true }
+    ],
+    reqs: [
+      { place: 'مركز قلين', sub: 'كفر الشيخ · المركز كله', status: 'مستني المدير', tone: 'wait', reason: '' },
+      { place: 'الحمراوي', sub: 'مركز مطوبس', status: 'اترفض', tone: 'bad', reason: 'المنطقة دي مع مندوب تاني' }
+    ]
+  };
+}
+let S = initialState();
+let timer = null;
+const set = (o) => { Object.assign(S, o); render(); };
+const go = (screen) => set({ screen, ask: false, reqError: false });
+const curCust = () => S.isNew ? { name: S.newName || 'عميل جديد', type: S.newType, area: 'منية المرشد · مطوبس' } : (S.custs.find((c) => c.id === S.cust) || S.custs[0]);
+const kindNow = () => S.isNew ? 'newc' : curCust().kind;
+
+function locate(extra) {
+  clearTimeout(timer);
+  set(Object.assign({ screen: 'locate', stage: 'searching', ask: false }, extra));
+  timer = setTimeout(() => set({ stage: 'result' }), 1600);
+}
+function save() {
+  const kind = kindNow();
+  let name;
+  if (S.isNew) {
+    name = S.newName.trim() || 'عميل جديد';
+    S.custs.unshift({ id: Date.now(), name, type: S.newType, area: 'منية المرشد · مطوبس', dist: 'هنا', kind: 'pendingc' });
+  } else {
+    const c = curCust(); name = c.name;
+    if (c.kind === 'noloc') { c.kind = 'pendingc'; c.dist = 'هنا'; }
+  }
+  const status = S.offline ? 'مستنية الرفع' : (kind === 'near' ? 'اتقبلت' : 'تحت المراجعة');
+  const tone = S.offline ? 'none' : (kind === 'near' ? 'ok' : 'wait');
+  S.visits.unshift({ name, time: 'النهارده، دلوقتي', status, tone, note: '', seen: true });
+  set({ pending: S.offline ? S.pending + 1 : S.pending, screen: 'done', isNew: false, lastOffline: S.offline, newName: '' });
+}
+function upload() {
+  S.visits.forEach((v) => { if (v.status === 'مستنية الرفع') { v.status = 'تحت المراجعة'; v.tone = 'wait'; } });
+  set({ pending: 0 });
+}
+function sendRequest() {
+  if (S.offline) { set({ reqError: true }); return; }
+  let place, sub;
+  if (S.level === 'محافظة') { place = 'محافظة ' + S.gov; sub = 'المحافظة كلها'; }
+  else if (S.level === 'مركز') { place = 'مركز ' + S.markaz; sub = S.gov + ' · المركز كله'; }
+  else { place = S.area; sub = 'مركز ' + S.markaz; }
+  S.reqs.unshift({ place, sub, status: 'مستني المدير', tone: 'wait', reason: '' });
+  go('areas');
+}
+
+const V = {
+  login: () => `<div class="screen" style="justify-content:center;gap:16px;padding:32px 24px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:12px">
+      <div style="width:72px;height:72px;border-radius:20px;background:#1B5E20;color:#fff;display:flex;align-items:center;justify-content:center">${ICON.pin}</div>
+      <h1 style="font-size:26px">[اسم التطبيق]</h1><p class="muted" style="margin:0;font-size:16px">سجّل زياراتك بسهولة</p>
+    </div>
+    <label class="lbl" for="ph">رقم الموبايل</label>
+    <input id="ph" class="field" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" style="direction:ltr;text-align:right">
+    <label class="lbl" for="pw">كلمة السر</label>
+    <input id="pw" class="field" type="password">
+    <button class="btn" data-act="go" data-arg="consent" style="margin-top:8px">ادخل</button>
+    <p class="muted" style="margin:0;text-align:center">نسيت كلمة السر؟ كلّم مديرك</p></div>`,
+  consent: () => `<div class="screen pad" style="padding-top:40px">
+    <h1 style="font-size:24px">قبل ما تبدأ</h1>
+    <p class="txt">التطبيق بياخد <b>مكانك</b> و<b>صورة</b> وقت ما تسجّل زيارة عند عميل بس.</p>
+    <p class="txt">مش بيتابعك في أي وقت تاني، ومش بيشتغل وهو مقفول.</p>
+    <p class="txt">مديرك بيشوف الزيارات اللي سجّلتها، ومكانها، وصورها.</p>
+    <div style="flex:1"></div><button class="btn" data-act="go" data-arg="perm">موافق</button></div>`,
+  perm: () => `<div class="screen pad" style="align-items:center;text-align:center;padding-top:64px">
+    <div class="circle" style="background:#E8F3EA;color:#1B5E20">${ICON.pin}</div>
+    <h1 style="font-size:24px">محتاجين نعرف مكانك</h1>
+    <p class="txt">عشان نثبت إنك كنت عند العميل وقت الزيارة. لما التليفون يسألك، اختار <b>اسمح</b>.</p>
+    <div style="flex:1"></div><button class="btn" data-act="go" data-arg="list">اسمح بالموقع</button></div>`,
+  list: () => {
+    const q = S.query.trim();
+    const shown = S.custs.filter((c) => !q || c.name.includes(q));
+    const rows = shown.map((c) => {
+      const badge = c.kind === 'noloc' ? '<span class="badge none">من غير موقع</span>' : c.kind === 'pendingc' ? '<span class="badge wait">موقعه مستني تأكيد المدير</span>' : '';
+      return `<button class="row" data-act="pick" data-arg="${c.id}"><div style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:0">
+        <span class="name">${esc(c.name)}</span><span class="muted">${esc(c.type)} · ${esc(c.area)}</span>${badge ? '<span>' + badge + '</span>' : ''}</div>
+        <span style="font-size:15px;font-weight:700;color:#1B5E20;white-space:nowrap">${esc(c.dist)}</span></button>`;
+    }).join('');
+    return `<div class="screen"><div class="head"><h1>العملاء</h1>
+      <input class="field" type="search" placeholder="دوّر باسم العميل" aria-label="دوّر باسم العميل" data-model="query" value="${esc(S.query)}"></div>
+      <div class="scroll"><p class="muted" style="margin:0">مرتبين بالأقرب ليك</p>${rows || '<p class="txt" style="text-align:center;margin:24px 0">مفيش عميل بالاسم ده في مناطقك</p>'}</div>
+      <div style="padding:10px 16px"><button class="btn2" data-act="go" data-arg="newc">+ عميل جديد</button></div></div>`;
+  },
+  locate: () => {
+    const c = curCust(); const kind = kindNow(); let body;
+    const titles = { near: ['إنت عند العميل', 'على بعد 40 متر منه. صوّر الزيارة.'], pendingc: ['إنت عند العميل', 'موقعه لسه مستني تأكيد المدير. صوّر الزيارة.'],
+      noloc: ['هنحفظ مكانك ده كموقع للعميل', 'المدير هيأكده. صوّر الزيارة.'], newc: ['هنحفظ مكانك ده كموقع للعميل الجديد', 'المدير هيأكده. صوّر الزيارة.'] };
+    if (S.stage === 'searching') {
+      body = `<div class="center"><div class="spin"></div><div class="big">بنحدد مكانك...</div><div class="muted" style="font-size:16px">الدقة دلوقتي 80 متر</div></div>`;
+    } else if (kind === 'far') {
+      body = `<div class="center"><div class="circle bad">${ICON.x}</div><div class="big">إنت بعيد عن العميل ده</div>
+        <p class="txt">بينك وبينه 850 متر. لازم تكون عنده عشان تسجّل الزيارة.</p></div>
+        <button class="btn" data-act="retry">جرّب تاني</button><button class="btn2" data-act="go" data-arg="list">رجوع للعملاء</button>`;
+    } else if (kind === 'weak') {
+      body = `<div class="center"><div class="circle wait">${ICON.warn}</div><div class="big">الموقع مش واضح</div>
+        <p class="txt">الدقة دلوقتي 140 متر. اقف في مكان مفتوح بعيد عن المباني وجرّب تاني.</p><div class="muted">محاولة ${Math.min(S.attempts + 1, 2)} من 2</div></div>
+        <button class="btn" data-act="retry">جرّب تاني</button>${S.attempts >= 1 ? '<button class="btn2" data-act="go" data-arg="camera">كمّل كده</button>' : ''}`;
+    } else {
+      const t = titles[kind] || titles.near;
+      body = `<div class="center"><div class="circle ok">${ICON.check}</div><div class="big">${t[0]}</div><p class="txt">${t[1]}</p></div>
+        <button class="btn" data-act="go" data-arg="camera">${ICON.cam} صوّر الزيارة</button>`;
+    }
+    return `<div class="screen pad"><button class="back" data-act="ask">‹ رجوع</button>
+      <div class="card"><div class="name">${esc(c.name)}</div><div class="muted">${esc(c.type)} · ${esc(c.area)}</div></div>${body}</div>`;
+  },
+  camera: () => `<div class="screen" style="background:#000;color:#fff"><div style="padding:8px 16px"><button class="back" data-act="ask" style="color:#fff">‹ رجوع</button></div>
+    <div class="center" style="color:#BDBDBD;font-size:16px">الكاميرا الخلفية<br><span style="font-size:14px">(في التطبيق الحقيقي الكاميرا بتفتح هنا)</span></div>
+    <div style="display:flex;justify-content:center;padding:28px"><button data-act="go" data-arg="review" aria-label="صوّر" style="width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:inset 0 0 0 4px #000;cursor:pointer"></button></div></div>`,
+  review: () => `<div class="screen pad"><button class="back" data-act="ask">‹ رجوع</button>
+    <div class="name">${esc(curCust().name)}</div>
+    <div class="photo" style="height:280px">${ICON.cam}<span>صورة الزيارة</span></div>
+    <button class="back" data-act="go" data-arg="camera">صوّر تاني</button>
+    <label class="lbl" for="nt">ملحوظة (لو حابب)</label>
+    <textarea id="nt" class="field" rows="2" placeholder="مثلاً: التاجر طلب يزورني الأسبوع الجاي"></textarea>
+    <div style="flex:1"></div><button class="btn" data-act="save">سجّل الزيارة</button></div>`,
+  done: () => `<div class="screen pad" style="align-items:center;text-align:center;padding-top:96px">
+    <div class="circle" style="width:120px;height:120px;background:#1B5E20;color:#fff">${ICON.check}</div>
+    <h1 style="font-size:26px">${S.lastOffline ? 'اتحفظت على التليفون' : 'اتسجلت الزيارة'}</h1>
+    <p class="txt">${S.lastOffline ? 'هتترفع لوحدها لما النت يرجع والتطبيق مفتوح.' : 'المدير يقدر يشوفها دلوقتي.'}</p>
+    <div style="flex:1"></div><button class="btn" data-act="go" data-arg="list">رجوع للعملاء</button></div>`,
+  newc: () => `<div class="screen pad" style="overflow-y:auto;gap:10px"><button class="back" data-act="go" data-arg="list">‹ رجوع</button>
+    <h1>عميل جديد</h1><p class="muted" style="margin:0;font-size:15px">لازم تكون واقف عند العميل، لأن مكانه هيتاخد من تليفونك.</p>
+    <label class="lbl" for="cn">اسم العميل</label><input id="cn" class="field" data-model="newName" value="${esc(S.newName)}">
+    <span class="lbl">النوع</span><div style="display:flex;gap:10px">
+      <button class="pill ${S.newType === 'تاجر' ? 'on' : ''}" data-act="type" data-arg="تاجر">تاجر</button>
+      <button class="pill ${S.newType === 'مزرعة' ? 'on' : ''}" data-act="type" data-arg="مزرعة">مزرعة</button></div>
+    <label class="lbl" for="cp">الموبايل (لو حابب)</label><input id="cp" class="field" type="tel" placeholder="01xxxxxxxxx" style="direction:ltr;text-align:right">
+    <label class="lbl" for="ca">المنطقة</label><select id="ca" class="field"><option>منية المرشد · مطوبس</option><option>سنهور · دسوق</option><option>الجزيرة · دسوق</option><option>+ منطقة جديدة في مركز دسوق</option></select>
+    <div style="flex:1;min-height:8px"></div><button class="btn" data-act="newgo">كمّل وحدد المكان</button></div>`,
+  visits: () => `<div class="screen"><div class="head"><h1>زياراتي</h1></div><div class="scroll">${S.visits.map((v, i) => `
+    <button class="row" data-act="visit" data-arg="${i}"><div style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:0">
+      <span style="font-size:17px;font-weight:700">${esc(v.name)}</span><span class="muted">${esc(v.time)}</span>
+      ${v.note && !v.seen ? '<span style="font-size:14px;font-weight:700;color:#1B5E20">● ملحوظة جديدة من المدير</span>' : ''}</div>
+      <span class="badge ${v.tone}" style="font-size:14px;padding:4px 12px">${esc(v.status)}</span></button>`).join('')}</div></div>`,
+  vdetail: () => { const v = S.visits[S.visit]; return `<div class="screen pad"><button class="back" data-act="go" data-arg="visits">‹ زياراتي</button>
+    <div class="big" style="font-size:20px">${esc(v.name)}</div>
+    <div style="display:flex;align-items:center;gap:10px"><span class="muted" style="font-size:15px">${esc(v.time)}</span><span class="badge ${v.tone}" style="font-size:14px;padding:4px 12px">${esc(v.status)}</span></div>
+    <div class="photo" style="height:240px">صورة الزيارة</div>
+    ${v.note ? `<div class="card" style="border-color:#1B5E20;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:700;color:#1B5E20">ملحوظة من المدير</span><span style="font-size:17px;line-height:1.7">${esc(v.note)}</span></div>` : ''}</div>`; },
+  areas: () => `<div class="screen"><div class="head"><h1>مناطقي</h1></div><div class="scroll">
+    <h2 style="margin:4px 0 0;font-size:17px">المناطق المتاحة ليك</h2>
+    <div class="card"><div style="font-size:17px;font-weight:700">مركز دسوق</div><div class="muted">كفر الشيخ · المركز كله</div></div>
+    <div class="card"><div style="font-size:17px;font-weight:700">منية المرشد</div><div class="muted">مطوبس · منطقة واحدة</div></div>
+    <h2 style="margin:12px 0 0;font-size:17px">طلباتي</h2>
+    ${S.reqs.map((r) => `<div class="card" style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span style="font-size:17px;font-weight:700">${esc(r.place)}</span><span class="badge ${r.tone}">${esc(r.status)}</span></div>
+      <span class="muted">${esc(r.sub)}</span>${r.reason ? `<span style="font-size:15px;color:#333">المدير: ${esc(r.reason)}</span>` : ''}</div>`).join('')}</div>
+    <div style="padding:10px 16px"><button class="btn2" data-act="go" data-arg="request">اطلب منطقة</button></div></div>`,
+  request: () => `<div class="screen pad" style="gap:10px;overflow-y:auto"><button class="back" data-act="go" data-arg="areas">‹ رجوع</button>
+    <h1>اطلب منطقة</h1><p class="muted" style="margin:0;font-size:15px">المدير هيوافق الأول، وبعدها عملاء المكان ده هيظهروا عندك.</p>
+    <span class="lbl">عايز تطلب</span><div style="display:flex;gap:8px">${['محافظة', 'مركز', 'منطقة'].map((n) => `<button class="pill ${S.level === n ? 'on' : ''}" data-act="level" data-arg="${n}">${n}</button>`).join('')}</div>
+    <label class="lbl" for="rg">المحافظة</label><select id="rg" class="field" data-model="gov">${['كفر الشيخ', 'الغربية', 'البحيرة'].map((o) => `<option ${S.gov === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
+    ${S.level !== 'محافظة' ? `<label class="lbl" for="rm">المركز أو المدينة</label><select id="rm" class="field" data-model="markaz">${['قلين', 'فوه', 'سيدي سالم', 'مطوبس'].map((o) => `<option ${S.markaz === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : ''}
+    ${S.level === 'منطقة' ? `<label class="lbl" for="ra">المنطقة</label><select id="ra" class="field" data-model="area">${['شباس الملح', 'الحمراوي', 'كفر المرازقة'].map((o) => `<option ${S.area === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : ''}
+    <label class="lbl" for="rr">السبب (لو حابب)</label><input id="rr" class="field" placeholder="مثلاً: عندي تجار هناك بعرفهم">
+    ${S.reqError ? '<div class="bad" style="border-radius:12px;padding:12px;font-size:15px;font-weight:600">طلب المنطقة محتاج نت. جرّب لما النت يرجع.</div>' : ''}
+    <div style="flex:1;min-height:8px"></div><button class="btn" data-act="send">ابعت الطلب</button></div>`
+};
+
+function render() {
+  const sc = S.screen;
+  let html = '';
+  if (sc !== 'login') {
+    if (S.offline) html += `<div class="bar" style="background:#2B2B2B;color:#fff;justify-content:flex-start">${ICON.wifi}<span>مفيش نت · زياراتك محفوظة على التليفون${S.pending ? ' (' + S.pending + ')' : ''}</span></div>`;
+    else if (S.pending) html += `<div class="bar" style="background:#FFF4D6;color:#5C3B00;padding:8px 16px"><span>${S.pending === 1 ? 'زيارة واحدة مستنية الرفع' : S.pending + ' زيارات مستنية الرفع'}</span>
+      <button data-act="upload" style="min-height:40px;padding:0 14px;border:0;border-radius:10px;background:#5C3B00;color:#fff;font-weight:700;font-size:14px;cursor:pointer">ارفع دلوقتي</button></div>`;
+  }
+  html += V[sc]();
+  if (['list', 'visits', 'vdetail', 'areas'].includes(sc)) {
+    const on = (k) => (k === sc || (k === 'visits' && sc === 'vdetail')) ? 'on' : '';
+    html += `<nav><button class="tab ${on('list')}" data-act="go" data-arg="list">${ICON.people}العملاء</button>
+      <button class="tab ${on('visits')}" data-act="go" data-arg="visits">${ICON.list}زياراتي</button>
+      <button class="tab ${on('areas')}" data-act="go" data-arg="areas">${ICON.map}مناطقي</button></nav>`;
+  }
+  if (S.ask) html += `<div class="sheet"><div><div class="big" style="font-size:20px">تلغي الزيارة دي؟</div><div class="muted" style="font-size:16px">مش هيتسجل حاجة.</div>
+    <button class="btn" data-act="askno">لا، كمّل الزيارة</button><button class="btn2" data-act="askyes" style="border-color:#B91C1C;color:#B91C1C">أيوه، ألغي</button></div></div>`;
+  if (S.demo) html += `<div class="sheet"><div><div class="big" style="font-size:20px">أدوات التجربة</div>
+    <p class="muted" style="margin:0">دي مش جزء من التطبيق. موجودة عشان تجرّب حالات مختلفة.</p>
+    <label class="sw">مفيش نت<input type="checkbox" data-act="offline" ${S.offline ? 'checked' : ''}></label>
+    <button class="btn2" data-act="reset">ابدأ التجربة من الأول</button><button class="btn" data-act="demo">قفل</button></div></div>`;
+  const phone = document.getElementById('phone');
+  const focusedModel = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.model : null;
+  phone.innerHTML = html;
+  if (focusedModel === 'query' || focusedModel === 'newName') {
+    const el = phone.querySelector(`[data-model="${focusedModel}"]`);
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  }
+}
+
+const ACT = {
+  go: (a) => go(a), pick: (a) => locate({ cust: Number(a), isNew: false, attempts: 0 }), retry: () => locate({ attempts: S.attempts + 1 }),
+  ask: () => set({ ask: true }), askno: () => set({ ask: false }), askyes: () => { clearTimeout(timer); go('list'); },
+  save, upload, send: sendRequest, type: (a) => set({ newType: a }), level: (a) => set({ level: a }),
+  newgo: () => locate({ isNew: true, attempts: 0 }),
+  visit: (a) => { S.visits[Number(a)].seen = true; set({ visit: Number(a), screen: 'vdetail' }); },
+  demo: () => set({ demo: !S.demo }), offline: (a, el) => set({ offline: el.checked, reqError: false }),
+  reset: () => { clearTimeout(timer); S = initialState(); render(); }
+};
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.dataset.act === 'offline') return;
+  ACT[el.dataset.act](el.dataset.arg, el);
+});
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.dataset.act === 'offline') ACT.offline(null, el);
+  else if (el.tagName === 'SELECT' && el.dataset.model) S[el.dataset.model] = el.value;
+});
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if (el.dataset.model === 'query') set({ query: el.value });
+  else if (el.dataset.model === 'newName') S.newName = el.value;
+});
+render();
+</script>
+</body>
+</html>
