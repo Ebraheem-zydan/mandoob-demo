@@ -343,8 +343,8 @@ const PG = {
       <div class="row" role="group" aria-label="نوع العملاء">${TYPES.map((o) => `<button class="${cfg.type === o[0] ? 'btn' : 'btn2'} sm" aria-pressed="${cfg.type === o[0]}" data-act="ctype" data-arg="${o[0]}">${o[1]}</button>`).join('')}</div>
       <div class="tnode" style="margin-top:6px"><span><b>يسمح بصور من المعرض</b><div class="note">${cfg.gallery ? 'مسموح. أي صورة من المعرض بيظهر عليها "من المعرض"' : 'مقفول. المندوب بيصوّر بالكاميرا بس'}</div></span>
         <button class="switch ${cfg.gallery ? 'on' : ''}" role="switch" aria-checked="${cfg.gallery}" aria-label="يسمح بصور من المعرض" data-act="gallery"></button></div>
-      <div class="panel"><div class="row" style="justify-content:space-between"><b>عملاء مخفيين عنه: ${S.hidden[S.repSel].length}</b><button class="btn2 sm" data-act="hidepick">+ اخفي عملاء</button></div>
-        ${S.hidden[S.repSel].map((n) => `<div class="tnode"><span>${esc(n)}</span><button class="btn2 sm" data-act="unhide" data-arg="${esc(n)}">رجّعه</button></div>`).join('') || '<span class="note">مفيش حد مخفي. اللي تخفيه مش هيظهر له حتى لو المنطقة كلها معاه، وهو مش هيعرف.</span>'}</div>
+      <div class="panel"><div class="row" style="justify-content:space-between"><b>عملاء مخفيين عنه: ${S.hidden[S.repSel].length}</b><button class="btn2 sm" data-act="hidepick">اختار مين يظهر له</button></div>
+        ${S.hidden[S.repSel].map((n) => `<div class="tnode"><span>${esc(n)}</span><button class="btn2 sm" data-act="unhide" data-arg="${esc(n)}">رجّعه</button></div>`).join('') || '<span class="note">كل العملاء ظاهرين له. اللي تخفيه مش هيظهر له حتى لو المنطقة كلها معاه، وهو مش هيعرف.</span>'}</div>
       <p class="note" style="margin:0">أي سحب أو إضافة بيتسجّل باسمك ووقته. والعملاء بيختفوا من تليفون المندوب مع أول تحديث.</p>
       <div class="row"><button class="btn2 sm" data-act="toast" data-arg="في التطبيق الحقيقي بتكتب كلمة سر جديدة">تغيير كلمة السر</button><button class="btn2 red sm" data-act="toast" data-arg="في التطبيق الحقيقي المندوب مش هيقدر يدخل، ومش هيتحسب في الاشتراك">إيقاف المندوب</button></div>
     </div></div>`;
@@ -377,8 +377,8 @@ const PG = {
         <td><select class="field" aria-label="شغالة" data-chg="son" data-arg="${r}|${j}">${opt(['أيوه', 'لأ'], 'أيوه')}</select></td><td>${err(k)}</td></tr>`; }))),
       picked: () => table(['المندوب', 'المكان', 'العميل', 'شغالة'], REPS.flatMap((r) => S.terr[r].flatMap((t, j) => (t[3] || []).map((n) => `<tr><td>${r}</td><td>${esc(t[1])}</td><td>${esc(n)}</td>
         <td><select class="field" aria-label="شغالة ${esc(n)}" data-chg="spick" data-arg="${r}|${j}|${esc(n)}">${opt(['أيوه', 'لأ'], 'أيوه')}</select></td></tr>`)))),
-      hidden: () => table(['المندوب', 'العميل', 'مخفي'], REPS.flatMap((r) => S.hidden[r].map((n) => `<tr><td>${r}</td><td>${esc(n)}</td>
-        <td><select class="field" aria-label="مخفي ${esc(n)}" data-chg="shide" data-arg="${r}|${esc(n)}">${opt(['أيوه', 'لأ'], 'أيوه')}</select></td></tr>`)))
+      hidden: () => table(['المندوب', 'العميل', 'ظاهر له'], REPS.flatMap((r) => S.hidden[r].map((n) => `<tr><td>${r}</td><td>${esc(n)}</td>
+        <td><select class="field" aria-label="ظاهر له ${esc(n)}" data-chg="shide" data-arg="${r}|${esc(n)}">${opt(['أيوه', 'لأ'], 'لأ')}</select></td></tr>`)))
     };
     return `<div class="row" style="justify-content:space-between"><div><h1>شيت الشركة</h1><p class="sub">تمثيل للشيت، مش ربط حقيقي. التعديل هنا بيظهر في اللوحة على طول، وفي التطبيق الحقيقي في خلال دقيقة.</p></div><button class="btn2" data-act="page" data-arg="reps">شوف النتيجة في المناديب</button></div>
     <div class="sheetbox">${T[S.tab]()}<div class="stabs">${[['visits', 'الزيارات (للقراءة)'], ['custs', 'العملاء'], ['reps', 'المناديب'], ['terr', 'الصلاحيات'], ['picked', 'العملاء المحددين'], ['hidden', 'العملاء المخفيين']].map((t) => `<button class="stab ${S.tab === t[0] ? 'on' : ''}" data-act="tab" data-arg="${t[0]}">${t[1]}</button>`).join('')}</div></div>
@@ -387,28 +387,29 @@ const PG = {
 };
 
 const uniq = (a) => [...new Set(a)];
-const pickList = (p) => p.hide ? S.custs.filter((c) => p.sel.includes(c[0]) || S.hidden[p.rep].includes(c[0]) || reach(p.rep).includes(c)) : placeCusts(p.t, p.rep);
+// العلامة في النافذتين معناها واحد: العميل ظاهر للمندوب
+const pickList = (p) => p.hide ? reach(p.rep) : placeCusts(p.t, p.rep).filter((c) => !S.hidden[p.rep].includes(c[0]));
 // الفلاتر: 1 النوع، 2 المحافظة، 3 المركز، 4 القرية
 const pickMatch = (p, c) => [1, 2, 3, 4].every((k) => !p.f[k] || c[k] === p.f[k]);
 const pickShown = (p) => pickList(p).filter((c) => pickMatch(p, c) && c[0].includes(p.q.trim())).map((c) => c[0]);
-const pickCount = (p, list) => `مختار ${p.sel.length} من ${list.length} · ظاهر دلوقتي ${pickShown(p).length}`;
+const pickCount = (p, list) => `ظاهر له ${p.sel.length} من ${list.length} · مخفي ${list.length - p.sel.length} · نتيجة الفلتر ${pickShown(p).length}`;
 const allOn = (p) => { const n = pickShown(p); return n.length > 0 && n.every((x) => p.sel.includes(x)); };
-const allLabel = (p) => { const n = pickShown(p).length, f = Object.values(p.f).some(Boolean) || p.q.trim(); return (allOn(p) ? 'شيل العلامة من ' : 'علّم على ') + (f ? `الظاهرين (${n})` : `الكل (${n})`); };
+const allLabel = (p) => { const n = pickShown(p).length, f = Object.values(p.f).some(Boolean) || p.q.trim(); return (allOn(p) ? 'شيل العلامة من ' : 'علّم على ') + (f ? `نتيجة الفلتر (${n})` : `الكل (${n})`); };
 const MODALS = {
   pick: () => {
     const p = S.pick, list = pickList(p), shown = list.filter((c) => pickMatch(p, c));
     const under = (k) => list.filter((c) => [2, 3].filter((x) => x < k).every((x) => !p.f[x] || c[x] === p.f[x]));
     const fil = (k, label, all) => `<div style="display:flex;flex-direction:column;gap:4px;min-width:0"><label class="lbl" for="pf${k}">${label}</label><select id="pf${k}" class="field" data-pf="${k}"><option value="">${all}</option>${uniq((k === 1 ? list : under(k)).map((c) => c[k])).map((o) => `<option ${p.f[k] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`;
-    return `<div class="modal"><div role="dialog" aria-label="اختيار العملاء"><h2>${p.hide ? `عملاء مخفيين عن ${esc(p.rep)}` : `عملاء ${esc(p.rep)} في ${p.t[0]} ${esc(p.t[1])}`}</h2>
-      <p class="note" style="margin:0">${p.hide ? 'علّم على العملاء اللي مش عايزه يشوفهم. الباقي هيفضل ظاهر له.' : 'علّم على العملاء اللي يشوفهم. غيرهم مش هيظهر له في المكان ده.'}</p>
+    return `<div class="modal"><div role="dialog" aria-label="اختيار العملاء"><h2>العملاء اللي ${esc(p.rep)} يشوفهم${p.hide ? '' : ` في ${p.t[0]} ${esc(p.t[1])}`}</h2>
+      <p class="note" style="margin:0">✓ يعني العميل ظاهر له. شيل العلامة عشان تخفيه.${p.hide ? ' أي عميل جديد هيظهر له لوحده.' : ' لو شلت علامة من حد، أي عميل جديد في المكان ده مش هيظهر له غير لما تعلّم عليه.'}</p>
       ${list.length ? `<input class="field" id="pq" data-pq type="search" placeholder="دوّر باسم العميل" aria-label="دوّر باسم العميل" value="${esc(p.q)}">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">${fil(2, 'المحافظة', 'كل المحافظات')}${fil(3, 'المركز', 'كل المراكز')}${fil(4, 'القرية', 'كل القرى')}${fil(1, 'النوع', 'تجار ومزارع')}</div>
       <div><button id="pall" class="btn2 sm" data-act="pall" ${pickShown(p).length ? '' : 'disabled'}>${allLabel(p)}</button></div>
-      ${shown.map((c) => `<div class="row prow" data-name="${esc(c[0])}" style="flex-wrap:nowrap;${c[0].includes(p.q.trim()) ? '' : 'display:none'}"><button class="check ${p.sel.includes(c[0]) ? 'on' : ''}" role="checkbox" aria-checked="${p.sel.includes(c[0])}" data-act="ptoggle" data-arg="${esc(c[0])}" style="flex:1;min-width:0"><span class="box">${p.sel.includes(c[0]) ? '✓' : ''}</span><span>${esc(c[0])} <span class="note">· ${c[1]} · ${esc(c[4])} · ${esc(c[3])}${!p.hide && S.hidden[p.rep].includes(c[0]) ? ' · مخفي عنه' : ''}</span></span></button><button class="btn2 sm" style="flex:none;min-height:44px" data-act="ponly" data-arg="${esc(c[0])}" aria-label="${esc(c[0])} بس">ده بس</button></div>`).join('')}
+      ${shown.map((c) => `<div class="row prow" data-name="${esc(c[0])}" style="flex-wrap:nowrap;${c[0].includes(p.q.trim()) ? '' : 'display:none'}"><button class="check ${p.sel.includes(c[0]) ? 'on' : ''}" role="checkbox" aria-checked="${p.sel.includes(c[0])}" data-act="ptoggle" data-arg="${esc(c[0])}" style="flex:1;min-width:0"><span class="box">${p.sel.includes(c[0]) ? '✓' : ''}</span><span>${esc(c[0])} <span class="note">· ${c[1]} · ${esc(c[4])} · ${esc(c[3])}</span></span>${p.sel.includes(c[0]) ? '' : '<span class="badge bad" style="margin-inline-start:auto">مخفي</span>'}</button><button class="btn2 sm" style="flex:none;min-height:44px" data-act="ponly" data-arg="${esc(c[0])}" aria-label="${esc(c[0])} بس">ده بس</button></div>`).join('')}
       <div id="pnone" class="empty" style="padding:12px;${shown.some((c) => c[0].includes(p.q.trim())) ? 'display:none' : ''}">مفيش عملاء بالفلاتر دي</div>
-      <b id="pcount">${pickCount(p, list)}</b><span class="note">اللي علّمت عليه بيفضل متعلّم حتى لو الفلتر أخفاه.</span>${p.err ? '<div class="flag red">اختار عميل واحد على الأقل، أو سيبها لكل العملاء</div>' : ''}
+      <b id="pcount">${pickCount(p, list)}</b><span class="note">تغيير الفلتر مابيغيّرش العلامات.</span>${p.err ? '<div class="flag red">سيب عميل واحد متعلّم على الأقل، أو اسحب الصلاحية كلها</div>' : ''}
       <div class="row"><button class="btn" data-act="psave">احفظ</button><button class="btn2" data-act="closemodal">إلغاء</button></div>`
-      : '<div class="empty">مفيش عملاء من النوع المسموح له في المكان ده</div><div><button class="btn2" data-act="closemodal">رجوع</button></div>'}</div></div>`;
+      : '<div class="empty">مفيش عملاء تختار منهم</div><div><button class="btn2" data-act="closemodal">رجوع</button></div>'}</div></div>`;
   },
   gallery: () => `<div class="modal"><div role="dialog"><h2>تسمح لـ${esc(S.galRep)} بصور من المعرض؟</h2>
     <p style="margin:0;line-height:1.8">الصور من المعرض إثباتها أضعف من الكاميرا. هيظهر عليها "من المعرض"، والصورة القديمة هتروح للمراجعة. والموقع هيفضل إجباري.</p>
@@ -483,10 +484,10 @@ const ACT = {
   reqno: (a) => { const r = S.reqs.splice(Number(a), 1)[0]; render(); toast(`الطلب اترفض، و${r.rep} هيشوف الرفض`); },
   unterr: (a) => { const x = S.terr[S.repSel].splice(Number(a), 1)[0]; render(); toast(`اتسحبت صلاحية ${x[0]} ${x[1]} من ${S.repSel}`); },
   addterr: () => { const l = document.getElementById('tl').value, p = document.getElementById('tp').value; S.terr[S.repSel].push([l, p, 'كفر الشيخ']); render(); toast(`${S.repSel} بقى يشوف عملاء ${l} ${p}`); },
-  pick: (a) => { const t = S.terr[S.repSel][Number(a)]; set({ modal: 'pick', pick: { rep: S.repSel, t, req: null, sel: [...(t[3] || [])], f: {}, q: '', err: false } }); },
-  reqpick: (a) => { const r = S.reqs[Number(a)]; set({ modal: 'pick', pick: { rep: r.rep, t: [r.level, r.place, r.parent], req: Number(a), sel: [], f: {}, q: '', err: false } }); },
+  pick: (a) => { const t = S.terr[S.repSel][Number(a)]; set({ modal: 'pick', pick: { rep: S.repSel, t, req: null, sel: [], f: {}, q: '', err: false } }); S.pick.sel = pickList(S.pick).map((c) => c[0]).filter((n) => !t[3] || t[3].includes(n)); render(); },
+  reqpick: (a) => { const r = S.reqs[Number(a)]; set({ modal: 'pick', pick: { rep: r.rep, t: [r.level, r.place, r.parent], req: Number(a), sel: [], f: {}, q: '', err: false } }); S.pick.sel = pickList(S.pick).map((c) => c[0]); render(); },
   unhide: (n) => { S.hidden[S.repSel] = S.hidden[S.repSel].filter((x) => x !== n); render(); toast(`${n} رجع لقايمة ${S.repSel} لو في صلاحياته`); },
-  hidepick: () => set({ modal: 'pick', pick: { hide: true, rep: S.repSel, sel: [...S.hidden[S.repSel]], f: {}, q: '', err: false } }),
+  hidepick: () => set({ modal: 'pick', pick: { hide: true, rep: S.repSel, sel: reach(S.repSel).map((c) => c[0]).filter((n) => !S.hidden[S.repSel].includes(n)), f: {}, q: '', err: false } }),
   pall: () => {
     const p = S.pick, names = pickShown(p); p.err = false;
     p.sel = allOn(p) ? p.sel.filter((x) => !names.includes(x)) : uniq([...p.sel, ...names]);
@@ -502,10 +503,16 @@ const ACT = {
     document.querySelector('.modal>div').scrollTop = top; const b = [...document.querySelectorAll('[data-act=ptoggle]')].find((x) => x.dataset.arg === n); if (b) b.focus({ preventScroll: true }); },
   psave: () => {
     const p = S.pick;
-    if (p.hide) { S.hidden[p.rep] = p.sel; set({ modal: null, pick: null }); toast(p.sel.length ? `مخفي عن ${p.rep}: ${p.sel.length === 1 ? 'عميل واحد' : p.sel.length + ' عملاء'}` : `مفيش حد مخفي عن ${p.rep}`); return; }
+    const names = pickList(p).map((c) => c[0]), off = names.filter((n) => !p.sel.includes(n));
+    if (p.hide) {
+      S.hidden[p.rep] = [...S.hidden[p.rep].filter((n) => !names.includes(n)), ...off]; set({ modal: null, pick: null });
+      toast(!off.length ? `كل العملاء ظاهرين لـ${p.rep}` : off.length === names.length ? `كل العملاء اتخفوا عن ${p.rep}` : `اتخفى عن ${p.rep}: ${off.length === 1 ? 'عميل واحد' : off.length + ' عملاء'}`); return;
+    }
     if (!p.sel.length) { p.err = true; render(); return; }
-    p.t[3] = p.sel; if (p.req !== null) { S.reqs.splice(p.req, 1); S.terr[p.rep].push(p.t); }
-    set({ modal: null, pick: null }); toast(`${p.rep} هيشوف ${p.sel.length === 1 ? 'عميل واحد' : p.sel.length + ' عملاء'} بس في ${p.t[0]} ${p.t[1]}`);
+    // الكل متعلّم = كل العملاء، واللي مخفي عنه بيفضل محفوظ في التحديد القديم
+    if (off.length) p.t[3] = [...(p.t[3] || []).filter((n) => !names.includes(n)), ...p.sel]; else p.t.length = 3;
+    if (p.req !== null) { S.reqs.splice(p.req, 1); S.terr[p.rep].push(p.t); }
+    set({ modal: null, pick: null }); toast(!off.length ? `${p.rep} هيشوف كل عملاء ${p.t[0]} ${p.t[1]}` : `${p.rep} هيشوف ${p.sel.length === 1 ? 'عميل واحد' : p.sel.length + ' عملاء'} بس في ${p.t[0]} ${p.t[1]}`);
   },
   pickall: (a) => { const t = S.terr[S.repSel][Number(a)]; t.length = 3; render(); toast(`${S.repSel} بقى يشوف كل عملاء ${t[0]} ${t[1]}`); },
   ctype: (a) => { S.cfg[S.repSel].type = a; render(); toast(`${S.repSel} بقى يشوف ${TYPES.find((o) => o[0] === a)[1]}`); },
@@ -540,7 +547,7 @@ const ACT = {
 document.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (el) ACT[el.dataset.act](el.dataset.arg); });
 const SAVED = 'الشيت اتعدّل، والتعديل وصل اللوحة';
 const CHG = {
-  shide: (a, v) => { if (v !== 'لأ') return; const [r, n] = a.split('|'); S.hidden[r] = S.hidden[r].filter((x) => x !== n); render(); toast(SAVED); },
+  shide: (a, v) => { if (v !== 'أيوه') return; const [r, n] = a.split('|'); S.hidden[r] = S.hidden[r].filter((x) => x !== n); render(); toast(SAVED); },
   stype: (a, v) => { S.custs[Number(a)][1] = v; render(); toast(SAVED); },
   smarkaz: (a, v) => {
     const c = S.custs[Number(a)], g = S.tree.find((x) => x[0] === c[2]), name = v.trim();
