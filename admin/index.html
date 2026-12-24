@@ -78,6 +78,14 @@ tr.click{cursor:pointer}tr.click:hover td{background:#F6FAF5}
 .sheetbox th{background:#F1F3F4}
 .sheetbox .field{min-height:36px;padding:2px 8px;border-width:1px;border-radius:4px;width:auto;min-width:120px}
 .sheetbox td.err{background:#F9D2D2}
+.anav{gap:2px!important;background:#fff;border:1px solid #DDD;border-radius:14px;padding:8px;max-height:70vh;overflow:auto}
+.split>.anav{flex:0 0 225px;max-width:225px}.anav .nav{padding-inline:10px}.atable th,.atable td{padding:8px}.anav+.detail .filters .field{min-width:0;flex:1 1 130px}
+@media (max-width:760px){.split>.anav{flex:1 1 100%;max-width:none;max-height:280px}}
+.anav .nav{flex:none;width:100%}.nav.sub2{padding-inline-start:32px;font-weight:400}.nav.sub2.on{font-weight:700}
+.chip.up{background:#EEE;color:#444}
+.tick{width:28px;height:28px;border:2px solid #666;border-radius:6px;background:#fff;color:#fff;font-weight:700;cursor:pointer;padding:0}
+.tick.on{background:#1B5E20;border-color:#1B5E20}
+.bulk{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;background:#E8F3EA;border:1px solid #1B5E20}
 .stabs{display:flex;flex-wrap:wrap;background:#F1F3F4;border-top:1px solid #DADCE0}
 .stab{min-height:44px;padding:0 16px;border:0;border-inline-end:1px solid #DADCE0;background:none;font-weight:600;color:#333;cursor:pointer}
 .stab.on{background:#fff;color:#1B5E20;box-shadow:0 -3px 0 #1B5E20 inset}
@@ -98,6 +106,7 @@ function initial() {
     page: 'home', sel: 0, locSel: 0, routeRep: 'محمد السيد', routeDay: 'النهارده', repSel: 'محمد السيد',
     fRep: 'الكل', fStatus: 'الكل', fMarkaz: 'الكل', cStatus: 'الكل', cMarkaz: 'الكل', range: 150, modal: null,
     tree: null, mGov: 'كفر الشيخ', del: null,
+    a: { q: '', view: '', rep: '', sort: 'name', scope: ['', ''], open: '', sel: [], page: 0 }, am: null, tl: { lvl: 'مركز', g: 'كفر الشيخ', m: 'فوه' },
     fSrc: 'الكل', cGov: 'الكل', pick: null, galRep: null, sheet: false, sheetErr: '', tab: 'visits', ghost: '', errs: {},
     custs: JSON.parse(JSON.stringify(CUSTS)),
     hidden: { 'محمد السيد': [], 'أحمد فتحي': [], 'كريم عادل': [], 'يوسف حمدي': [] },
@@ -119,10 +128,10 @@ function initial() {
       { rep: 'يوسف حمدي', level: 'منطقة', place: 'شباس الملح', parent: 'مركز قلين', count: 6, others: [], reason: '', rejecting: false }
     ],
     terr: {
-      'محمد السيد': [['مركز', 'دسوق', 'كفر الشيخ'], ['منطقة', 'منية المرشد', 'مطوبس'], ['مركز', 'طنطا', 'الغربية']],
-      'أحمد فتحي': [['مركز', 'دسوق', 'كفر الشيخ'], ['مركز', 'قلين', 'كفر الشيخ']],
-      'كريم عادل': [['منطقة', 'دسوق المدينة', 'دسوق']],
-      'يوسف حمدي': [['مركز', 'مطوبس', 'كفر الشيخ']]
+      'محمد السيد': [['مركز', 'دسوق', 'كفر الشيخ'], ['منطقة', 'منية المرشد', 'مطوبس'], ['مركز', 'طنطا', 'الغربية'], ['مركز', 'سيدي سالم', 'كفر الشيخ']],
+      'أحمد فتحي': [['مركز', 'دسوق', 'كفر الشيخ'], ['مركز', 'قلين', 'كفر الشيخ'], ['مركز', 'المحلة الكبرى', 'الغربية'], ['مركز', 'كفر الزيات', 'الغربية'], ['مركز', 'زفتى', 'الغربية']],
+      'كريم عادل': [['منطقة', 'دسوق المدينة', 'دسوق'], ['مركز', 'بيلا', 'كفر الشيخ'], ['مركز', 'الرياض', 'كفر الشيخ'], ['محافظة', 'الدقهلية', '']],
+      'يوسف حمدي': [['مركز', 'مطوبس', 'كفر الشيخ'], ['محافظة', 'البحيرة', '']]
     }
   };
 }
@@ -169,6 +178,16 @@ const TREE = [
     ['طنطا', ['محمد السيد'], [['محلة مرحوم', 1, []], ['شبشير الحصة', 1, []]]]
   ]]
 ];
+// بنكمّل لحد 500 منطقة بأسامي تجريبية، عشان نجرّب الشاشة على الحجم الحقيقي
+(() => {
+  const more = { 'كفر الشيخ': ['دسوق', 'قلين', 'مطوبس', 'سيدي سالم', 'الحامول', 'بيلا', 'الرياض'], 'الغربية': ['طنطا', 'المحلة الكبرى', 'كفر الزيات', 'زفتى', 'السنطة'], 'البحيرة': ['دمنهور', 'كفر الدوار', 'إيتاي البارود', 'أبو حمص'], 'الدقهلية': ['المنصورة', 'طلخا', 'ميت غمر'] };
+  const pre = ['كفر', 'ميت', 'عزبة', 'منشأة', 'محلة', 'كوم', 'شبرا'];
+  const nm = 'السلام النصر الشهيد النخيل الجمال العرب الشرفا الزيتون الورد الأشراف الديب البحر الغربي الشرقي القبلي البحري الجديدة القديمة المنشاوي البدوي الشناوي العطار النجار الصياد الخولي عامر سليم حسان مرزوق غنيم شاهين فايد عطية دياب خليل منصور رشوان زايد هلال بدر صقر نصار سالم جابر حماد رزق فرج سعد يونس إدريس شعبان رمضان ربيع خميس جمعة عوض عيد طه ياسين نوح داود زكي وهبة لاشين العمدة الشيخ الحاج الباشا البيه السيد المعلم'.split(' ');
+  const mks = [];
+  for (const g in more) { let G = TREE.find((x) => x[0] === g); if (!G) { G = [g, []]; TREE.push(G); } more[g].forEach((n) => { let M = G[1].find((m) => m[0] === n); if (!M) { M = [n, [], []]; G[1].push(M); } mks.push(M); }); }
+  let total = TREE.reduce((s, g) => s + g[1].reduce((k, m) => k + m[2].length, 0), 0);
+  for (let i = 0; total < 500; i++, total++) mks[i % mks.length][2].push([pre[i % pre.length] + ' ' + nm[Math.floor(i / pre.length)], (i * 7) % 13, []]);
+})();
 // القائمة الموحدة لمراكز مصر (عيّنة للنموذج)
 const NAT = {
   'كفر الشيخ': ['كفر الشيخ', 'دسوق', 'قلين', 'مطوبس', 'فوه', 'سيدي سالم', 'الحامول', 'بيلا', 'الرياض', 'البرلس', 'سيدي غازي'],
@@ -179,6 +198,7 @@ const NAT = {
 const custCount = (m) => m[2].reduce((s, a) => s + a[1], 0);
 
 S = initial();
+const uniq = (a) => [...new Set(a)];
 const GAL = '<span class="badge gal">من المعرض</span>';
 const TYPES = [['الكل', 'تجار ومزارع'], ['تاجر', 'تجار بس'], ['مزرعة', 'مزارع بس']];
 // صلاحية المندوب = المنطقة + النوع + التحديد + مش مخفي. الصلاحية: [المستوى، المكان، التابع له، المحددين أو فاضي = كل العملاء]
@@ -189,6 +209,23 @@ const allows = (c, t) => inPlace(c, t) && (!t[3] || t[3].includes(c[0]));
 const reach = (rep) => S.custs.filter((c) => typeOk(c, rep) && S.terr[rep].some((t) => allows(c, t)));
 // الإخفاء بيكسب أي صلاحية
 const widened = (rep, j) => { const t = S.terr[rep][j]; return !!t[3] && S.terr[rep].some((o, k) => k !== j && placeCusts(t, rep).some((c) => !t[3].includes(c[0]) && allows(c, o))); };
+
+const norm = (s) => s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
+const hits = (t, l, n, p) => t[0] === l && t[1] === n && (l !== 'منطقة' || t[2] === p);
+const repsAt = (l, n, p) => REPS.filter((r) => S.terr[r].some((t) => hits(t, l, n, p)));
+const flat = () => S.tree.flatMap(([g, ms]) => { const gr = repsAt('محافظة', g); return ms.flatMap((m) => { const up = [...new Set([...gr, ...repsAt('مركز', m[0])])]; return m[2].map((a) => ({ g, m: m[0], a, key: g + '|' + m[0] + '|' + a[0], own: repsAt('منطقة', a[0], m[0]), up })); }); });
+const uncovered = (r) => r.a[1] > 0 && !r.own.length && !r.up.length;
+const areaRows = (all) => {
+  const A = S.a, q = norm(A.q), [g, m] = A.scope;
+  return all.filter((r) => (q ? norm(r.a[0]).includes(q) || norm(r.m).includes(q) : (!g || r.g === g) && (!m || r.m === m))
+    && (!A.rep || r.own.includes(A.rep) || r.up.includes(A.rep))
+    && (A.view === 'bad' ? uncovered(r) : A.view === 'norep' ? !r.own.length && !r.up.length : A.view === 'empty' ? !r.a[1] : true))
+    .sort((x, y) => A.sort === 'count' ? y.a[1] - x.a[1] : x.a[0].localeCompare(y.a[0], 'ar'));
+};
+const picked = () => flat().filter((r) => S.a.sel.includes(r.key));
+const mkOf = (g, m) => S.tree.find((x) => x[0] === g)[1].find((x) => x[0] === m);
+const inMk = (l, n, p, m) => (l === 'مركز' && n === m[0]) || (l === 'منطقة' && p.replace('مركز ', '') === m[0]);
+const dropGrants = (test) => { let n = 0; for (const r in S.terr) { const b = S.terr[r].length; S.terr[r] = S.terr[r].filter((t) => !test(t)); n += b - S.terr[r].length; } return n; };
 
 const PAGES = [
   ['home', 'الرئيسية'], ['review', 'المراجعة'], ['locs', 'مواقع العملاء'], ['reqs', 'طلبات المناطق'], ['route', 'خط السير'],
@@ -314,30 +351,58 @@ const PG = {
     ${rows.map((c) => `<tr><td>${esc(c[0])}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td><td><span class="badge ${c[6]}">${c[5]}</span></td></tr>`).join('') || '<tr><td colspan="6" class="empty">مفيش عملاء بالفلاتر دي</td></tr>'}
     </tbody></table></div>`;
   },
-  areas: () => `<div class="row" style="justify-content:space-between"><div><h1>المناطق</h1><p class="sub">المراكز اللي شركتك شغالة فيها، وجنب كل مكان المناديب اللي ليهم صلاحية عليه</p></div>
-    <div class="row"><button class="btn" data-act="addmarkaz">+ مركز</button><button class="btn2" data-act="toast" data-arg="في التطبيق الحقيقي هتختار المركز وتكتب اسم المنطقة">+ منطقة جديدة</button></div></div>
-    <div class="tree">${S.tree.map((g, gi) => `<div class="tnode" style="background:#1B5E20;color:#fff;border:0"><b>محافظة ${g[0]}</b></div>
-      ${g[1].length ? '' : '<div class="tnode note" style="margin-inline-start:24px">مفيش مراكز في المحافظة دي</div>'}
-      ${g[1].map((m, mi) => `<div class="tnode" style="margin-inline-start:24px"><span><b>مركز ${m[0]}</b> <span class="note">· ${custCount(m)} عميل</span></span>
-        <span class="row">${m[1].map((r) => `<span class="chip">${r}</span>`).join(' ') || '<span class="note">مفيش مندوب على المركز كله</span>'}
-        <button class="btn2 red sm" data-act="delmarkaz" data-arg="${gi},${mi}" aria-label="حذف مركز ${m[0]}">حذف</button></span></div>
-        ${m[2].map((a) => { const covered = m[1].length || a[2].length; return `<div class="tnode" style="margin-inline-start:48px;${covered ? '' : 'border:2px solid #B91C1C;background:#FFF8F8'}">
-          <span>${a[0]} <span class="note">· ${a[1]} عميل</span></span>
-          <span>${a[2].map((r) => `<span class="chip">${r}</span>`).join(' ')}${covered ? (m[1].length && !a[2].length ? '<span class="note">من المركز</span>' : '') : '<b style="color:#B91C1C">مفيش ولا مندوب، العملاء دول محدش شايفهم</b>'}</span></div>`; }).join('')}`).join('')}`).join('')}</div>`,
+  areas: () => {
+    const A = S.a, all = flat(), rows = areaRows(all), pages = Math.max(1, Math.ceil(rows.length / 25));
+    A.page = Math.min(A.page, pages - 1);
+    const cur = rows.slice(A.page * 25, A.page * 25 + 25), [sg, sm] = A.scope, gi = S.tree.findIndex((x) => x[0] === sg), mi = gi < 0 ? -1 : S.tree[gi][1].findIndex((m) => m[0] === sm);
+    const bad = all.filter(uncovered), nMk = S.tree.reduce((n, g) => n + g[1].length, 0);
+    const lvl = sm ? 'مركز' : 'محافظة', here = sg ? repsAt(lvl, sm || sg) : [];
+    const nb = (n) => n ? `<span class="count" title="مناطق فيها عملاء ومن غير مندوب">${n}</span>` : '';
+    const sel = (k, opts, label) => `<select class="field" data-a="${k}" aria-label="${label}">${opts.map((o) => `<option value="${o[0]}" ${A[k] === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+    const pageOn = cur.length > 0 && cur.every((r) => A.sel.includes(r.key));
+    return `<div class="row" style="justify-content:space-between"><div><h1>المناطق</h1><p class="sub">${S.tree.length} محافظات · ${nMk} مركز · ${all.length} منطقة</p></div>
+      <div class="row"><button class="btn" data-act="addareas">+ مناطق</button><button class="btn2" data-act="addmarkaz">+ مركز</button></div></div>
+    ${bad.length ? `<div class="flag red" style="align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${bad.length} منطقة فيها عملاء ومحدش من المناديب شايفها</span><button class="btn2 red sm" data-act="abad">اعرضها</button></div>` : ''}
+    <input class="field" type="search" id="aq" data-aq placeholder="دوّر على أي منطقة أو مركز في كل المحافظات" aria-label="دوّر على منطقة أو مركز" value="${esc(A.q)}">
+    <div class="split"><div class="listcol anav">
+      <button class="nav ${!sg && !A.q ? 'on' : ''}" data-act="ascope" data-arg="|"><span>كل المناطق</span><span class="note">${all.length}</span></button>
+      ${S.tree.map((g) => { const ga = all.filter((r) => r.g === g[0]), open = A.open === g[0]; return `<button class="nav ${sg === g[0] && !sm && !A.q ? 'on' : ''}" aria-expanded="${open}" data-act="ascope" data-arg="${esc(g[0])}|"><span>${open ? '▾' : '◂'} ${esc(g[0])}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${nb(ga.filter(uncovered).length)}<span class="note">${ga.length}</span></span></button>
+        ${open ? g[1].map((m) => { const ma = ga.filter((r) => r.m === m[0]); return `<button class="nav sub2 ${sg === g[0] && sm === m[0] && !A.q ? 'on' : ''}" data-act="ascope" data-arg="${esc(g[0])}|${esc(m[0])}"><span>${esc(m[0])}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${nb(ma.filter(uncovered).length)}<span class="note">${ma.length}</span></span></button>`; }).join('') || '<span class="note" style="padding:8px 28px">مفيش مراكز</span>' : ''}`; }).join('')}
+    </div>
+    <div class="detail panel">
+      <div class="row" style="justify-content:space-between"><h2>${A.q ? 'نتيجة البحث في كل المحافظات' : sm ? 'مركز ' + esc(sm) : sg ? 'محافظة ' + esc(sg) : 'كل المناطق'}</h2>
+        ${sg && !A.q ? `<div class="row"><button class="btn2 sm" data-act="aplace" data-arg="${lvl}|${esc(sm || sg)}|${sm ? esc(sg) : ''}">مناديب ${sm ? 'المركز' : 'المحافظة'}</button>${sm ? `<button class="btn2 red sm" data-act="delmarkaz" data-arg="${gi},${mi}" aria-label="حذف مركز ${esc(sm)}">حذف المركز</button>` : ''}</div>` : ''}</div>
+      ${sg && !A.q ? `<div class="row"><span class="note">شايفين ${sm ? 'المركز كله' : 'المحافظة كلها'}:</span>${here.map((r) => `<span class="chip">${r}</span>`).join('') || '<span class="note">محدش</span>'}</div>` : ''}
+      <div class="filters">${sel('view', [['', 'كل الحالات'], ['bad', 'محتاجة مندوب'], ['norep', 'من غير مندوب خالص'], ['empty', 'من غير عملاء']], 'الحالة')}${sel('rep', [['', 'كل المناديب'], ...REPS.map((r) => [r, r])], 'المندوب')}${sel('sort', [['name', 'مرتبة بالاسم'], ['count', 'الأكتر عملاء الأول']], 'الترتيب')}</div>
+      ${A.sel.length ? `<div class="bulk"><b>مختار ${A.sel.length} منطقة</b>
+        <button class="btn sm" data-act="abulk" data-arg="give">ادّيها لمندوب</button><button class="btn2 sm" data-act="abulk" data-arg="take">اسحبها من مندوب</button>
+        <button class="btn2 sm" data-act="amerge" ${A.sel.length > 1 ? '' : 'disabled'}>ادمجهم</button><button class="btn2 red sm" data-act="adel">احذف</button><button class="btn2 sm" data-act="aclear">شيل الاختيار</button></div>` : ''}
+      ${rows.length ? `<div class="tbl"><table class="atable"><thead><tr><th style="width:52px"><button class="tick ${pageOn ? 'on' : ''}" role="checkbox" aria-checked="${pageOn}" aria-label="علّم على الصفحة دي" data-act="apageall">${pageOn ? '✓' : ''}</button></th><th>المنطقة</th><th>العملاء</th><th>المناديب</th><th></th></tr></thead><tbody>
+      ${cur.map((r) => { const on = A.sel.includes(r.key); return `<tr style="${on ? 'background:#F2F8F3' : ''}"><td><button class="tick ${on ? 'on' : ''}" role="checkbox" aria-checked="${on}" aria-label="${esc(r.a[0])}" data-act="atick" data-arg="${esc(r.key)}">${on ? '✓' : ''}</button></td>
+        <td><b>${esc(r.a[0])}</b>${sm && !A.q ? '' : `<div class="note">${esc(r.m)} · ${esc(r.g)}</div>`}</td><td>${r.a[1] || '<span class="note">مفيش</span>'}</td>
+        <td style="white-space:normal">${r.own.map((x) => `<span class="chip">${x}</span>`).join(' ')} ${r.up.filter((x) => !r.own.includes(x)).map((x) => `<span class="chip up" title="من صلاحية المركز أو المحافظة">${x}</span>`).join(' ')}${uncovered(r) ? '<span class="badge bad">محتاجة مندوب</span>' : !r.own.length && !r.up.length ? '<span class="note">مفيش</span>' : ''}</td>
+        <td><button class="btn2 sm" data-act="aplace" data-arg="منطقة|${esc(r.a[0])}|${esc(r.m)}" aria-label="عدّل ${esc(r.a[0])}">عدّل</button></td></tr>`; }).join('')}</tbody></table></div>
+      <div class="row" style="justify-content:space-between"><span class="note">${A.page * 25 + 1} لـ ${A.page * 25 + cur.length} من ${rows.length}</span>
+        <div class="row">${rows.length > 25 ? `<button class="btn2 sm" data-act="aall">علّم على كل النتيجة (${rows.length})</button><button class="btn2 sm" data-act="apage" data-arg="-1" ${A.page ? '' : 'disabled'}>السابق</button><span>${A.page + 1} / ${pages}</span><button class="btn2 sm" data-act="apage" data-arg="1" ${A.page < pages - 1 ? '' : 'disabled'}>التالي</button>` : ''}</div></div>
+      <span class="note"><span class="chip">أخضر</span> صلاحية على المنطقة نفسها · <span class="chip up">رمادي</span> واخدها من المركز أو المحافظة</span>` : '<div class="empty">مفيش مناطق هنا بالبحث أو الفلاتر دي</div>'}
+    </div></div>`;
+  },
   reps: () => {
     const t = S.terr[S.repSel] || [], cfg = S.cfg[S.repSel];
     return `<div class="row" style="justify-content:space-between"><h1>المناديب</h1><button class="btn" data-act="toast" data-arg="في التطبيق الحقيقي هتكتب الاسم ورقم الموبايل وكلمة سر أولى">+ مندوب جديد</button></div>
     <div class="split"><div class="listcol">${REPS.map((r) => `<button class="item ${r === S.repSel ? 'on' : ''}" data-act="rep" data-arg="${r}"><b>${r}</b><span class="note">نشط · ${(S.terr[r] || []).length} صلاحيات</span></button>`).join('')}</div>
     <div class="detail panel"><h2>${esc(S.repSel)}</h2><span class="note">01xxxxxxxxx · نشط</span>
       <h2 style="font-size:16px;margin-top:6px">المناطق اللي يشوفها</h2>
-      ${t.length ? t.map((x, j) => `<div class="tnode"><span><b>${x[0]} ${esc(x[1])}</b> <span class="note">· ${esc(x[2])}${x[0] !== 'منطقة' ? ' · كل اللي تحته' : ''}</span></span>
+      <div style="display:flex;flex-direction:column;gap:6px;max-height:460px;overflow:auto">${t.length ? t.map((x, j) => `<div class="tnode"><span><b>${x[0]} ${esc(x[1])}</b> <span class="note">${x[2] ? '· ' + esc(x[2]) : ''}${x[0] !== 'منطقة' ? ' · كل اللي تحته' : ''}</span></span>
         <span class="row"><span class="badge ${x[3] ? 'wait' : 'ok'}">${x[3] ? `عملاء محددين: ${x[3].length}` : 'كل العملاء'}</span>
         <button class="btn2 sm" data-act="pick" data-arg="${j}">${x[3] ? 'عدّل العملاء' : 'حدد عملاء'}</button>${x[3] ? `<button class="btn2 sm" data-act="pickall" data-arg="${j}">رجّع كل العملاء</button>` : ''}
         <button class="btn2 red sm" data-act="unterr" data-arg="${j}">اسحب</button></span>
-        ${widened(S.repSel, j) ? `<div class="flag" style="flex-basis:100%">فيه صلاحية تانية بتغطي نفس المكان، فالتحديد هنا مش هيقلل كل اللي ${esc(S.repSel)} بيشوفه</div>` : ''}</div>`).join('') : '<div class="empty">مالوش مناطق، ومش هيشوف أي عميل</div>'}
+        ${widened(S.repSel, j) ? `<div class="flag" style="flex-basis:100%">فيه صلاحية تانية بتغطي نفس المكان، فالتحديد هنا مش هيقلل كل اللي ${esc(S.repSel)} بيشوفه</div>` : ''}</div>`).join('') : '<div class="empty">مالوش مناطق، ومش هيشوف أي عميل</div>'}</div>
       <div class="row" style="align-items:flex-end;margin-top:6px">
-        <div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="tl">المستوى</label><select id="tl" class="field" style="width:auto"><option>محافظة</option><option selected>مركز</option><option>منطقة</option></select></div>
-        <div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="tp">المكان</label><select id="tp" class="field" style="width:auto"><option>فوه</option><option>قلين</option><option>مطوبس</option><option>شباس الملح</option><option>كفر الشيخ</option></select></div>
+        <div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="tl">المستوى</label><select id="tl" class="field" style="width:auto" data-tl="lvl">${['محافظة', 'مركز', 'منطقة'].map((o) => `<option ${S.tl.lvl === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+        <div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="tg">المحافظة</label><select id="tg" class="field" style="width:auto" data-tl="g">${S.tree.map((g) => `<option ${S.tl.g === g[0] ? 'selected' : ''}>${esc(g[0])}</option>`).join('')}</select></div>
+        ${S.tl.lvl !== 'محافظة' ? `<div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="tm">المركز</label><select id="tm" class="field" style="width:auto" data-tl="m">${S.tree.find((g) => g[0] === S.tl.g)[1].map((m) => `<option ${S.tl.m === m[0] ? 'selected' : ''}>${esc(m[0])}</option>`).join('')}</select></div>` : ''}
+        ${S.tl.lvl === 'منطقة' ? `<div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="ta">المنطقة (اكتب أول الاسم)</label><input id="ta" class="field" list="tal" style="width:220px" autocomplete="off"><datalist id="tal">${((S.tree.find((g) => g[0] === S.tl.g)[1].find((m) => m[0] === S.tl.m) || [0, 0, []])[2]).map((a) => `<option value="${esc(a[0])}">`).join('')}</datalist></div>` : ''}
         <button class="btn" data-act="addterr">أضف</button></div>
       <h2 style="font-size:16px;margin-top:10px">نوع العملاء</h2>
       <div class="row" role="group" aria-label="نوع العملاء">${TYPES.map((o) => `<button class="${cfg.type === o[0] ? 'btn' : 'btn2'} sm" aria-pressed="${cfg.type === o[0]}" data-act="ctype" data-arg="${o[0]}">${o[1]}</button>`).join('')}</div>
@@ -386,7 +451,6 @@ const PG = {
   }
 };
 
-const uniq = (a) => [...new Set(a)];
 // العلامة في النافذتين معناها واحد: العميل ظاهر للمندوب
 const pickList = (p) => p.hide ? reach(p.rep) : placeCusts(p.t, p.rep).filter((c) => !S.hidden[p.rep].includes(c[0]));
 // الفلاتر: 1 النوع، 2 المحافظة، 3 المركز، 4 القرية
@@ -396,6 +460,29 @@ const pickCount = (p, list) => `ظاهر له ${p.sel.length} من ${list.length
 const allOn = (p) => { const n = pickShown(p); return n.length > 0 && n.every((x) => p.sel.includes(x)); };
 const allLabel = (p) => { const n = pickShown(p).length, f = Object.values(p.f).some(Boolean) || p.q.trim(); return (allOn(p) ? 'شيل العلامة من ' : 'علّم على ') + (f ? `نتيجة الفلتر (${n})` : `الكل (${n})`); };
 const MODALS = {
+  abulk: () => { const give = S.am.mode === 'give', n = S.a.sel.length; return `<div class="modal"><div role="dialog"><h2>${give ? `ادّي ${n} منطقة لمندوب` : `اسحب ${n} منطقة من مندوب`}</h2>
+    <label class="lbl" for="br">المندوب</label><select id="br" class="field">${REPS.map((r) => `<option>${r}</option>`).join('')}</select>
+    <p class="note" style="margin:0">${give ? 'هيشوف كل عملاء المناطق دي. اللي معاه أصلاً مش هيتكرر.' : 'لو معاه المركز أو المحافظة كلها، هيفضل شايف المنطقة. ساعتها اسحب صلاحية المركز نفسه.'}</p>
+    <div class="row"><button class="btn" data-act="doabulk">${give ? 'ادّيهاله' : 'اسحبها'}</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>`; },
+  amerge: () => { const ps = picked(); return `<div class="modal"><div role="dialog"><h2>دمج ${ps.length} مناطق في مركز ${esc(ps[0].m)}</h2>
+    <label class="lbl" for="mgk">الاسم اللي هيفضل</label><select id="mgk" class="field">${ps.map((x) => `<option value="${esc(x.a[0])}">${esc(x.a[0])} (${x.a[1]} عميل)</option>`).join('')}</select>
+    <p style="margin:0;line-height:1.8">عملاء المناطق دي كلها (${ps.reduce((s, x) => s + x.a[1], 0)}) هيتنقلوا للاسم ده. وأي مندوب معاه واحدة منهم هيبقى معاه المنطقة بعد الدمج.</p>
+    <div class="flag red">الدمج مابيترجعش</div>
+    <div class="row"><button class="btn" data-act="doamerge">ادمج</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>`; },
+  adel: () => { const ps = picked(), e = ps.filter((x) => !x.a[1]).length, f = ps.length - e; return `<div class="modal"><div role="dialog"><h2>${e ? `تحذف ${e} منطقة؟` : 'مفيش حاجة تتحذف'}</h2>
+    ${f ? `<div class="flag">${f} منطقة فيها عملاء ومش هتتحذف. انقل عملاءها أو ادمجها الأول.</div>` : ''}
+    ${e ? '<p style="margin:0;line-height:1.8">هتتحذف المناطق الفاضية بس، وصلاحيات المناديب عليها هتتسحب.</p>' : ''}
+    <div class="row">${e ? '<button class="btn red" data-act="doadel">أيوه، احذف</button>' : ''}<button class="btn2" data-act="closemodal">${e ? 'إلغاء' : 'رجوع'}</button></div></div></div>`; },
+  aplace: () => { const m = S.am, row = m.l === 'منطقة' ? flat().find((r) => r.a[0] === m.n && r.m === m.p) : null, up = row ? row.up : []; return `<div class="modal"><div role="dialog"><h2>${m.l} ${esc(m.n)}</h2>
+    ${row ? `<span class="note">${esc(row.m)} · ${esc(row.g)} · ${row.a[1]} عميل</span><label class="lbl" for="an">الاسم</label><input id="an" class="field" value="${esc(m.name)}">${m.err ? `<div class="flag red">${m.err}</div>` : ''}` : ''}
+    <span class="lbl">المناديب اللي ليهم ${m.l === 'منطقة' ? 'المنطقة دي' : m.l === 'مركز' ? 'المركز كله' : 'المحافظة كلها'}</span>
+    ${REPS.map((r) => `<button class="check ${m.reps.includes(r) ? 'on' : ''}" role="checkbox" aria-checked="${m.reps.includes(r)}" data-act="aprep" data-arg="${r}"><span class="box">${m.reps.includes(r) ? '✓' : ''}</span><span>${r}${up.includes(r) ? ' <span class="note">· شايفها أصلاً من المركز أو المحافظة</span>' : ''}</span></button>`).join('')}
+    <div class="row"><button class="btn" data-act="doaplace">احفظ</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>`; },
+  addAreas: () => `<div class="modal"><div role="dialog"><h2>إضافة مناطق</h2>
+    <label class="lbl" for="aam">المركز</label><select id="aam" class="field">${S.tree.map((g) => `<optgroup label="${esc(g[0])}">${g[1].map((m) => `<option value="${esc(g[0])}|${esc(m[0])}" ${S.a.scope[0] === g[0] && S.a.scope[1] === m[0] ? 'selected' : ''}>${esc(m[0])}</option>`).join('')}</optgroup>`).join('')}</select>
+    <label class="lbl" for="aat">أسامي المناطق، كل اسم في سطر</label><textarea id="aat" class="field" rows="6" placeholder="اكتبهم، أو انسخهم من Excel والصقهم هنا"></textarea>
+    <p class="note" style="margin:0">الاسم الموجود قبل كده في نفس المركز مش هيتكرر، حتى لو مكتوب بهمزة أو تاء مربوطة مختلفة.</p>
+    <div class="row"><button class="btn" data-act="doaddareas">أضف</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>`,
   pick: () => {
     const p = S.pick, list = pickList(p), shown = list.filter((c) => pickMatch(p, c));
     const under = (k) => list.filter((c) => [2, 3].filter((x) => x < k).every((x) => !p.f[x] || c[x] === p.f[x]));
@@ -440,8 +527,7 @@ const MODALS = {
   },
   confirmDel: () => {
     const m = S.tree[S.del[0]][1][S.del[1]];
-    const names = [m[0], ...m[2].map((a) => a[0])];
-    const reps = Object.keys(S.terr).filter((r) => S.terr[r].some((t) => names.includes(t[1])));
+    const reps = Object.keys(S.terr).filter((r) => S.terr[r].some((t) => inMk(t[0], t[1], t[2], m)));
     return `<div class="modal"><div><h2>تحذف مركز ${m[0]}؟</h2>
       <p style="margin:0;line-height:1.8">المركز مفيهوش عملاء. لما تحذفه:</p>
       <ul style="margin:0;line-height:1.9">${m[2].length ? `<li>مناطقه (${m[2].map((a) => a[0]).join('، ')}) هتتمسح معاه</li>` : ''}
@@ -478,14 +564,79 @@ const ACT = {
     set({ sel: 0 }); toast((a === 'accept' ? 'الزيارة اتقبلت' : 'الزيارة اترفضت') + (note ? '، والملحوظة وصلت للمندوب' : ''));
   },
   loc: (a) => { const l = S.locs.splice(Math.min(S.locSel, S.locs.length - 1), 1)[0]; set({ locSel: 0 }); toast(a === 'ok' ? `موقع ${l.cust} اتعتمد، وزياراته اتعاد الحكم عليها` : `موقع ${l.cust} اترفض، والعميل رجع من غير موقع`); },
-  reqok: (a) => { const r = S.reqs.splice(Number(a), 1)[0]; S.terr[r.rep].push([r.level, r.place, r.parent]); render(); toast(`${r.rep} بقى يشوف عملاء ${r.level} ${r.place}`); },
+  reqok: (a) => { const r = S.reqs.splice(Number(a), 1)[0]; S.terr[r.rep].push([r.level, r.place, r.parent.replace('مركز ', '')]); render(); toast(`${r.rep} بقى يشوف عملاء ${r.level} ${r.place}`); },
   reqrej: (a) => { S.reqs[Number(a)].rejecting = true; render(); },
   reqcancel: (a) => { S.reqs[Number(a)].rejecting = false; render(); },
   reqno: (a) => { const r = S.reqs.splice(Number(a), 1)[0]; render(); toast(`الطلب اترفض، و${r.rep} هيشوف الرفض`); },
   unterr: (a) => { const x = S.terr[S.repSel].splice(Number(a), 1)[0]; render(); toast(`اتسحبت صلاحية ${x[0]} ${x[1]} من ${S.repSel}`); },
-  addterr: () => { const l = document.getElementById('tl').value, p = document.getElementById('tp').value; S.terr[S.repSel].push([l, p, 'كفر الشيخ']); render(); toast(`${S.repSel} بقى يشوف عملاء ${l} ${p}`); },
+  addterr: () => {
+    const { lvl: l, g } = S.tl, m = l === 'محافظة' ? '' : document.getElementById('tm').value, v = l === 'منطقة' ? document.getElementById('ta').value.trim() : '';
+    if (l !== 'محافظة' && !m) return toast('المحافظة دي مفيهاش مراكز');
+    const a = l === 'منطقة' ? mkOf(g, m)[2].find((x) => norm(x[0]) === norm(v)) : null;
+    if (l === 'منطقة' && !a) return toast('اختار منطقة من القايمة');
+    const t = l === 'محافظة' ? [l, g, ''] : l === 'مركز' ? [l, m, g] : [l, a[0], m];
+    if (S.terr[S.repSel].some((x) => hits(x, t[0], t[1], t[2]))) return toast('الصلاحية دي عنده فعلاً');
+    S.terr[S.repSel].push(t); render(); toast(`${S.repSel} بقى يشوف عملاء ${l} ${t[1]}`);
+  },
+  ascope: (x) => { const [g, m] = x.split('|'), A = S.a; if (!m && g && A.open === g && A.scope[0] === g && !A.scope[1] && !A.q) A.open = ''; else if (g) A.open = g; Object.assign(A, { scope: [g, m], q: '', sel: [], page: 0 }); render(); },
+  abad: () => { Object.assign(S.a, { scope: ['', ''], q: '', view: 'bad', rep: '', sel: [], page: 0 }); render(); },
+  apage: (d) => { S.a.page += Number(d); render(); },
+  atick: (k) => { const A = S.a; A.sel = A.sel.includes(k) ? A.sel.filter((x) => x !== k) : [...A.sel, k]; render(); const b = [...document.querySelectorAll('[data-act=atick]')].find((x) => x.dataset.arg === k); if (b) b.focus({ preventScroll: true }); },
+  apageall: () => { const A = S.a, ks = areaRows(flat()).slice(A.page * 25, A.page * 25 + 25).map((r) => r.key); A.sel = ks.every((k) => A.sel.includes(k)) ? A.sel.filter((k) => !ks.includes(k)) : uniq([...A.sel, ...ks]); render(); },
+  aall: () => { S.a.sel = areaRows(flat()).map((r) => r.key); render(); },
+  aclear: () => { S.a.sel = []; render(); },
+  abulk: (mode) => set({ modal: 'abulk', am: { mode } }),
+  doabulk: () => {
+    const r = document.getElementById('br').value, give = S.am.mode === 'give', ps = picked(); let n = 0, skip = 0;
+    ps.forEach((x) => {
+      if (give) { if (x.own.includes(r) || x.up.includes(r)) skip++; else { S.terr[r].push(['منطقة', x.a[0], x.m]); n++; } }
+      else { if (x.own.includes(r)) { S.terr[r] = S.terr[r].filter((t) => !hits(t, 'منطقة', x.a[0], x.m)); n++; } if (x.up.includes(r)) skip++; }
+    });
+    S.a.sel = []; set({ modal: null, am: null });
+    toast(give ? `${r} خد ${n} منطقة` + (skip ? `، و${skip} كانوا معاه أصلاً` : '') : `اتسحبت ${n} منطقة من ${r}` + (skip ? `، و${skip} لسه شايفهم من صلاحية المركز أو المحافظة` : ''));
+  },
+  amerge: () => { const ps = picked(); if (uniq(ps.map((x) => x.g + x.m)).length > 1) return toast('الدمج لمناطق في نفس المركز بس'); set({ modal: 'amerge', am: {} }); },
+  doamerge: () => {
+    const ps = picked(), keep = ps.find((x) => x.a[0] === document.getElementById('mgk').value), names = ps.map((x) => x.a[0]), M = mkOf(keep.g, keep.m);
+    REPS.forEach((r) => {
+      const mine = S.terr[r].filter((t) => t[0] === 'منطقة' && t[2] === keep.m && names.includes(t[1])); if (!mine.length) return;
+      const t = ['منطقة', keep.a[0], keep.m]; if (mine.every((x) => x[3])) t[3] = uniq(mine.flatMap((x) => x[3]));
+      S.terr[r] = [...S.terr[r].filter((x) => !mine.includes(x)), t];
+    });
+    S.reqs.forEach((q) => { if (q.level === 'منطقة' && q.parent.replace('مركز ', '') === keep.m && names.includes(q.place)) q.place = keep.a[0]; });
+    S.custs.forEach((c) => { if (c[3] === keep.m && names.includes(c[4])) c[4] = keep.a[0]; });
+    keep.a[1] = ps.reduce((s, x) => s + x.a[1], 0); M[2] = M[2].filter((a) => a === keep.a || !names.includes(a[0]));
+    S.a.sel = []; set({ modal: null, am: null }); toast(`${names.length} مناطق اتدمجوا في ${keep.a[0]}`);
+  },
+  adel: () => set({ modal: 'adel' }),
+  doadel: () => {
+    const ps = picked().filter((x) => !x.a[1]);
+    ps.forEach((x) => { const M = mkOf(x.g, x.m); M[2] = M[2].filter((a) => a !== x.a); dropGrants((t) => hits(t, 'منطقة', x.a[0], x.m)); S.reqs = S.reqs.filter((q) => !(q.level === 'منطقة' && q.place === x.a[0] && q.parent.replace('مركز ', '') === x.m)); });
+    S.a.sel = []; set({ modal: null }); toast(`اتحذفت ${ps.length} منطقة`);
+  },
+  aplace: (x) => { const [l, n, p] = x.split('|'); set({ modal: 'aplace', am: { l, n, p, reps: repsAt(l, n, p), name: n, err: '' } }); },
+  aprep: (r) => { const m = S.am; m.name = m.l === 'منطقة' ? document.getElementById('an').value : m.n; m.reps = m.reps.includes(r) ? m.reps.filter((x) => x !== r) : [...m.reps, r]; render(); },
+  doaplace: () => {
+    const m = S.am; let n = m.n;
+    if (m.l === 'منطقة') {
+      const M = S.tree.flatMap((g) => g[1]).find((x) => x[0] === m.p), v = document.getElementById('an').value.trim(); m.name = v;
+      m.err = !v ? 'اكتب اسم المنطقة' : M[2].some((a) => a[0] !== m.n && norm(a[0]) === norm(v)) ? 'فيه منطقة بنفس الاسم في المركز ده. لو هما واحدة، ادمجهم' : '';
+      if (m.err) return render();
+      if (v !== m.n) { M[2].find((a) => a[0] === m.n)[0] = v; REPS.forEach((r) => S.terr[r].forEach((t) => { if (hits(t, m.l, m.n, m.p)) t[1] = v; })); S.custs.forEach((c) => { if (c[3] === m.p && c[4] === m.n) c[4] = v; }); S.reqs.forEach((q) => { if (q.level === m.l && q.place === m.n && q.parent.replace('مركز ', '') === m.p) q.place = v; }); n = v; }
+    }
+    REPS.forEach((r) => { const has = S.terr[r].some((t) => hits(t, m.l, n, m.p)); if (m.reps.includes(r) && !has) S.terr[r].push([m.l, n, m.p]); if (!m.reps.includes(r) && has) S.terr[r] = S.terr[r].filter((t) => !hits(t, m.l, n, m.p)); });
+    S.a.sel = []; set({ modal: null, am: null }); toast(`${m.l} ${n} اتحفظت`);
+  },
+  addareas: () => set({ modal: 'addAreas', am: { err: '' } }),
+  doaddareas: () => {
+    const [g, m] = document.getElementById('aam').value.split('|'), M = mkOf(g, m), lines = document.getElementById('aat').value.split('\n').map((x) => x.replace(/\|/g, ' ').trim()).filter(Boolean);
+    if (!lines.length) return toast('اكتب اسم منطقة واحدة على الأقل');
+    let n = 0; lines.forEach((x) => { if (M[2].some((a) => norm(a[0]) === norm(x))) return; M[2].push([x, 0, []]); n++; });
+    Object.assign(S.a, { scope: [g, m], open: g, q: '', view: '', rep: '', sel: [], page: 0 }); set({ modal: null, am: null });
+    toast(`اتضافت ${n} منطقة لمركز ${m}` + (n < lines.length ? `، و${lines.length - n} متكررين ماتضافوش` : ''));
+  },
   pick: (a) => { const t = S.terr[S.repSel][Number(a)]; set({ modal: 'pick', pick: { rep: S.repSel, t, req: null, sel: [], f: {}, q: '', err: false } }); S.pick.sel = pickList(S.pick).map((c) => c[0]).filter((n) => !t[3] || t[3].includes(n)); render(); },
-  reqpick: (a) => { const r = S.reqs[Number(a)]; set({ modal: 'pick', pick: { rep: r.rep, t: [r.level, r.place, r.parent], req: Number(a), sel: [], f: {}, q: '', err: false } }); S.pick.sel = pickList(S.pick).map((c) => c[0]); render(); },
+  reqpick: (a) => { const r = S.reqs[Number(a)]; set({ modal: 'pick', pick: { rep: r.rep, t: [r.level, r.place, r.parent.replace('مركز ', '')], req: Number(a), sel: [], f: {}, q: '', err: false } }); S.pick.sel = pickList(S.pick).map((c) => c[0]); render(); },
   unhide: (n) => { S.hidden[S.repSel] = S.hidden[S.repSel].filter((x) => x !== n); render(); toast(`${n} رجع لقايمة ${S.repSel} لو في صلاحياته`); },
   hidepick: () => set({ modal: 'pick', pick: { hide: true, rep: S.repSel, sel: reach(S.repSel).map((c) => c[0]).filter((n) => !S.hidden[S.repSel].includes(n)), f: {}, q: '', err: false } }),
   pall: () => {
@@ -534,10 +685,9 @@ const ACT = {
   delmarkaz: (a) => { const [gi, mi] = a.split(',').map(Number); set({ del: [gi, mi], modal: custCount(S.tree[gi][1][mi]) ? 'cantDel' : 'confirmDel' }); },
   dodelmarkaz: () => {
     const [gi, mi] = S.del; const m = S.tree[gi][1].splice(mi, 1)[0];
-    const names = [m[0], ...m[2].map((a) => a[0])];
-    let pulled = 0;
-    for (const r in S.terr) { const before = S.terr[r].length; S.terr[r] = S.terr[r].filter((t) => !names.includes(t[1])); pulled += before - S.terr[r].length; }
-    const reqsBefore = S.reqs.length; S.reqs = S.reqs.filter((q) => !names.includes(q.place));
+    const pulled = dropGrants((t) => inMk(t[0], t[1], t[2], m));
+    const reqsBefore = S.reqs.length; S.reqs = S.reqs.filter((q) => !inMk(q.level, q.place, q.parent, m));
+    S.a.scope = ['', '']; S.a.sel = [];
     set({ modal: null, del: null });
     toast(`مركز ${m[0]} اتحذف` + (pulled ? `، واتسحبت ${pulled} صلاحية من المناديب` : '') + (reqsBefore > S.reqs.length ? '، واترفضت الطلبات عليه' : ''));
   },
@@ -545,6 +695,12 @@ const ACT = {
   doupload: () => { set({ modal: null }); toast('اترفع 117 عميل، واتعملت 5 مناطق جديدة'); }
 };
 document.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (el) ACT[el.dataset.act](el.dataset.arg); });
+document.addEventListener('input', (e) => { if (!('aq' in e.target.dataset)) return; Object.assign(S.a, { q: e.target.value, sel: [], page: 0 }); const at = e.target.selectionStart; render(); const el = document.getElementById('aq'); el.focus(); el.setSelectionRange(at, at); });
+document.addEventListener('change', (e) => {
+  const d = e.target.dataset;
+  if (d.a) { S.a[d.a] = e.target.value; S.a.page = 0; if (d.a !== 'sort') S.a.sel = []; render(); }
+  if (d.tl) { S.tl[d.tl] = e.target.value; if (d.tl === 'g') { const G = S.tree.find((g) => g[0] === S.tl.g); S.tl.m = G[1].length ? G[1][0][0] : ''; } render(); }
+});
 const SAVED = 'الشيت اتعدّل، والتعديل وصل اللوحة';
 const CHG = {
   shide: (a, v) => { if (v !== 'أيوه') return; const [r, n] = a.split('|'); S.hidden[r] = S.hidden[r].filter((x) => x !== n); render(); toast(SAVED); },
