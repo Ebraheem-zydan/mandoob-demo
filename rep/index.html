@@ -73,7 +73,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 function initialState() {
   return {
     screen: 'login', cust: 0, isNew: false, stage: 'searching', attempts: 0, pending: 0, query: '',
-    ask: false, demo: false, offline: false, gallery: false, onlySel: false, onlyType: 'الكل', photo: 'cam', visit: 0, lastOffline: false,
+    ask: false, demo: false, offline: false, gallery: false, onlySel: false, hide: false, onlyType: 'الكل', photo: 'cam', visit: 0, lastOffline: false,
     newName: '', newType: 'تاجر', level: 'مركز', gov: 'كفر الشيخ', markaz: 'قلين', area: 'شباس الملح', reqError: false,
     custs: [
       { id: 0, name: 'الحاج محمود عبد الفتاح', type: 'تاجر', area: 'سنهور · دسوق', dist: '40 م', kind: 'near' },
@@ -96,7 +96,7 @@ let S = initialState();
 let timer = null;
 const set = (o) => { Object.assign(S, o); render(); };
 // اللي المدير سامح بيه: النوع، والعملاء المحددين (في النموذج: أول وتالت عميل)
-const allowed = (c) => (S.onlyType === 'الكل' || c.type === S.onlyType) && (!S.onlySel || c.picked || c.id === 0 || c.id === 2);
+const allowed = (c) => !(S.hide && c.id === 1) && (S.onlyType === 'الكل' || c.type === S.onlyType) && (!S.onlySel || c.picked || c.id === 0 || c.id === 2);
 const go = (screen) => set({ screen, ask: false, reqError: false });
 const curCust = () => S.isNew ? { name: S.newName || 'عميل جديد', type: S.newType, area: 'منية المرشد · مطوبس' } : (S.custs.find((c) => c.id === S.cust) || S.custs[0]);
 const kindNow = () => S.isNew ? 'newc' : curCust().kind;
@@ -277,6 +277,7 @@ function render() {
     <b>كأن المدير غيّر الإعدادات:</b>
     <label class="sw">سمح بصور من المعرض<input type="checkbox" data-sw="gallery" ${S.gallery ? 'checked' : ''}></label>
     <label class="sw">حدد له عملاء بالاسم<input type="checkbox" data-sw="onlySel" ${S.onlySel ? 'checked' : ''}></label>
+    <label class="sw">أخفى عنه مزرعة أبو سليمان<input type="checkbox" data-sw="hide" ${S.hide ? 'checked' : ''}></label>
     <label class="sw">نوع العملاء<select class="field" data-sw="onlyType" style="width:auto">${[['الكل', 'تجار ومزارع'], ['تاجر', 'تجار بس'], ['مزرعة', 'مزارع بس']].map((o) => `<option value="${o[0]}" ${S.onlyType === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
     <button class="btn2" data-act="reset">ابدأ التجربة من الأول</button><button class="btn" data-act="demo">قفل</button></div></div>`;
   const phone = document.getElementById('phone');
