@@ -73,7 +73,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 function initialState() {
   return {
     screen: 'login', cust: 0, isNew: false, stage: 'searching', attempts: 0, pending: 0, query: '',
-    ask: false, demo: false, offline: false, visit: 0, lastOffline: false,
+    ask: false, demo: false, offline: false, gallery: false, onlySel: false, onlyType: 'الكل', photo: 'cam', visit: 0, lastOffline: false,
     newName: '', newType: 'تاجر', level: 'مركز', gov: 'كفر الشيخ', markaz: 'قلين', area: 'شباس الملح', reqError: false,
     custs: [
       { id: 0, name: 'الحاج محمود عبد الفتاح', type: 'تاجر', area: 'سنهور · دسوق', dist: '40 م', kind: 'near' },
@@ -95,6 +95,8 @@ function initialState() {
 let S = initialState();
 let timer = null;
 const set = (o) => { Object.assign(S, o); render(); };
+// اللي المدير سامح بيه: النوع، والعملاء المحددين (في النموذج: أول وتالت عميل)
+const allowed = (c) => (S.onlyType === 'الكل' || c.type === S.onlyType) && (!S.onlySel || c.picked || c.id === 0 || c.id === 2);
 const go = (screen) => set({ screen, ask: false, reqError: false });
 const curCust = () => S.isNew ? { name: S.newName || 'عميل جديد', type: S.newType, area: 'منية المرشد · مطوبس' } : (S.custs.find((c) => c.id === S.cust) || S.custs[0]);
 const kindNow = () => S.isNew ? 'newc' : curCust().kind;
@@ -109,13 +111,14 @@ function save() {
   let name;
   if (S.isNew) {
     name = S.newName.trim() || 'عميل جديد';
-    S.custs.unshift({ id: Date.now(), name, type: S.newType, area: 'منية المرشد · مطوبس', dist: 'هنا', kind: 'pendingc' });
+    S.custs.unshift({ id: Date.now(), name, type: S.newType, area: 'منية المرشد · مطوبس', dist: 'هنا', kind: 'pendingc', picked: true });
   } else {
     const c = curCust(); name = c.name;
     if (c.kind === 'noloc') { c.kind = 'pendingc'; c.dist = 'هنا'; }
   }
-  const status = S.offline ? 'مستنية الرفع' : (kind === 'near' ? 'اتقبلت' : 'تحت المراجعة');
-  const tone = S.offline ? 'none' : (kind === 'near' ? 'ok' : 'wait');
+  const clean = kind === 'near' && S.photo !== 'old';
+  const status = S.offline ? 'مستنية الرفع' : (clean ? 'اتقبلت' : 'تحت المراجعة');
+  const tone = S.offline ? 'none' : (clean ? 'ok' : 'wait');
   S.visits.unshift({ name, time: 'النهارده، دلوقتي', status, tone, note: '', seen: true });
   set({ pending: S.offline ? S.pending + 1 : S.pending, screen: 'done', isNew: false, lastOffline: S.offline, newName: '' });
 }
@@ -158,7 +161,7 @@ const V = {
     <div style="flex:1"></div><button class="btn" data-act="go" data-arg="list">اسمح بالموقع</button></div>`,
   list: () => {
     const q = S.query.trim();
-    const shown = S.custs.filter((c) => !q || c.name.includes(q));
+    const shown = S.custs.filter((c) => allowed(c) && (!q || c.name.includes(q)));
     const rows = shown.map((c) => {
       const badge = c.kind === 'noloc' ? '<span class="badge none">من غير موقع</span>' : c.kind === 'pendingc' ? '<span class="badge wait">موقعه مستني تأكيد المدير</span>' : '';
       return `<button class="row" data-act="pick" data-arg="${c.id}"><div style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:0">
@@ -167,7 +170,7 @@ const V = {
     }).join('');
     return `<div class="screen"><div class="head"><h1>العملاء</h1>
       <input class="field" type="search" placeholder="دوّر باسم العميل" aria-label="دوّر باسم العميل" data-model="query" value="${esc(S.query)}"></div>
-      <div class="scroll"><p class="muted" style="margin:0">مرتبين بالأقرب ليك</p>${rows || '<p class="txt" style="text-align:center;margin:24px 0">مفيش عميل بالاسم ده في مناطقك</p>'}</div>
+      <div class="scroll"><p class="muted" style="margin:0">مرتبين بالأقرب ليك</p>${rows || `<p class="txt" style="text-align:center;margin:24px 0">${q ? 'مفيش عميل بالاسم ده عندك' : 'مفيش عملاء متاحين ليك دلوقتي'}</p>`}</div>
       <div style="padding:10px 16px"><button class="btn2" data-act="go" data-arg="newc">+ عميل جديد</button></div></div>`;
   },
   locate: () => {
@@ -183,22 +186,28 @@ const V = {
     } else if (kind === 'weak') {
       body = `<div class="center"><div class="circle wait">${ICON.warn}</div><div class="big">الموقع مش واضح</div>
         <p class="txt">الدقة دلوقتي 140 متر. اقف في مكان مفتوح بعيد عن المباني وجرّب تاني.</p><div class="muted">محاولة ${Math.min(S.attempts + 1, 2)} من 2</div></div>
-        <button class="btn" data-act="retry">جرّب تاني</button>${S.attempts >= 1 ? '<button class="btn2" data-act="go" data-arg="camera">كمّل كده</button>' : ''}`;
+        <button class="btn" data-act="retry">جرّب تاني</button>${S.attempts >= 1 ? '<button class="btn2" data-act="photo">كمّل كده</button>' : ''}`;
     } else {
       const t = titles[kind] || titles.near;
       body = `<div class="center"><div class="circle ok">${ICON.check}</div><div class="big">${t[0]}</div><p class="txt">${t[1]}</p></div>
-        <button class="btn" data-act="go" data-arg="camera">${ICON.cam} صوّر الزيارة</button>`;
+        <button class="btn" data-act="photo">${ICON.cam} ${S.gallery ? 'ضيف صورة الزيارة' : 'صوّر الزيارة'}</button>`;
     }
     return `<div class="screen pad"><button class="back" data-act="ask">‹ رجوع</button>
       <div class="card"><div class="name">${esc(c.name)}</div><div class="muted">${esc(c.type)} · ${esc(c.area)}</div></div>${body}</div>`;
   },
+  source: () => `<div class="screen pad"><button class="back" data-act="ask">‹ رجوع</button>
+    <div class="center"><div class="circle ok">${ICON.cam}</div><div class="big">صورة الزيارة</div><p class="txt">صوّر دلوقتي، أو اختار صورة من تليفونك.</p></div>
+    <button class="btn" data-act="go" data-arg="camera">${ICON.cam} صوّر</button><button class="btn2" data-act="go" data-arg="gal">اختار من المعرض</button></div>`,
+  gal: () => `<div class="screen pad"><button class="back" data-act="go" data-arg="source">‹ رجوع</button><h1>اختار صورة</h1>
+    <p class="muted" style="margin:0">في التطبيق الحقيقي معرض الصور بيفتح هنا.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${[['من دقيقتين', 'new'], ['من 5 دقايق', 'new'], ['من امبارح', 'old'], ['من غير وقت', 'old']].map((g) => `<button class="photo" data-act="galpick" data-arg="${g[1]}" style="height:150px;border:0;font-size:16px;font-weight:600;cursor:pointer">${ICON.cam}<span>${g[0]}</span></button>`).join('')}</div></div>`,
   camera: () => `<div class="screen" style="background:#000;color:#fff"><div style="padding:8px 16px"><button class="back" data-act="ask" style="color:#fff">‹ رجوع</button></div>
     <div class="center" style="color:#BDBDBD;font-size:16px">الكاميرا الخلفية<br><span style="font-size:14px">(في التطبيق الحقيقي الكاميرا بتفتح هنا)</span></div>
-    <div style="display:flex;justify-content:center;padding:28px"><button data-act="go" data-arg="review" aria-label="صوّر" style="width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:inset 0 0 0 4px #000;cursor:pointer"></button></div></div>`,
+    <div style="display:flex;justify-content:center;padding:28px"><button data-act="shot" aria-label="صوّر" style="width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:inset 0 0 0 4px #000;cursor:pointer"></button></div></div>`,
   review: () => `<div class="screen pad"><button class="back" data-act="ask">‹ رجوع</button>
     <div class="name">${esc(curCust().name)}</div>
-    <div class="photo" style="height:280px">${ICON.cam}<span>صورة الزيارة</span></div>
-    <button class="back" data-act="go" data-arg="camera">صوّر تاني</button>
+    <div class="photo" style="height:280px">${ICON.cam}<span>صورة الزيارة</span>${S.photo !== 'cam' ? '<span class="badge none">من المعرض</span>' : ''}</div>
+    <button class="back" data-act="photo">غيّر الصورة</button>
     <label class="lbl" for="nt">ملحوظة (لو حابب)</label>
     <textarea id="nt" class="field" rows="2" placeholder="مثلاً: التاجر طلب يزورني الأسبوع الجاي"></textarea>
     <div style="flex:1"></div><button class="btn" data-act="save">سجّل الزيارة</button></div>`,
@@ -211,8 +220,7 @@ const V = {
     <h1>عميل جديد</h1><p class="muted" style="margin:0;font-size:15px">لازم تكون واقف عند العميل، لأن مكانه هيتاخد من تليفونك.</p>
     <label class="lbl" for="cn">اسم العميل</label><input id="cn" class="field" data-model="newName" value="${esc(S.newName)}">
     <span class="lbl">النوع</span><div style="display:flex;gap:10px">
-      <button class="pill ${S.newType === 'تاجر' ? 'on' : ''}" data-act="type" data-arg="تاجر">تاجر</button>
-      <button class="pill ${S.newType === 'مزرعة' ? 'on' : ''}" data-act="type" data-arg="مزرعة">مزرعة</button></div>
+      ${['تاجر', 'مزرعة'].filter((t) => S.onlyType === 'الكل' || t === S.onlyType).map((t) => `<button class="pill ${S.newType === t ? 'on' : ''}" data-act="type" data-arg="${t}">${t}</button>`).join('')}</div>
     <label class="lbl" for="cp">الموبايل (لو حابب)</label><input id="cp" class="field" type="tel" placeholder="01xxxxxxxxx" style="direction:ltr;text-align:right">
     <label class="lbl" for="ca">المنطقة</label><select id="ca" class="field"><option>منية المرشد · مطوبس</option><option>سنهور · دسوق</option><option>الجزيرة · دسوق</option><option>+ منطقة جديدة في مركز دسوق</option></select>
     <div style="flex:1;min-height:8px"></div><button class="btn" data-act="newgo">كمّل وحدد المكان</button></div>`,
@@ -265,7 +273,11 @@ function render() {
     <button class="btn" data-act="askno">لا، كمّل الزيارة</button><button class="btn2" data-act="askyes" style="border-color:#B91C1C;color:#B91C1C">أيوه، ألغي</button></div></div>`;
   if (S.demo) html += `<div class="sheet"><div><div class="big" style="font-size:20px">أدوات التجربة</div>
     <p class="muted" style="margin:0">دي مش جزء من التطبيق. موجودة عشان تجرّب حالات مختلفة.</p>
-    <label class="sw">مفيش نت<input type="checkbox" data-act="offline" ${S.offline ? 'checked' : ''}></label>
+    <label class="sw">مفيش نت<input type="checkbox" data-sw="offline" ${S.offline ? 'checked' : ''}></label>
+    <b>كأن المدير غيّر الإعدادات:</b>
+    <label class="sw">سمح بصور من المعرض<input type="checkbox" data-sw="gallery" ${S.gallery ? 'checked' : ''}></label>
+    <label class="sw">حدد له عملاء بالاسم<input type="checkbox" data-sw="onlySel" ${S.onlySel ? 'checked' : ''}></label>
+    <label class="sw">نوع العملاء<select class="field" data-sw="onlyType" style="width:auto">${[['الكل', 'تجار ومزارع'], ['تاجر', 'تجار بس'], ['مزرعة', 'مزارع بس']].map((o) => `<option value="${o[0]}" ${S.onlyType === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
     <button class="btn2" data-act="reset">ابدأ التجربة من الأول</button><button class="btn" data-act="demo">قفل</button></div></div>`;
   const phone = document.getElementById('phone');
   const focusedModel = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.model : null;
@@ -282,17 +294,22 @@ const ACT = {
   save, upload, send: sendRequest, type: (a) => set({ newType: a }), level: (a) => set({ level: a }),
   newgo: () => locate({ isNew: true, attempts: 0 }),
   visit: (a) => { S.visits[Number(a)].seen = true; set({ visit: Number(a), screen: 'vdetail' }); },
-  demo: () => set({ demo: !S.demo }), offline: (a, el) => set({ offline: el.checked, reqError: false }),
+  photo: () => go(S.gallery ? 'source' : 'camera'), shot: () => { S.photo = 'cam'; go('review'); }, galpick: (a) => { S.photo = a; go('review'); },
+  demo: () => set({ demo: !S.demo }),
   reset: () => { clearTimeout(timer); S = initialState(); render(); }
 };
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
-  if (!el || el.dataset.act === 'offline') return;
+  if (!el) return;
   ACT[el.dataset.act](el.dataset.arg, el);
 });
 document.addEventListener('change', (e) => {
   const el = e.target;
-  if (el.dataset.act === 'offline') ACT.offline(null, el);
+  if (el.dataset.sw) {
+    set({ [el.dataset.sw]: el.type === 'checkbox' ? el.checked : el.value, reqError: false });
+    if (el.dataset.sw === 'onlyType' && S.onlyType !== 'الكل') set({ newType: S.onlyType });
+    if (el.dataset.sw === 'gallery' && !S.gallery && ['source', 'gal'].includes(S.screen)) go('camera');
+  }
   else if (el.tagName === 'SELECT' && el.dataset.model) S[el.dataset.model] = el.value;
 });
 document.addEventListener('input', (e) => {
