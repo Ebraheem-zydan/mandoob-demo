@@ -223,6 +223,7 @@ const areaRows = (all) => {
     .sort((x, y) => A.sort === 'count' ? y.a[1] - x.a[1] : x.a[0].localeCompare(y.a[0], 'ar'));
 };
 const picked = () => flat().filter((r) => S.a.sel.includes(r.key));
+const mkOpts = (g) => S.tree.find((x) => x[0] === g)[1].map((m) => `<option value="${esc(g)}|${esc(m[0])}" ${S.a.scope[0] === g && S.a.scope[1] === m[0] ? 'selected' : ''}>${esc(m[0])}</option>`).join('') || '<option value="">مفيش مراكز</option>';
 const mkOf = (g, m) => S.tree.find((x) => x[0] === g)[1].find((x) => x[0] === m);
 const inMk = (l, n, p, m) => (l === 'مركز' && n === m[0]) || (l === 'منطقة' && p.replace('مركز ', '') === m[0]);
 const dropGrants = (test) => { let n = 0; for (const r in S.terr) { const b = S.terr[r].length; S.terr[r] = S.terr[r].filter((t) => !test(t)); n += b - S.terr[r].length; } return n; };
@@ -479,7 +480,8 @@ const MODALS = {
     ${REPS.map((r) => `<button class="check ${m.reps.includes(r) ? 'on' : ''}" role="checkbox" aria-checked="${m.reps.includes(r)}" data-act="aprep" data-arg="${r}"><span class="box">${m.reps.includes(r) ? '✓' : ''}</span><span>${r}${up.includes(r) ? ' <span class="note">· شايفها أصلاً من المركز أو المحافظة</span>' : ''}</span></button>`).join('')}
     <div class="row"><button class="btn" data-act="doaplace">احفظ</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>`; },
   addAreas: () => `<div class="modal"><div role="dialog"><h2>إضافة مناطق</h2>
-    <label class="lbl" for="aam">المركز</label><select id="aam" class="field">${S.tree.map((g) => `<optgroup label="${esc(g[0])}">${g[1].map((m) => `<option value="${esc(g[0])}|${esc(m[0])}" ${S.a.scope[0] === g[0] && S.a.scope[1] === m[0] ? 'selected' : ''}>${esc(m[0])}</option>`).join('')}</optgroup>`).join('')}</select>
+    <div class="row" style="align-items:flex-start"><div style="flex:1 1 180px"><label class="lbl" for="aag">المحافظة</label><select id="aag" class="field" data-aag>${S.tree.map((g) => `<option ${S.a.scope[0] === g[0] ? 'selected' : ''}>${esc(g[0])}</option>`).join('')}</select></div>
+    <div style="flex:1 1 180px"><label class="lbl" for="aam">المركز</label><select id="aam" class="field">${mkOpts(S.a.scope[0] || S.tree[0][0])}</select></div></div>
     <label class="lbl" for="aat">أسامي المناطق، كل اسم في سطر</label><textarea id="aat" class="field" rows="6" placeholder="اكتبهم، أو انسخهم من Excel والصقهم هنا"></textarea>
     <p class="note" style="margin:0">الاسم الموجود قبل كده في نفس المركز مش هيتكرر، حتى لو مكتوب بهمزة أو تاء مربوطة مختلفة.</p>
     <div class="row"><button class="btn" data-act="doaddareas">أضف</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>`,
@@ -629,6 +631,7 @@ const ACT = {
   },
   addareas: () => set({ modal: 'addAreas', am: { err: '' } }),
   doaddareas: () => {
+    if (!document.getElementById('aam').value) return toast('ضيف مركز للمحافظة دي الأول');
     const [g, m] = document.getElementById('aam').value.split('|'), M = mkOf(g, m), lines = document.getElementById('aat').value.split('\n').map((x) => x.replace(/\|/g, ' ').trim()).filter(Boolean);
     if (!lines.length) return toast('اكتب اسم منطقة واحدة على الأقل');
     let n = 0; lines.forEach((x) => { if (M[2].some((a) => norm(a[0]) === norm(x))) return; M[2].push([x, 0, []]); n++; });
@@ -698,6 +701,7 @@ document.addEventListener('click', (e) => { const el = e.target.closest('[data-a
 document.addEventListener('input', (e) => { if (!('aq' in e.target.dataset)) return; Object.assign(S.a, { q: e.target.value, sel: [], page: 0 }); const at = e.target.selectionStart; render(); const el = document.getElementById('aq'); el.focus(); el.setSelectionRange(at, at); });
 document.addEventListener('change', (e) => {
   const d = e.target.dataset;
+  if ('aag' in d) document.getElementById('aam').innerHTML = mkOpts(e.target.value); // من غير render عشان الأسامي المكتوبة ماتضيعش
   if (d.a) { S.a[d.a] = e.target.value; S.a.page = 0; if (d.a !== 'sort') S.a.sel = []; render(); }
   if (d.tl) { S.tl[d.tl] = e.target.value; if (d.tl === 'g') { const G = S.tree.find((g) => g[0] === S.tl.g); S.tl.m = G[1].length ? G[1][0][0] : ''; } render(); }
 });
