@@ -86,6 +86,12 @@ tr.click{cursor:pointer}tr.click:hover td{background:#F6FAF5}
 .tick{width:28px;height:28px;border:2px solid #666;border-radius:6px;background:#fff;color:#fff;font-weight:700;cursor:pointer;padding:0}
 .tick.on{background:#1B5E20;border-color:#1B5E20}
 .bulk{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;background:#E8F3EA;border:1px solid #1B5E20}
+.rule{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #DDD;border-radius:12px;padding:12px 16px}
+.rule.off{background:#FAFAF8;border-style:dashed}.rule.off .rline{color:#666}
+.rtext{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:6px}.rline{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-weight:600;line-height:1.8}
+.sl{display:inline-flex;gap:4px;align-items:center}.slot{width:auto;font-weight:700;color:#1B5E20;border-color:#1B5E20;padding:4px 10px}.slot.num{width:72px;text-align:center}
+.rhint:empty{display:none}.rhint.err{color:#B91C1C;font-weight:700}.rsave[hidden]{display:none}
+.rside{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .stabs{display:flex;flex-wrap:wrap;background:#F1F3F4;border-top:1px solid #DADCE0}
 .stab{min-height:44px;padding:0 16px;border:0;border-inline-end:1px solid #DADCE0;background:none;font-weight:600;color:#333;cursor:pointer}
 .stab.on{background:#fff;color:#1B5E20;box-shadow:0 -3px 0 #1B5E20 inset}
@@ -97,6 +103,48 @@ tr.click{cursor:pointer}tr.click:hover td{background:#F6FAF5}
 <div id="modal"></div>
 <script>
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// القواعد جاهزة، والمدير يعدّل الخانات أو يوقف القاعدة. الخانة: d مسافة بالمتر، t وقت بالثواني، w وصف
+const UNITS = { d: [['متر', 'متر', 1], ['كيلو', 'كيلو', 1000]], t: [['ثواني', 'ثانية', 1], ['دقايق', 'دقيقة', 60], ['ساعات', 'ساعة', 3600]] };
+const WORDS = ['مستحيلة', 'عالية', 'مشكوك فيها'];
+const SPEED = ['سرعة ', { k: 'w', label: 'وصف السرعة' }, ': قطع أكتر من ', { k: 'd', label: 'المسافة' }, ' في ', { k: 't', label: 'الوقت' }, ' من الزيارة اللي قبلها'];
+const RULES = [
+  { id: 'range', name: 'نطاق المسافة', parts: ['المندوب أبعد من ', { k: 'd', label: 'المسافة', only: 0, min: 50, max: 500 }, ' عن موقع العميل'], v: [[150, 0]], does: 'التطبيق بيمنعه يسجّل الزيارة', warn: 'المندوب هيقدر يسجّل زيارة وهو بعيد عن العميل، والزيارة ممكن تتقبل من غير مراجعة. ده أساس إثبات الزيارة.' },
+  { id: 'speed1', name: 'السرعة', speed: true, parts: SPEED, v: ['مستحيلة', [14, 1], [6, 1]] },
+  { id: 'speed2', name: 'السرعة، درجة تانية', speed: true, parts: SPEED, v: ['عالية', [10, 1], [6, 1]] },
+  { id: 'acc', name: 'دقة الموقع', parts: ['دقة الموقع أسوأ من ', { k: 'd', label: 'الدقة', only: 0, min: 50, max: 1000 }], v: [[100, 0]] },
+  { id: 'photo', name: 'صورة قديمة', parts: ['الصورة أقدم من ', { k: 't', label: 'المدة', min: 60, max: 86400 }, ' من وقت الزيارة'], v: [[10, 1]] },
+  { id: 'late', name: 'رفع متأخر', parts: ['الزيارة اترفعت بعد أكتر من ', { k: 't', label: 'المدة', min: 3600, max: 604800 }, ' من تسجيلها'], v: [[24, 2]] },
+  { id: 'clock', name: 'ساعة التليفون', parts: ['ساعة التليفون مختلفة عن الساعة الحقيقية بأكتر من ', { k: 't', label: 'الفرق', min: 60, max: 86400 }], v: [[10, 1]] },
+  { id: 'notime', name: 'صورة من غير وقت', parts: ['الصورة من المعرض ومش مكتوب فيها وقت التصوير'], v: [] },
+  { id: 'gal', name: 'معرض من غير إذن', parts: ['الصورة من المعرض والمندوب مش مسموح له'], v: [] },
+  { id: 'unconf', name: 'موقع لسه متوافقش عليه', parts: ['العميل مالوش موقع معتمد'], v: [], warn: 'زيارات العملاء اللي موقعهم لسه متوافقش عليه هتتقبل من غير مراجعة. والمواقع نفسها هتفضل مستنية موافقتك.' },
+  { id: 'farprop', name: 'بعيد عن الموقع المقترح', parts: ['الزيارة بعيدة عن الموقع المقترح للعميل بأكتر من نطاق المسافة'], v: [] },
+  { id: 'rejloc', name: 'موقع مرفوض', parts: ['الزيارة اتعملت على موقع إنت رفضته'], v: [] },
+  { id: 'terr', name: 'برّه الصلاحيات', parts: ['العميل برّه صلاحيات المندوب وقت الزيارة'], v: [] }
+];
+const slotsOf = (r) => r.parts.filter((p) => typeof p === 'object');
+const base = (k, v) => v[0] * UNITS[k][v[1]][2];
+const uName = (k, i, n) => UNITS[k][i][n >= 3 && n <= 10 ? 0 : 1];
+const kmh = (v) => base('d', v[1]) / 1000 / (base('t', v[2]) / 3600);
+const say = (k, x) => { const u = UNITS[k].map((_, i) => i).filter((i) => x >= UNITS[k][i][2] && x % UNITS[k][i][2] === 0).pop() || 0, n = x / UNITS[k][u][2]; return n === 1 ? uName(k, u, 1) + (k === 't' ? ' واحدة' : ' واحد') : `${n} ${uName(k, u, n)}`; };
+const toNum = (s) => { const t = String(s).trim().replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace('٫', '.'); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
+const ruleText = (r, v) => { let i = 0; return r.parts.map((p) => { if (typeof p === 'string') return p; const x = v[i++]; return p.k === 'w' ? x : `${x[0]} ${uName(p.k, x[1], x[0])}`; }).join(''); };
+const ruleErr = (r, v) => {
+  const sl = slotsOf(r);
+  for (let i = 0; i < sl.length; i++) {
+    const p = sl[i]; if (p.k === 'w') continue;
+    if (!(v[i][0] > 0)) return `اكتب رقم صح في خانة ${p.label}`;
+    const b = base(p.k, v[i]); if (p.min && (b < p.min || b > p.max)) return `${p.label}: من ${say(p.k, p.min)} لـ${say(p.k, p.max)}`;
+  }
+  if (r.speed) { const s = kmh(v); if (s < 30 || s > 500) return `الأرقام دي معناها ${Math.round(s)} كيلو في الساعة. لازم تبقى من 30 لـ500`; }
+  return '';
+};
+const ruleHint = (r, v) => ruleErr(r, v) || (r.speed ? `يعني أسرع من ${Math.round(kmh(v))} كيلو في الساعة` : '');
+const today = () => new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(new Date());
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const ruleOf = (id) => RULES.find((r) => r.id === id);
+const dirty = (id) => S.rd[id] && JSON.stringify(S.rd[id]) !== JSON.stringify(S.rules[id].v);
+const logRule = (id, what) => S.rlog.unshift([`${today()} ${new Date().toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' })}`, ruleOf(id).name, what]);
 const C0 = [31.1325, 30.6450];
 const off = (a, b) => [C0[0] + a, C0[1] + b];
 const REPS = ['محمد السيد', 'أحمد فتحي', 'كريم عادل', 'يوسف حمدي'];
@@ -107,6 +155,7 @@ function initial() {
     fRep: 'الكل', fStatus: 'الكل', fMarkaz: 'الكل', cStatus: 'الكل', cMarkaz: 'الكل', range: 150, modal: null,
     tree: null, mGov: 'كفر الشيخ', del: null,
     a: { q: '', view: '', rep: '', sort: 'name', scope: ['', ''], open: '', sel: [], page: 0 }, am: null, tl: { lvl: 'مركز', g: 'كفر الشيخ', m: 'فوه' },
+    rules: Object.fromEntries(RULES.map((r) => [r.id, { v: clone(r.v), off: '' }])), rd: {}, rlog: [],
     fSrc: 'الكل', cGov: 'الكل', pick: null, galRep: null, sheet: false, sheetErr: '', tab: 'visits', ghost: '', errs: {},
     custs: JSON.parse(JSON.stringify(CUSTS)),
     hidden: { 'محمد السيد': [], 'أحمد فتحي': [], 'كريم عادل': [], 'يوسف حمدي': [] },
@@ -117,7 +166,7 @@ function initial() {
       { rep: 'أحمد فتحي', cust: 'الحاج سعيد الشربيني', area: 'الجزيرة · دسوق', time: 'النهارده 10:25 ص', kind: 'flagged', flags: [['', 'الموقع كان ضعيف: الدقة 140 متر بعد محاولتين']], v: off(-0.008, 0.009), c: off(-0.0085, 0.0092), photo: true, gallery: true },
       { rep: 'محمد السيد', cust: 'مزرعة الصفا', area: 'سنهور · دسوق', time: 'النهارده 11:40 ص', kind: 'flagged', flags: [['', 'الصورة متصوّرة قبل الزيارة بـ55 دقيقة']], v: off(0.014, 0.012), c: off(0.0141, 0.0122), photo: true },
       { rep: 'يوسف حمدي', cust: 'محل البركة', area: 'منية المرشد · مطوبس', time: 'امبارح 4:15 م', kind: 'flagged', flags: [['', 'ساعة التليفون مختلفة عن الساعة الحقيقية بـ25 دقيقة'], ['', 'اترفعت بعد 30 ساعة من تسجيلها']], v: off(0.05, -0.03), c: off(0.0502, -0.0301), photo: true },
-      { rep: 'محمد السيد', cust: 'الحاج رضا عوض', area: 'الجزيرة · دسوق', time: 'النهارده 12:05 م', kind: 'flagged', flags: [['red', 'سرعة مستحيلة: 14 كيلو في 6 دقايق من الزيارة اللي قبلها']], v: off(-0.01, 0.006), c: off(-0.0101, 0.0062), photo: true }
+      { rep: 'محمد السيد', cust: 'الحاج رضا عوض', area: 'الجزيرة · دسوق', time: 'النهارده 12:05 م', kind: 'flagged', flags: [['red', 'سرعة مستحيلة: 16 كيلو في 6 دقايق من الزيارة اللي قبلها']], v: off(-0.01, 0.006), c: off(-0.0101, 0.0062), photo: true }
     ],
     locs: [
       { cust: 'مزرعة أبو سليمان', isNew: false, area: 'سنهور', markaz: 'دسوق', gov: 'كفر الشيخ', rep: 'محمد السيد', time: 'النهارده 9:45 ص', acc: '18 متر', p: off(0.012, 0.01) },
@@ -230,7 +279,7 @@ const dropGrants = (test) => { let n = 0; for (const r in S.terr) { const b = S.
 
 const PAGES = [
   ['home', 'الرئيسية'], ['review', 'المراجعة'], ['locs', 'مواقع العملاء'], ['reqs', 'طلبات المناطق'], ['route', 'خط السير'],
-  ['visits', 'الزيارات'], ['custs', 'العملاء'], ['areas', 'المناطق'], ['reps', 'المناديب'], ['settings', 'الإعدادات']
+  ['visits', 'الزيارات'], ['custs', 'العملاء'], ['areas', 'المناطق'], ['reps', 'المناديب'], ['rules', 'القواعد'], ['settings', 'الإعدادات']
 ];
 const MAPS = {};
 let mapSeq = 0;
@@ -415,10 +464,26 @@ const PG = {
       <div class="row"><button class="btn2 sm" data-act="toast" data-arg="في التطبيق الحقيقي بتكتب كلمة سر جديدة">تغيير كلمة السر</button><button class="btn2 red sm" data-act="toast" data-arg="في التطبيق الحقيقي المندوب مش هيقدر يدخل، ومش هيتحسب في الاشتراك">إيقاف المندوب</button></div>
     </div></div>`;
   },
-  settings: () => `<h1>الإعدادات</h1><div class="panel" style="max-width:560px"><label class="lbl" for="rg">نطاق المسافة المسموح: <b id="rv">${S.range} متر</b></label>
-    <input id="rg" type="range" min="50" max="500" step="10" value="${S.range}" data-model="range" style="width:100%">
-    <p class="note" style="margin:0">لو المندوب أبعد من كده عن موقع العميل، التطبيق بيمنعه يسجّل الزيارة. التغيير بيتطبق على الزيارات الجاية بس.</p>
-    <div><button class="btn" data-act="toast" data-arg="اتحفظ">احفظ</button></div></div>
+  rules: () => {
+    const off = RULES.filter((r) => S.rules[r.id].off);
+    const slot = (r, p, i, v) => p.k === 'w'
+      ? `<select class="field slot" data-rs="${r.id}|${i}|w" aria-label="${p.label}">${WORDS.map((w) => `<option ${w === v ? 'selected' : ''}>${w}</option>`).join('')}</select>`
+      : `<input class="field slot num" inputmode="decimal" autocomplete="off" data-rs="${r.id}|${i}|n" aria-label="${p.label}" value="${esc(Number.isNaN(v[0]) || v[0] === null ? '' : v[0])}"> ${p.only !== undefined ? `<b>${uName(p.k, p.only, v[0])}</b>` : `<select class="field slot" data-rs="${r.id}|${i}|u" aria-label="وحدة ${p.label}">${UNITS[p.k].map((_, j) => `<option value="${j}" ${j === v[1] ? 'selected' : ''}>${uName(p.k, j, v[0])}</option>`).join('')}</select>`}`;
+    return `<div><h1>القواعد</h1><p class="sub">أي زيارة تكسر قاعدة بتروح "تحت المراجعة". القواعد لكل المناديب، والتعديل بيمشي على الزيارات الجاية بس.</p></div>
+    ${off.length ? `<div class="flag" role="status"><span>${off.length === 1 ? 'فيه قاعدة موقوفة' : off.length === 2 ? 'فيه قاعدتين موقوفين' : `فيه ${off.length} ${off.length > 10 ? 'قاعدة' : 'قواعد'} موقوفة`}: ${off.map((r) => r.name).join('، ')}. الزيارات الجديدة مش بتتراجع عليها لحد ما تشغّلها.</span></div>` : ''}
+    <div style="display:flex;flex-direction:column;gap:10px">${RULES.map((r) => {
+      const st = S.rules[r.id], v = S.rd[r.id] || st.v; let i = -1;
+      return `<div class="rule ${st.off ? 'off' : ''}" id="rule-${r.id}"><div class="rtext">
+        <div class="rline">${r.parts.map((p) => typeof p === 'string' ? `<span>${p}</span>` : (i++, `<span class="sl">${slot(r, p, i, v[i])}</span>`)).join(' ')}</div>
+        ${slotsOf(r).length ? `<span class="note rhint ${ruleErr(r, v) ? 'err' : ''}">${ruleHint(r, v)}</span>` : ''}${r.does ? `<span class="note">${r.does}</span>` : ''}
+        ${slotsOf(r).length ? `<div class="row rsave" ${dirty(r.id) ? '' : 'hidden'}><button class="btn sm" data-act="rsave" data-arg="${r.id}">احفظ</button><button class="btn2 sm" data-act="rundo" data-arg="${r.id}">إلغاء</button></div>` : ''}</div>
+        <div class="rside"><span class="badge ${st.off ? 'wait' : 'ok'}">${st.off ? 'موقوفة من ' + st.off : 'شغالة'}</span>
+        <button class="${st.off ? 'btn' : 'btn2'} sm" data-act="rtoggle" data-arg="${r.id}" aria-label="${st.off ? 'شغّل' : 'وقّف'} قاعدة ${r.name}">${st.off ? 'شغّلها' : 'وقّفها مؤقتًا'}</button></div></div>`;
+    }).join('')}</div>
+    <p class="note" style="margin:0">في السرعة، المسافة الأقل من كيلو مش بتتحسب، عشان غلطة الـ<bdi>GPS</bdi> ماتطلّعش سرعة وهمية. ولو الزيارة كسرت درجتين سرعة، بتظهر الأشد بس.</p>
+    <div class="panel"><h2>آخر التغييرات</h2>${S.rlog.length ? `<div class="tbl"><table><thead><tr><th>الوقت</th><th>مين</th><th>القاعدة</th><th>اللي اتغيّر</th></tr></thead><tbody>${S.rlog.slice(0, 10).map((l) => `<tr><td>${l[0]}</td><td>المدير</td><td>${l[1]}</td><td style="white-space:normal">${esc(l[2])}</td></tr>`).join('')}</tbody></table></div>` : '<span class="note">مفيش تغييرات لسه</span>'}</div>`;
+  },
+  settings: () => `<h1>الإعدادات</h1>
     <div class="panel" style="max-width:560px"><div class="row" style="justify-content:space-between"><h2>ربط Google Sheet</h2><span class="badge ${S.sheet ? 'ok' : 'none'}">${S.sheet ? 'متوصل' : 'مش متوصل'}</span></div>
       ${S.sheet ? `<span class="note">آخر تحديث: دلوقتي</span>
         <div class="flag">أي حد يقدر يعدّل في الشيت ده يقدر يغيّر صلاحيات المناديب. ماتشاركوش مع حد غيرك.</div>
@@ -461,6 +526,9 @@ const pickCount = (p, list) => `ظاهر له ${p.sel.length} من ${list.length
 const allOn = (p) => { const n = pickShown(p); return n.length > 0 && n.every((x) => p.sel.includes(x)); };
 const allLabel = (p) => { const n = pickShown(p).length, f = Object.values(p.f).some(Boolean) || p.q.trim(); return (allOn(p) ? 'شيل العلامة من ' : 'علّم على ') + (f ? `نتيجة الفلتر (${n})` : `الكل (${n})`); };
 const MODALS = {
+  ruleOff: () => { const r = ruleOf(S.am); return `<div class="modal"><div role="dialog"><h2>توقف قاعدة "${r.name}"؟</h2>
+    <div class="flag red">${r.warn}</div><p style="margin:0;line-height:1.8">هتفضل موقوفة لحد ما تشغّلها بإيدك، والزيارات اللي تتسجل في الوقت ده مش هتتراجع عليها بعدين.</p>
+    <div class="row"><button class="btn red" data-act="rpause" data-arg="${r.id}">أيوه، وقّفها</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>`; },
   abulk: () => { const give = S.am.mode === 'give', n = S.a.sel.length; return `<div class="modal"><div role="dialog"><h2>${give ? `ادّي ${n} منطقة لمندوب` : `اسحب ${n} منطقة من مندوب`}</h2>
     <label class="lbl" for="br">المندوب</label><select id="br" class="field">${REPS.map((r) => `<option>${r}</option>`).join('')}</select>
     <p class="note" style="margin:0">${give ? 'هيشوف كل عملاء المناطق دي. اللي معاه أصلاً مش هيتكرر.' : 'لو معاه المركز أو المحافظة كلها، هيفضل شايف المنطقة. ساعتها اسحب صلاحية المركز نفسه.'}</p>
@@ -558,6 +626,14 @@ function render() {
 }
 
 const ACT = {
+  rtoggle: (id) => { const st = S.rules[id]; if (st.off) { st.off = ''; logRule(id, 'اتشغّلت'); render(); toast('القاعدة رجعت تشتغل بنفس أرقامها'); } else if (ruleOf(id).warn) set({ modal: 'ruleOff', am: id }); else ACT.rpause(id); },
+  rpause: (id) => { S.rules[id].off = today(); logRule(id, 'اتوقفت مؤقتًا'); set({ modal: null, am: null }); toast('القاعدة اتوقفت لحد ما تشغّلها'); },
+  rundo: (id) => { delete S.rd[id]; render(); },
+  rsave: (id) => {
+    const r = ruleOf(id), v = S.rd[id], e = ruleErr(r, v); if (e) return toast(e);
+    logRule(id, `من "${ruleText(r, S.rules[id].v)}" لـ"${ruleText(r, v)}"`);
+    S.rules[id].v = v; delete S.rd[id]; if (id === 'range') S.range = v[0][0]; render(); toast('اتحفظ، وهيمشي على الزيارات الجاية');
+  },
   page: (a) => set({ page: a, modal: null }), sel: (a) => set({ sel: Number(a) }), locsel: (a) => set({ locSel: Number(a) }),
   route: (a) => set({ page: 'route', routeRep: a }), rep: (a) => set({ repSel: a }), toast: (a) => toast(a),
   decide: (a) => {
@@ -734,8 +810,15 @@ document.addEventListener('input', (e) => { if (!('pq' in e.target.dataset)) ret
   const list = pickList(S.pick); document.getElementById('pcount').textContent = pickCount(S.pick, list);
   document.getElementById('pnone').style.display = list.some((c) => pickMatch(S.pick, c) && c[0].includes(S.pick.q.trim())) ? 'none' : ''; });
 document.addEventListener('change', (e) => { const k = Number(e.target.dataset.pf); if (!k) return; const f = S.pick.f; f[k] = e.target.value; if (k === 2) f[3] = f[4] = ''; if (k === 3) f[4] = ''; render(); document.getElementById('pf' + k).focus(); });
-document.addEventListener('change', (e) => { const m = e.target.dataset && e.target.dataset.model; if (m) set({ [m]: m === 'range' ? Number(e.target.value) : e.target.value }); });
-document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.model === 'range') document.getElementById('rv').textContent = e.target.value + ' متر'; });
+document.addEventListener('change', (e) => { const m = e.target.dataset && e.target.dataset.model; if (m) set({ [m]: e.target.value }); });
+document.addEventListener('input', (e) => {
+  const d = e.target.dataset; if (!d.rs) return;
+  // من غير render، عشان زرار "احفظ" مايتغيّرش تحت إيد المدير وهو بيكتب
+  const [id, i, part] = d.rs.split('|'), r = ruleOf(id), v = S.rd[id] || (S.rd[id] = clone(S.rules[id].v)), box = document.getElementById('rule-' + id), k = slotsOf(r)[i].k;
+  if (part === 'w') v[i] = e.target.value; else if (part === 'u') v[i][1] = Number(e.target.value); else v[i][0] = toNum(e.target.value);
+  const u = part === 'n' && box.querySelector(`[data-rs="${id}|${i}|u"]`); if (u) [...u.options].forEach((o, j) => { o.textContent = uName(k, j, v[i][0]); });
+  const h = box.querySelector('.rhint'); h.textContent = ruleHint(r, v); h.classList.toggle('err', !!ruleErr(r, v)); box.querySelector('.rsave').hidden = !dirty(id);
+});
 render();
 </script>
 </body>
