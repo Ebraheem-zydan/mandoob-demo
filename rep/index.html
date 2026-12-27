@@ -74,6 +74,7 @@ function initialState() {
   return {
     screen: 'login', cust: 0, isNew: false, stage: 'searching', attempts: 0, pending: 0, query: '',
     ask: false, demo: false, offline: false, gallery: false, onlySel: false, hide: false, onlyType: 'الكل', photo: 'cam', visit: 0, lastOffline: false,
+    day: { start: '', end: '' }, dayMode: 'start', dayStage: 'searching', dayAsk: false, dayPend: 0, skipStart: false, next: null, reqOff: false,
     newName: '', newType: 'تاجر', level: 'مركز', gov: 'كفر الشيخ', markaz: 'قلين', area: 'شباس الملح', reqError: false,
     custs: [
       { id: 0, name: 'الحاج محمود عبد الفتاح', type: 'تاجر', area: 'سنهور · دسوق', dist: '40 م', kind: 'near' },
@@ -101,6 +102,14 @@ const go = (screen) => set({ screen, ask: false, reqError: false });
 const curCust = () => S.isNew ? { name: S.newName || 'عميل جديد', type: S.newType, area: 'منية المرشد · مطوبس' } : (S.custs.find((c) => c.id === S.cust) || S.custs[0]);
 const kindNow = () => S.isNew ? 'newc' : curCust().kind;
 
+const nowTime = () => new Date().toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
+const visitsToday = () => S.visits.filter((v) => v.time.startsWith('النهارده')).length;
+// أول زيارة من غير بداية يوم: بنسأل مرة واحدة بس، ومش بنمنع الزيارة
+function startVisit(v) { if (!S.day.start && !S.skipStart) set({ dayAsk: true, next: v }); else locate(v); }
+function markDay(mode) {
+  clearTimeout(timer); set({ screen: 'day', dayMode: mode, dayStage: 'searching', dayAsk: false });
+  timer = setTimeout(() => { S.day[mode] = nowTime(); set({ dayStage: 'result', dayPend: S.offline ? S.dayPend + 1 : S.dayPend }); }, 1600);
+}
 function locate(extra) {
   clearTimeout(timer);
   set(Object.assign({ screen: 'locate', stage: 'searching', ask: false }, extra));
@@ -124,9 +133,10 @@ function save() {
 }
 function upload() {
   S.visits.forEach((v) => { if (v.status === 'مستنية الرفع') { v.status = 'تحت المراجعة'; v.tone = 'wait'; } });
-  set({ pending: 0 });
+  set({ pending: 0, dayPend: 0 });
 }
 function sendRequest() {
+  if (S.reqOff) { go('areas'); return; }
   if (S.offline) { set({ reqError: true }); return; }
   let place, sub;
   if (S.level === 'محافظة') { place = 'محافظة ' + S.gov; sub = 'المحافظة كلها'; }
@@ -150,14 +160,14 @@ const V = {
     <p class="muted" style="margin:0;text-align:center">نسيت كلمة السر؟ كلّم مديرك</p></div>`,
   consent: () => `<div class="screen pad" style="padding-top:40px">
     <h1 style="font-size:24px">قبل ما تبدأ</h1>
-    <p class="txt">التطبيق بياخد <b>مكانك</b> و<b>صورة</b> وقت ما تسجّل زيارة عند عميل بس.</p>
-    <p class="txt">مش بيتابعك في أي وقت تاني، ومش بيشتغل وهو مقفول.</p>
-    <p class="txt">مديرك بيشوف الزيارات اللي سجّلتها، ومكانها، وصورها.</p>
+    <p class="txt">التطبيق بياخد <b>مكانك</b> في 3 أوقات بس: لما تبدأ اليوم، ولما تنهيه، ولما تسجّل زيارة. و<b>الصورة</b> مع الزيارة بس.</p>
+    <p class="txt">مش بيتابعك بين الأوقات دي، ومش بيشتغل وهو مقفول.</p>
+    <p class="txt">مديرك بيشوف بداية ونهاية يومك، وزياراتك، ومكانها، وصورها.</p>
     <div style="flex:1"></div><button class="btn" data-act="go" data-arg="perm">موافق</button></div>`,
   perm: () => `<div class="screen pad" style="align-items:center;text-align:center;padding-top:64px">
     <div class="circle" style="background:#E8F3EA;color:#1B5E20">${ICON.pin}</div>
     <h1 style="font-size:24px">محتاجين نعرف مكانك</h1>
-    <p class="txt">عشان نثبت إنك كنت عند العميل وقت الزيارة. لما التليفون يسألك، اختار <b>اسمح</b>.</p>
+    <p class="txt">عشان نسجّل بداية ونهاية يومك، ونثبت إنك كنت عند العميل وقت الزيارة. لما التليفون يسألك، اختار <b>اسمح</b>.</p>
     <div style="flex:1"></div><button class="btn" data-act="go" data-arg="list">اسمح بالموقع</button></div>`,
   list: () => {
     const q = S.query.trim();
@@ -168,11 +178,19 @@ const V = {
         <span class="name">${esc(c.name)}</span><span class="muted">${esc(c.type)} · ${esc(c.area)}</span>${badge ? '<span>' + badge + '</span>' : ''}</div>
         <span style="font-size:15px;font-weight:700;color:#1B5E20;white-space:nowrap">${esc(c.dist)}</span></button>`;
     }).join('');
-    return `<div class="screen"><div class="head"><h1>العملاء</h1>
+    const d = S.day, day = !d.start ? '<button class="btn" data-act="dstart">ابدأ اليوم</button>'
+      : `<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px"><span style="font-size:16px;font-weight:700">${d.end ? `اليوم من ${d.start} لـ${d.end}` : `بدأت اليوم ${d.start}`}</span>
+        <button class="back" data-act="${d.end ? 'dback' : 'dendask'}" style="align-self:center;white-space:nowrap">${d.end ? 'كمّل اليوم' : 'إنهاء اليوم'}</button></div>`;
+    return `<div class="screen"><div class="head"><h1>العملاء</h1>${day}
       <input class="field" type="search" placeholder="دوّر باسم العميل" aria-label="دوّر باسم العميل" data-model="query" value="${esc(S.query)}"></div>
       <div class="scroll"><p class="muted" style="margin:0">مرتبين بالأقرب ليك</p>${rows || `<p class="txt" style="text-align:center;margin:24px 0">${q ? 'مفيش عميل بالاسم ده عندك' : 'مفيش عملاء متاحين ليك دلوقتي'}</p>`}</div>
       <div style="padding:10px 16px"><button class="btn2" data-act="go" data-arg="newc">+ عميل جديد</button></div></div>`;
   },
+  day: () => S.dayStage === 'searching'
+    ? `<div class="screen pad"><button class="back" data-act="dcancel">‹ رجوع</button><div class="center"><div class="spin"></div><div class="big">بنحدد مكانك...</div><div class="muted" style="font-size:16px">${S.dayMode === 'start' ? 'عشان نسجّل بداية اليوم' : 'عشان نسجّل نهاية اليوم'}</div></div></div>`
+    : `<div class="screen pad"><div class="center"><div class="circle ok">${ICON.check}</div><div class="big">${S.dayMode === 'start' ? 'بدأت اليوم' : 'خلّصت اليوم'} ${S.day[S.dayMode]}</div>
+      <p class="txt">${S.offline ? 'اتحفظ على التليفون، وهيترفع لما النت يرجع والتطبيق مفتوح.' : 'المكان والوقت اتسجلوا.'}${S.dayMode === 'end' ? ` سجّلت النهارده: ${visitsToday() === 1 ? 'زيارة واحدة' : visitsToday() + ' زيارات'}.` : ''}</p></div>
+      <button class="btn" data-act="dnext">${S.dayMode === 'start' && S.next ? 'كمّل الزيارة' : 'تمام'}</button></div>`,
   locate: () => {
     const c = curCust(); const kind = kindNow(); let body;
     const titles = { near: ['إنت عند العميل', 'على بعد 40 متر منه. صوّر الزيارة.'], pendingc: ['إنت عند العميل', 'موقعه لسه مستني تأكيد المدير. صوّر الزيارة.'],
@@ -242,7 +260,7 @@ const V = {
     ${S.reqs.map((r) => `<div class="card" style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <span style="font-size:17px;font-weight:700">${esc(r.place)}</span><span class="badge ${r.tone}">${esc(r.status)}</span></div>
       <span class="muted">${esc(r.sub)}</span>${r.reason ? `<span style="font-size:15px;color:#333">المدير: ${esc(r.reason)}</span>` : ''}</div>`).join('')}</div>
-    <div style="padding:10px 16px"><button class="btn2" data-act="go" data-arg="request">اطلب منطقة</button></div></div>`,
+    <div style="padding:10px 16px">${S.reqOff ? '<p class="txt" style="margin:0;text-align:center">طلب المناطق مقفول دلوقتي. لو محتاج منطقة كلّم مديرك.</p>' : '<button class="btn2" data-act="go" data-arg="request">اطلب منطقة</button>'}</div></div>`,
   request: () => `<div class="screen pad" style="gap:10px;overflow-y:auto"><button class="back" data-act="go" data-arg="areas">‹ رجوع</button>
     <h1>اطلب منطقة</h1><p class="muted" style="margin:0;font-size:15px">المدير هيوافق الأول، وبعدها عملاء المكان ده هيظهروا عندك.</p>
     <span class="lbl">عايز تطلب</span><div style="display:flex;gap:8px">${['محافظة', 'مركز', 'منطقة'].map((n) => `<button class="pill ${S.level === n ? 'on' : ''}" data-act="level" data-arg="${n}">${n}</button>`).join('')}</div>
@@ -259,7 +277,7 @@ function render() {
   let html = '';
   if (sc !== 'login') {
     if (S.offline) html += `<div class="bar" style="background:#2B2B2B;color:#fff;justify-content:flex-start">${ICON.wifi}<span>مفيش نت · زياراتك محفوظة على التليفون${S.pending ? ' (' + S.pending + ')' : ''}</span></div>`;
-    else if (S.pending) html += `<div class="bar" style="background:#FFF4D6;color:#5C3B00;padding:8px 16px"><span>${S.pending === 1 ? 'زيارة واحدة مستنية الرفع' : S.pending + ' زيارات مستنية الرفع'}</span>
+    else if (S.pending || S.dayPend) html += `<div class="bar" style="background:#FFF4D6;color:#5C3B00;padding:8px 16px"><span>${!S.pending ? 'وقت اليوم مستني الرفع' : S.pending === 1 ? 'زيارة واحدة مستنية الرفع' : S.pending + ' زيارات مستنية الرفع'}</span>
       <button data-act="upload" style="min-height:40px;padding:0 14px;border:0;border-radius:10px;background:#5C3B00;color:#fff;font-weight:700;font-size:14px;cursor:pointer">ارفع دلوقتي</button></div>`;
   }
   html += V[sc]();
@@ -271,6 +289,10 @@ function render() {
   }
   if (S.ask) html += `<div class="sheet"><div><div class="big" style="font-size:20px">تلغي الزيارة دي؟</div><div class="muted" style="font-size:16px">مش هيتسجل حاجة.</div>
     <button class="btn" data-act="askno">لا، كمّل الزيارة</button><button class="btn2" data-act="askyes" style="border-color:#B91C1C;color:#B91C1C">أيوه، ألغي</button></div></div>`;
+  if (S.dayAsk) html += `<div class="sheet"><div><div class="big" style="font-size:20px">${S.dayMode === 'end' ? 'تنهي اليوم دلوقتي؟' : 'لسه مابدأتش اليوم'}</div>
+    <div class="muted" style="font-size:16px">${S.dayMode === 'end' ? `بدأت ${S.day.start}. هناخد مكانك دلوقتي كنهاية اليوم.` : 'ابدأه دلوقتي عشان المدير يعرف بدأت إمتى.'}</div>
+    ${S.dayMode === 'end' ? '<button class="btn" data-act="dend">أيوه، إنهاء اليوم</button><button class="btn2" data-act="dno">لا، لسه شغال</button>'
+      : '<button class="btn" data-act="dstart">ابدأ اليوم وكمّل الزيارة</button><button class="btn2" data-act="dskip">سجّل الزيارة من غير بداية</button>'}</div></div>`;
   if (S.demo) html += `<div class="sheet"><div><div class="big" style="font-size:20px">أدوات التجربة</div>
     <p class="muted" style="margin:0">دي مش جزء من التطبيق. موجودة عشان تجرّب حالات مختلفة.</p>
     <label class="sw">مفيش نت<input type="checkbox" data-sw="offline" ${S.offline ? 'checked' : ''}></label>
@@ -278,6 +300,7 @@ function render() {
     <label class="sw">سمح بصور من المعرض<input type="checkbox" data-sw="gallery" ${S.gallery ? 'checked' : ''}></label>
     <label class="sw">حدد له عملاء بالاسم<input type="checkbox" data-sw="onlySel" ${S.onlySel ? 'checked' : ''}></label>
     <label class="sw">أخفى عنه مزرعة أبو سليمان<input type="checkbox" data-sw="hide" ${S.hide ? 'checked' : ''}></label>
+    <label class="sw">قفل طلب المناطق<input type="checkbox" data-sw="reqOff" ${S.reqOff ? 'checked' : ''}></label>
     <label class="sw">نوع العملاء<select class="field" data-sw="onlyType" style="width:auto">${[['الكل', 'تجار ومزارع'], ['تاجر', 'تجار بس'], ['مزرعة', 'مزارع بس']].map((o) => `<option value="${o[0]}" ${S.onlyType === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
     <button class="btn2" data-act="reset">ابدأ التجربة من الأول</button><button class="btn" data-act="demo">قفل</button></div></div>`;
   const phone = document.getElementById('phone');
@@ -290,10 +313,14 @@ function render() {
 }
 
 const ACT = {
-  go: (a) => go(a), pick: (a) => locate({ cust: Number(a), isNew: false, attempts: 0 }), retry: () => locate({ attempts: S.attempts + 1 }),
+  go: (a) => go(a), pick: (a) => startVisit({ cust: Number(a), isNew: false, attempts: 0 }), retry: () => locate({ attempts: S.attempts + 1 }),
   ask: () => set({ ask: true }), askno: () => set({ ask: false }), askyes: () => { clearTimeout(timer); go('list'); },
   save, upload, send: sendRequest, type: (a) => set({ newType: a }), level: (a) => set({ level: a }),
-  newgo: () => locate({ isNew: true, attempts: 0 }),
+  newgo: () => startVisit({ isNew: true, attempts: 0 }),
+  dstart: () => markDay('start'), dend: () => { S.next = null; markDay('end'); }, dendask: () => set({ dayAsk: true, dayMode: 'end' }), dno: () => set({ dayAsk: false, dayMode: 'start' }),
+  dskip: () => { S.skipStart = true; S.dayAsk = false; const v = S.next; S.next = null; locate(v); },
+  dback: () => { S.day.end = ''; render(); }, dcancel: () => { clearTimeout(timer); S.next = null; S.dayMode = 'start'; go('list'); },
+  dnext: () => { const v = S.dayMode === 'start' && S.next; S.next = null; S.dayMode = 'start'; if (v) locate(v); else go('list'); },
   visit: (a) => { S.visits[Number(a)].seen = true; set({ visit: Number(a), screen: 'vdetail' }); },
   photo: () => go(S.gallery ? 'source' : 'camera'), shot: () => { S.photo = 'cam'; go('review'); }, galpick: (a) => { S.photo = a; go('review'); },
   demo: () => set({ demo: !S.demo }),
@@ -310,6 +337,7 @@ document.addEventListener('change', (e) => {
     set({ [el.dataset.sw]: el.type === 'checkbox' ? el.checked : el.value, reqError: false });
     if (el.dataset.sw === 'onlyType' && S.onlyType !== 'الكل') set({ newType: S.onlyType });
     if (el.dataset.sw === 'gallery' && !S.gallery && ['source', 'gal'].includes(S.screen)) go('camera');
+    if (el.dataset.sw === 'reqOff' && S.reqOff && S.screen === 'request') set({ screen: 'areas' });
   }
   else if (el.tagName === 'SELECT' && el.dataset.model) S[el.dataset.model] = el.value;
 });

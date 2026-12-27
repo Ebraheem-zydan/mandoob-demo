@@ -160,7 +160,7 @@ function initial() {
     custs: JSON.parse(JSON.stringify(CUSTS)),
     hidden: { 'محمد السيد': [], 'أحمد فتحي': [], 'كريم عادل': [], 'يوسف حمدي': [] },
     // أحمد مفتوح له المعرض كمثال. الافتراضي لأي مندوب: كل الأنواع، والكاميرا بس
-    cfg: { 'محمد السيد': { type: 'الكل', gallery: false }, 'أحمد فتحي': { type: 'الكل', gallery: true }, 'كريم عادل': { type: 'الكل', gallery: false }, 'يوسف حمدي': { type: 'الكل', gallery: false } },
+    cfg: { 'محمد السيد': { type: 'الكل', gallery: false, req: true }, 'أحمد فتحي': { type: 'الكل', gallery: true, req: true }, 'كريم عادل': { type: 'الكل', gallery: false, req: true }, 'يوسف حمدي': { type: 'الكل', gallery: false, req: true } },
     review: [
       { rep: 'كريم عادل', cust: 'محل الأمل للمبيدات', area: 'دسوق المدينة', time: 'النهارده 9:10 ص', kind: 'attempt', flags: [['red', 'محاولة مرفوضة: كان بعيد عن العميل بـ850 متر. التطبيق منعه يسجّل']], v: off(0.006, -0.004), c: off(0.0005, 0.0002), photo: false },
       { rep: 'أحمد فتحي', cust: 'الحاج سعيد الشربيني', area: 'الجزيرة · دسوق', time: 'النهارده 10:25 ص', kind: 'flagged', flags: [['', 'الموقع كان ضعيف: الدقة 140 متر بعد محاولتين']], v: off(-0.008, 0.009), c: off(-0.0085, 0.0092), photo: true, gallery: true },
@@ -188,6 +188,14 @@ let S;
 const set = (o) => { Object.assign(S, o); render(); };
 function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 2600); }
 
+// اليوم: [وقت البداية، ومكانها، ودقتها]، [وقت النهاية، ومكانها، ودقتها]. null يعني ماتسجلتش
+const DAYS = {
+  'النهارده': { 'محمد السيد': [['8:05 ص', off(-0.001, -0.002), 14], null], 'أحمد فتحي': [['9:40 ص', off(-0.004, 0.013), 22], null], 'كريم عادل': [null, null], 'يوسف حمدي': [['10:15 ص', off(0.044, -0.034), 11], ['1:10 م', off(0.047, -0.022), 18]] },
+  'امبارح': { 'محمد السيد': [['8:10 ص', off(-0.001, -0.002), 12], ['4:30 م', off(-0.0015, -0.001), 16]], 'أحمد فتحي': [['9:05 ص', off(-0.004, 0.013), 20], ['3:50 م', off(-0.03, 0.02), 35]], 'كريم عادل': [['9:00 ص', off(0.002, -0.009), 15], null], 'يوسف حمدي': [['8:45 ص', off(0.044, -0.034), 10], ['5:00 م', off(0.044, -0.033), 13]] }
+};
+const dayCell = (r, i, day) => { const d = DAYS[day][r], x = d[i]; if (i && !d[0] && day === 'النهارده') return '<span class="note">مفيش</span>'; return x ? x[0] : `<span class="badge ${i && d[0] && day === 'النهارده' ? 'none' : 'wait'}">${!i ? 'مابدأش اليوم' : !d[0] ? 'من غير نهاية' : day === 'النهارده' ? 'لسه شغال' : 'من غير نهاية'}</span>`; };
+const minutes = (t) => { const [h, m] = t.split(' ')[0].split(':').map(Number); return (h % 12 + (t.includes('م') ? 12 : 0)) * 60 + m; };
+const dayLen = (d) => { if (!d[0] || !d[1]) return ''; const n = minutes(d[1][0]) - minutes(d[0][0]), m = n % 60; return `${Math.floor(n / 60)} س${m ? ` و${m} د` : ''}`; };
 const VISITS = [
   ['محمد السيد', 'الحاج محمود عبد الفتاح', 'سنهور', 'دسوق', '8:50 ص', 'اتقبلت', 'ok', off(0.003, 0.002)],
   ['محمد السيد', 'مزرعة أبو سليمان', 'سنهور', 'دسوق', '9:45 ص', 'مشكوك فيها', 'wait', off(0.012, 0.01)],
@@ -252,6 +260,7 @@ const GAL = '<span class="badge gal">من المعرض</span>';
 const TYPES = [['الكل', 'تجار ومزارع'], ['تاجر', 'تجار بس'], ['مزرعة', 'مزارع بس']];
 // صلاحية المندوب = المنطقة + النوع + التحديد + مش مخفي. الصلاحية: [المستوى، المكان، التابع له، المحددين أو فاضي = كل العملاء]
 const inPlace = (c, t) => c[{ 'محافظة': 2, 'مركز': 3, 'منطقة': 4 }[t[0]]] === t[1];
+const reqSwitch = (r) => `<button class="switch ${S.cfg[r].req ? 'on' : ''}" role="switch" aria-checked="${S.cfg[r].req}" aria-label="${r} يقدر يطلب مناطق" data-act="reqsw" data-arg="${r}"></button>`;
 const typeOk = (c, rep) => S.cfg[rep].type === 'الكل' || c[1] === S.cfg[rep].type;
 const placeCusts = (t, rep) => S.custs.filter((c) => inPlace(c, t) && typeOk(c, rep));
 const allows = (c, t) => inPlace(c, t) && (!t[3] || t[3].includes(c[0]));
@@ -296,7 +305,7 @@ function buildMaps() {
     if (sp.circle) L.circle(sp.circle[0], { radius: sp.circle[1], color: '#1F4FB5', weight: 1, fillOpacity: 0.08 }).addTo(m);
     (sp.markers || []).forEach((k) => {
       pts.push(k.ll);
-      const mk = k.num
+      const mk = k.word ? L.marker(k.ll, { zIndexOffset: 500, icon: L.divIcon({ className: '', html: `<div style="width:52px;height:26px;border-radius:8px;background:${COLORS[k.tone]};color:#fff;font:700 13px Cairo;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)">${k.word}</div>`, iconSize: [52, 26], iconAnchor: k.word === 'بداية' ? [26, 34] : [26, -8] }) }) : k.num
         ? L.marker(k.ll, { icon: L.divIcon({ className: '', html: `<div style="width:26px;height:26px;border-radius:50%;background:${COLORS[k.tone]};color:#fff;font:700 13px Cairo;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)">${k.num}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) })
         : L.circleMarker(k.ll, { radius: 9, color: '#fff', weight: 2, fillColor: COLORS[k.tone], fillOpacity: 1 });
       mk.addTo(m); if (k.label) mk.bindTooltip(k.label, { direction: 'top' });
@@ -317,8 +326,8 @@ const PG = {
       <button class="kpi" data-act="page" data-arg="reqs"><span>طلبات مناطق</span><b style="color:#1F4FB5">${S.reqs.length}</b></button>
     </div>
     <div class="grid2">
-      <div class="panel"><h2>المناديب النهارده</h2><div class="tbl"><table><thead><tr><th>المندوب</th><th>الزيارات</th><th>مشكوك فيها</th><th></th></tr></thead><tbody>
-        ${byRep.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2] ? `<span class="badge wait">${r[2]}</span>` : '0'}</td><td><button class="btn2 sm" data-act="route" data-arg="${r[0]}">خط السير</button></td></tr>`).join('')}
+      <div class="panel"><h2>المناديب النهارده</h2><div class="tbl"><table><thead><tr><th>المندوب</th><th>بدأ</th><th>خلّص</th><th>الزيارات</th><th>مشكوك فيها</th><th></th></tr></thead><tbody>
+        ${byRep.map((r) => `<tr><td>${r[0]}</td><td>${dayCell(r[0], 0, 'النهارده')}</td><td>${dayCell(r[0], 1, 'النهارده')}</td><td>${r[1]}</td><td>${r[2] ? `<span class="badge wait">${r[2]}</span>` : '0'}</td><td><button class="btn2 sm" data-act="route" data-arg="${r[0]}">خط السير</button></td></tr>`).join('')}
       </tbody></table></div></div>
       <div class="panel"><h2>زيارات النهارده على الخريطة</h2>${mapBox({ fit: true, markers: VISITS.map((v) => ({ ll: v[7], tone: v[6], label: v[0] + ' · ' + v[1] + ' · ' + v[4] })) })}
       <div class="row note"><span class="badge ok">اتقبلت</span><span class="badge wait">مشكوك فيها</span><span class="badge bad">مرفوضة</span></div></div>
@@ -372,15 +381,18 @@ const PG = {
       <td>${r.others.length ? r.others.map((o) => `<span class="chip">${esc(o)}</span>`).join(' ') : '<span class="note">مفيش</span>'}</td><td style="white-space:normal">${esc(r.reason) || '<span class="note">من غير سبب</span>'}</td>
       <td>${r.rejecting ? `<div class="row"><input class="field" id="rj${j}" placeholder="سبب الرفض (لو حابب)" style="width:200px"><button class="btn red sm" data-act="reqno" data-arg="${j}">ارفض</button><button class="btn2 sm" data-act="reqcancel" data-arg="${j}">رجوع</button></div>`
         : `<div class="row"><button class="btn sm" data-act="reqok" data-arg="${j}">موافقة</button><button class="btn2 sm" data-act="reqpick" data-arg="${j}">موافقة على عملاء محددين</button><button class="btn2 red sm" data-act="reqrej" data-arg="${j}">رفض</button></div>`}</td></tr>`).join('')}
-    </tbody></table></div>` : '<div class="empty">مفيش طلبات مستنية.</div>'}</div>`,
+    </tbody></table></div>` : '<div class="empty">مفيش طلبات مستنية.</div>'}</div>
+    <div class="panel" style="max-width:560px"><h2>مين يقدر يطلب مناطق</h2><p class="note" style="margin:0">لو قفلتها عن مندوب، زرار الطلب بيختفي من عنده. وطلباته القديمة بتفضل مستنية ردك.</p>
+    ${REPS.map((r) => `<div class="tnode"><span><b>${r}</b> <span class="note">· ${S.cfg[r].req ? 'مفتوح' : 'مقفول'}</span></span>${reqSwitch(r)}</div>`).join('')}</div>`,
   route: () => {
-    const vs = VISITS.filter((v) => v[0] === S.routeRep);
+    const vs = VISITS.filter((v) => v[0] === S.routeRep), d = DAYS[S.routeDay][S.routeRep], [from, to] = d;
+    const end = (x, i) => `<tr style="background:#F6FAF5"><td><span class="badge ${i ? 'none' : 'ok'}">${i ? 'نهاية' : 'بداية'}</span></td><td><b>${i ? 'نهاية اليوم' : 'بداية اليوم'}</b></td><td>${dayCell(S.routeRep, i, S.routeDay)}</td><td>${x ? `<span class="note">دقة ${x[2]} متر</span>` : ''}</td><td></td></tr>`;
     const sel = (id, opts, cur, model) => `<select id="${id}" class="field" data-model="${model}">${opts.map((o) => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
-    return `<div><h1>خط السير</h1><p class="sub">نقط الزيارات بس بالترتيب، مش تتبع طول اليوم</p></div>
+    return `<div><h1>خط السير</h1><p class="sub">بداية اليوم ونهايته والزيارات بالترتيب، مش تتبع طول اليوم</p></div>
     <div class="filters">${sel('rr', REPS, S.routeRep, 'routeRep')}${sel('rd', ['النهارده', 'امبارح'], S.routeDay, 'routeDay')}</div>
-    <div class="grid2"><div class="panel">${mapBox({ fit: true, line: vs.map((v) => v[7]), markers: vs.map((v, i) => ({ ll: v[7], tone: v[6], num: i + 1, label: v[1] + ' · ' + v[4] })) }, 420)}</div>
-    <div class="panel"><div class="tbl"><table><thead><tr><th>#</th><th>العميل</th><th>الوقت</th><th>من اللي قبلها</th><th>الحالة</th></tr></thead><tbody>
-    ${vs.map((v, i) => `<tr><td>${i + 1}</td><td>${esc(v[1])}<div class="note">${esc(v[2])}</div></td><td>${v[4]}</td><td>${i ? ['2.1 كم · 45 د', '1.4 كم · 30 د', '3.0 كم · 25 د', '1.8 كم · 85 د'][(i - 1) % 4] : '<span class="note">أول زيارة</span>'}</td><td><span class="badge ${v[6]}">${v[5]}</span> ${v[8] ? GAL : ''}</td></tr>`).join('')}
+    <div class="grid2"><div class="panel">${mapBox({ fit: true, line: [from && from[1], ...vs.map((v) => v[7]), to && to[1]].filter(Boolean), markers: [...vs.map((v, i) => ({ ll: v[7], tone: v[6], num: i + 1, label: v[1] + ' · ' + v[4] })), ...(from ? [{ ll: from[1], tone: 'ok', word: 'بداية', label: 'بداية اليوم · ' + from[0] }] : []), ...(to ? [{ ll: to[1], tone: 'none', word: 'نهاية', label: 'نهاية اليوم · ' + to[0] }] : [])] }, 420)}</div>
+    <div class="panel">${dayLen(d) ? `<b>مدة اليوم: ${dayLen(d)}</b>` : ''}<div class="tbl"><table><thead><tr><th>#</th><th>العميل</th><th>الوقت</th><th>من اللي قبلها</th><th>الحالة</th></tr></thead><tbody>
+    ${end(from, 0)}${vs.map((v, i) => `<tr><td>${i + 1}</td><td>${esc(v[1])}<div class="note">${esc(v[2])}</div></td><td>${v[4]}</td><td>${i ? ['2.1 كم · 45 د', '1.4 كم · 30 د', '3.0 كم · 25 د', '1.8 كم · 85 د'][(i - 1) % 4] : '<span class="note">أول زيارة</span>'}</td><td><span class="badge ${v[6]}">${v[5]}</span> ${v[8] ? GAL : ''}</td></tr>`).join('')}${end(to, 1)}
     </tbody></table></div></div></div>`;
   },
   visits: () => {
@@ -458,6 +470,7 @@ const PG = {
       <div class="row" role="group" aria-label="نوع العملاء">${TYPES.map((o) => `<button class="${cfg.type === o[0] ? 'btn' : 'btn2'} sm" aria-pressed="${cfg.type === o[0]}" data-act="ctype" data-arg="${o[0]}">${o[1]}</button>`).join('')}</div>
       <div class="tnode" style="margin-top:6px"><span><b>يسمح بصور من المعرض</b><div class="note">${cfg.gallery ? 'مسموح. أي صورة من المعرض بيظهر عليها "من المعرض"' : 'مقفول. المندوب بيصوّر بالكاميرا بس'}</div></span>
         <button class="switch ${cfg.gallery ? 'on' : ''}" role="switch" aria-checked="${cfg.gallery}" aria-label="يسمح بصور من المعرض" data-act="gallery"></button></div>
+      <div class="tnode"><span><b>يقدر يطلب مناطق</b><div class="note">${cfg.req ? 'مفتوح. بيبعت طلب وإنت توافق أو ترفض' : 'مقفول. زرار الطلب مش ظاهر عنده'}</div></span>${reqSwitch(S.repSel)}</div>
       <div class="panel"><div class="row" style="justify-content:space-between"><b>عملاء مخفيين عنه: ${S.hidden[S.repSel].length}</b><button class="btn2 sm" data-act="hidepick">اختار مين يظهر له</button></div>
         ${S.hidden[S.repSel].map((n) => `<div class="tnode"><span>${esc(n)}</span><button class="btn2 sm" data-act="unhide" data-arg="${esc(n)}">رجّعه</button></div>`).join('') || '<span class="note">كل العملاء ظاهرين له. اللي تخفيه مش هيظهر له حتى لو المنطقة كلها معاه، وهو مش هيعرف.</span>'}</div>
       <p class="note" style="margin:0">أي سحب أو إضافة بيتسجّل باسمك ووقته. والعملاء بيختفوا من تليفون المندوب مع أول تحديث.</p>
@@ -500,9 +513,10 @@ const PG = {
         <td><select class="field" aria-label="نوع ${esc(c[0])}" data-chg="stype" data-arg="${i}">${opt(['تاجر', 'مزرعة'], c[1])}</select></td>
         <td class="${S.errs['c' + i] ? 'err' : ''}"><input class="field" aria-label="مركز ${esc(c[0])}" data-chg="smarkaz" data-arg="${i}" value="${esc(S.errs['c' + i] ? S.errs['v' + i] : c[3])}"></td><td>${err('c' + i)}</td><td>${esc(c[4])}</td>
         <td><button class="btn2 red sm" data-act="srow" data-arg="${i}">امسح الصف</button></td></tr>`)),
-      reps: () => table(['الكود', 'الاسم', 'نوع العملاء', 'المعرض'], REPS.map((r, i) => `<tr><td>R-${11 + i}</td><td>${r}</td>
+      reps: () => table(['الكود', 'الاسم', 'نوع العملاء', 'المعرض', 'طلب المناطق'], REPS.map((r, i) => `<tr><td>R-${11 + i}</td><td>${r}</td>
         <td><select class="field" aria-label="نوع عملاء ${r}" data-chg="srtype" data-arg="${r}">${opt(TYPES.map((o) => o[1]), TYPES.find((o) => o[0] === S.cfg[r].type)[1])}</select></td>
-        <td><select class="field" aria-label="المعرض ${r}" data-chg="sgal" data-arg="${r}">${opt(['لأ', 'مسموح'], S.cfg[r].gallery ? 'مسموح' : 'لأ')}</select></td></tr>`)),
+        <td><select class="field" aria-label="المعرض ${r}" data-chg="sgal" data-arg="${r}">${opt(['لأ', 'مسموح'], S.cfg[r].gallery ? 'مسموح' : 'لأ')}</select></td>
+        <td><select class="field" aria-label="طلب المناطق ${r}" data-chg="sreq" data-arg="${r}">${opt(['مسموح', 'لأ'], S.cfg[r].req ? 'مسموح' : 'لأ')}</select></td></tr>`)),
       terr: () => table(['المندوب', 'المستوى', 'المكان', 'التحديد', 'شغالة', 'ملاحظات النظام'], REPS.flatMap((r) => S.terr[r].map((t, j) => { const k = r + j; return `<tr><td>${r}</td><td>${t[0]}</td><td>${esc(t[1])}</td>
         <td class="${S.errs[k] ? 'err' : ''}"><select class="field" aria-label="التحديد" data-chg="smode" data-arg="${r}|${j}">${opt(['كل العملاء', 'عملاء محددين'], t[3] || S.errs[k] ? 'عملاء محددين' : 'كل العملاء')}</select></td>
         <td><select class="field" aria-label="شغالة" data-chg="son" data-arg="${r}|${j}">${opt(['أيوه', 'لأ'], 'أيوه')}</select></td><td>${err(k)}</td></tr>`; }))),
@@ -746,6 +760,7 @@ const ACT = {
   },
   pickall: (a) => { const t = S.terr[S.repSel][Number(a)]; t.length = 3; render(); toast(`${S.repSel} بقى يشوف كل عملاء ${t[0]} ${t[1]}`); },
   ctype: (a) => { S.cfg[S.repSel].type = a; render(); toast(`${S.repSel} بقى يشوف ${TYPES.find((o) => o[0] === a)[1]}`); },
+  reqsw: (r) => { const c = S.cfg[r]; c.req = !c.req; render(); toast(c.req ? `${r} بقى يقدر يطلب مناطق` : `طلب المناطق اتقفل عن ${r}`); const b = [...document.querySelectorAll('[data-act=reqsw]')].find((x) => x.dataset.arg === r); if (b) b.focus({ preventScroll: true }); },
   gallery: () => { const c = S.cfg[S.repSel]; if (c.gallery) { c.gallery = false; render(); toast(`${S.repSel} بقى يصوّر بالكاميرا بس`); } else set({ modal: 'gallery', galRep: S.repSel }); },
   galyes: () => { S.cfg[S.galRep].gallery = true; set({ modal: null }); toast(`${S.galRep} بقى يقدر يختار صور من المعرض`); },
   sheetmodal: () => set({ modal: 'sheet', sheetErr: '' }),
@@ -791,6 +806,7 @@ const CHG = {
     delete S.errs['c' + a]; delete S.errs['v' + a]; c[3] = name; render(); toast(SAVED);
   },
   srtype: (r, v) => { S.cfg[r].type = TYPES.find((o) => o[1] === v)[0]; render(); toast(SAVED); },
+  sreq: (r, v) => { S.cfg[r].req = v === 'مسموح'; render(); toast(SAVED); },
   sgal: (r, v) => { S.cfg[r].gallery = v === 'مسموح'; render(); toast(SAVED); },
   smode: (a, v) => {
     const [r, j] = a.split('|'), t = S.terr[r][Number(j)], k = r + j;
