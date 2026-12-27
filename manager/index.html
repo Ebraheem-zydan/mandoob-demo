@@ -188,10 +188,19 @@ const PLACES = {
 const inPlace = (c, t) => c[{ 'محافظة': 2, 'مركز': 3, 'منطقة': 4 }[t[0]]] === t[1];
 const placeCusts = (t, rep) => CUSTS.filter((c, i) => !S.arch.includes(i) && inPlace(c, t) && (S.cfg[rep].type === 'الكل' || c[1] === S.cfg[rep].type));
 const allows = (c, t) => inPlace(c, t) && (!t[3] || t[3].includes(c[0]));
-const reach = (rep) => CUSTS.filter((c) => S.terr[rep].some((t) => allows(c, t) && placeCusts(t, rep).includes(c)));
+// ظهور العميل نفسه: من غير سجل = كل المناديب. hide = مخفي عن الكل، reps = مناديب معينين بس. وبيكسب أي صلاحية
+const visOf = (n) => S.vis[n] || {};
+const visMode = (n) => visOf(n).hide ? 'none' : visOf(n).reps ? 'some' : 'all';
+const visTo = (n, rep) => !visOf(n).hide && (!visOf(n).reps || visOf(n).reps.includes(rep));
+const VIS = { all: 'كل المناديب', some: 'مناديب معينين', none: 'مخفي عن الكل' };
+const setHide = (names, on) => names.forEach((n) => { const v = { ...visOf(n) }; if (on) v.hide = true; else delete v.hide; if (v.hide || v.reps) S.vis[n] = v; else delete S.vis[n]; });
+const granted = (rep) => CUSTS.filter((c) => S.terr[rep].some((t) => allows(c, t) && placeCusts(t, rep).includes(c)));
+const reach = (rep) => granted(rep).filter((c) => visTo(c[0], rep));
+const seers = (n) => S.reps.filter((r) => !S.susp.includes(r) && !S.hidden[r].includes(n) && reach(r).some((c) => c[0] === n));
+const whyNot = (n, r) => S.hidden[r].includes(n) ? 'مخفي عنه من صفحته' : !granted(r).some((c) => c[0] === n) ? 'مش في صلاحياته' : '';
 const widened = (rep, j) => { const t = S.terr[rep][j]; return !!t[3] && S.terr[rep].some((o, k) => k !== j && placeCusts(t, rep).some((c) => !t[3].includes(c[0]) && allows(c, o))); };
 const howMany = (n) => n === 1 ? 'عميل واحد' : n === 2 ? 'عميلين' : `${n} ${n <= 10 ? 'عملاء' : 'عميل'}`;
-const pickList = (p) => p.hide ? reach(p.rep) : placeCusts(p.t, p.rep).filter((c) => !S.hidden[p.rep].includes(c[0]));
+const pickList = (p) => p.hide ? reach(p.rep) : placeCusts(p.t, p.rep).filter((c) => !S.hidden[p.rep].includes(c[0]) && visTo(c[0], p.rep));
 const pickShown = (p) => pickList(p).filter((c) => [1, 2, 3, 4].every((k) => !p.f[k] || c[k] === p.f[k]) && norm(c[0]).includes(norm(p.q)));
 const pickFilters = (p) => Object.values(p.f).filter(Boolean).length;
 const allOn = (p) => { const n = pickShown(p); return n.length > 0 && n.every((c) => p.sel.includes(c[0])); };
@@ -213,6 +222,7 @@ function initial() {
     rules: Object.fromEntries(RULES.map((r) => [r.id, { v: clone(r.v), off: '' }])), rd: {}, rlog: [],
     fSrc: 'الكل', cGov: 'الكل', pick: null, galRep: null, sheet: false, sheetErr: '', tab: 'visits', ghost: '', errs: {},
     custs: JSON.parse(JSON.stringify(CUSTS)),
+    vis: {},
     hidden: { 'محمد السيد': [], 'أحمد فتحي': [], 'كريم عادل': [], 'يوسف حمدي': [] },
     // أحمد مفتوح له المعرض كمثال. الافتراضي لأي مندوب: كل الأنواع، والكاميرا بس
     cfg: { 'محمد السيد': { type: 'الكل', gallery: false, req: true }, 'أحمد فتحي': { type: 'الكل', gallery: true, req: true }, 'كريم عادل': { type: 'الكل', gallery: false, req: true }, 'يوسف حمدي': { type: 'الكل', gallery: false, req: true } },
@@ -241,7 +251,7 @@ function initial() {
   };
 }
 let S, maps = [], shown = '';
-const start = () => Object.assign(initial(), { screen: 'login', arg: null, stack: [], kind: 'visits', offline: false, other: false, demo: false, sh: null, q: '', susp: [], arch: [], step: 0, log: 0 });
+const start = () => Object.assign(initial(), { screen: 'login', arg: null, stack: [], kind: 'visits', offline: false, other: false, demo: false, sh: null, q: '', susp: [], arch: [], cm: null, cv: 'ظاهر ومخفي', cmk: 'كل المراكز', wr: [], step: 0, log: 0 });
 const set = (o) => { Object.assign(S, o); render(); };
 function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 2600); }
 const go = (screen, arg = null) => { S.stack.push([S.screen, S.arg]); set({ screen, arg, sh: null }); };
@@ -305,10 +315,12 @@ const V = {
     <h2>نوع العملاء</h2><div class="seg">${TYPES.map((o) => `<button class="${c.type === o[0] ? 'on' : ''}" aria-pressed="${c.type === o[0]}" data-act="ctype" data-arg="${o[0]}">${o[1]}</button>`).join('')}</div>
     <div class="card"><div class="row" style="flex-wrap:nowrap"><span class="grow"><b>يسمح بصور من المعرض</b><br><span class="muted">${c.gallery ? 'مسموح، وبيظهر عليها "من المعرض"' : 'مقفول. الكاميرا بس'}</span></span>${sw(c.gallery, 'يسمح بصور من المعرض', 'gallery', '')}</div></div>
     <div class="card"><div class="row" style="flex-wrap:nowrap"><span class="grow"><b>يقدر يطلب مناطق</b><br><span class="muted">${c.req ? 'مفتوح' : 'مقفول. الزرار مش ظاهر عنده'}</span></span>${sw(c.req, 'يقدر يطلب مناطق', 'reqsw', '')}</div></div>
-    <div class="card"><b>عملاء مخفيين عنه: ${S.hidden[r].length}</b>${S.hidden[r].map((n) => `<div class="row sb" style="flex-wrap:nowrap"><span class="grow">${esc(n)}</span><button class="btn2 sm" data-act="unhide" data-arg="${esc(n)}">رجّعه</button></div>`).join('') || '<span class="muted">مفيش حد مخفي عنه. اللي تخفيه مش هيظهر له حتى لو المكان كله معاه، وهو مش هيعرف.</span>'}<button class="btn2 sm" style="width:100%" data-act="hidepick">اختار مين يظهر له</button></div>
+    <div class="card"><b>عملاء مخفيين عنه: ${S.hidden[r].length}</b>${S.hidden[r].map((n) => `<div class="row sb" style="flex-wrap:nowrap"><span class="grow">${esc(n)}</span><button class="btn2 sm" data-act="unhide" data-arg="${esc(n)}">رجّعه</button></div>`).join('') || '<span class="muted">مفيش حد مخفي عنه. اللي تخفيه مش هيظهر له حتى لو المكان كله معاه، وهو مش هيعرف.</span>'}${granted(r).some((c) => !visTo(c[0], r)) ? `<span class="muted">وغير دول، ${howMany(granted(r).filter((c) => !visTo(c[0], r)).length)} مش ظاهر له من صفحة العميل نفسه.</span>` : ''}<button class="btn2 sm" style="width:100%" data-act="hidepick">اختار مين يظهر له</button></div>
     <button class="btn2" data-act="sh" data-arg="pass">غيّر كلمة السر</button><button class="btn2 ${off ? '' : 'red'}" data-act="${off ? 'unsusp' : 'sh'}" data-arg="susp">${off ? 'رجّع المندوب' : 'وقّف المندوب'}</button></div>`; },
-  custs: () => `${top_('العملاء')}<div style="padding:10px 16px 0"><input class="field" id="cq" placeholder="دوّر باسم العميل" aria-label="دوّر باسم العميل" value="${esc(S.q)}"></div><div class="scroll" id="clist">${custList()}</div>`,
-  cust: () => { const c = CUSTS[S.arg], arch = S.arch.includes(S.arg), vs = VISITS.filter((v) => v[1] === c[0]); return `${top_(esc(c[0]), `${c[1]} · ${c[4]}، ${c[3]}، ${c[2]}`)}<div class="scroll"><div class="row"><span class="badge ${c[6]}">${c[5]}</span>${arch ? '<span class="badge none">مؤرشف</span>' : ''}</div>${vs[0] && c[6] === 'ok' ? mapBox({ center: vs[0][7], zoom: 15, markers: [{ ll: vs[0][7], tone: 'cust', label: 'موقع العميل' }] }, 200) : ''}<h2>آخر الزيارات</h2>${vs.map((v) => `<button class="card" data-act="go" data-arg="visit" data-id="${VISITS.indexOf(v)}"><span class="row sb"><b>${v[0]}</b><span class="badge ${v[6]}">${v[5]}</span></span><span class="muted">النهارده ${v[4]}</span></button>`).join('') || '<p class="muted">مفيش زيارات النهارده</p>'}<p class="muted">نقل العميل وتعديل موقعه من اللوحة على الكمبيوتر.</p><button class="btn2 ${arch ? '' : 'red'}" data-act="arch">${arch ? 'رجّع العميل' : 'أرشف العميل'}</button></div>`; },
+  custs: () => `${top_(S.cm ? 'اختار عملاء' : 'العملاء')}<div style="padding:10px 16px 0;display:flex;flex-direction:column;gap:8px"><div class="row" style="flex-wrap:nowrap"><input class="field grow" id="cq" type="search" placeholder="دوّر باسم العميل" aria-label="دوّر باسم العميل" value="${esc(S.q)}"><button class="btn2 sm" style="flex:none;min-height:48px" data-act="cmode">${S.cm ? 'إلغاء' : 'اختار'}</button></div>
+    <div class="row" style="flex-wrap:nowrap"><select class="field" aria-label="المركز" data-model="cmk">${opts(['كل المراكز', ...new Set(CUSTS.map((c) => c[3]))], S.cmk)}</select><select class="field" aria-label="مين يشوفه" data-model="cv">${opts(['ظاهر ومخفي', 'مخفي عن الكل', 'مناديب معينين'], S.cv)}</select></div></div><div class="scroll" id="clist">${custList()}</div>
+    ${S.cm ? `<div class="foot">${need()}<b style="text-align:center">${S.cm.length ? `متعلّم على ${howMany(S.cm.length)}` : 'علّم على العملاء اللي عايزهم'}</b><div class="row" style="flex-wrap:nowrap"><button class="btn red" ${S.offline || !S.cm.length ? 'disabled' : ''} data-act="hideall">اخفيهم عن الكل</button><button class="btn2" ${S.offline || !S.cm.length ? 'disabled' : ''} data-act="showall">رجّعهم</button></div></div>` : ''}`,
+  cust: () => { const c = CUSTS[S.arg], arch = S.arch.includes(S.arg), vs = VISITS.filter((v) => v[1] === c[0]), mode = visMode(c[0]), see = arch ? [] : seers(c[0]); return `${top_(esc(c[0]), `${c[1]} · ${c[4]}، ${c[3]}، ${c[2]}`)}<div class="scroll"><div class="row"><span class="badge ${c[6]}">${c[5]}</span>${arch ? '<span class="badge none">مؤرشف</span>' : ''}</div>${vs[0] && c[6] === 'ok' ? mapBox({ center: vs[0][7], zoom: 15, markers: [{ ll: vs[0][7], tone: 'cust', label: 'موقع العميل' }] }, 200) : ''}<div class="card"><b>مين يشوفه</b><div role="radiogroup" aria-label="مين يشوفه" style="display:flex;flex-direction:column;gap:8px">${[['all', 'كل المناديب', 'كل مندوب مكان العميل معاه'], ['some', 'مناديب معينين بس', mode === 'some' ? visOf(c[0]).reps.join('، ') : 'تختارهم بالاسم'], ['none', 'مخفي عن الكل', 'وأي مندوب جديد مش هيشوفه']].map((o) => `<button class="check ${mode === o[0] ? 'on' : ''}" role="radio" aria-checked="${mode === o[0]}" data-act="vis" data-arg="${o[0]}"><span class="box" style="border-radius:50%" aria-hidden="true">${mode === o[0] ? '✓' : ''}</span><span class="grow"><b>${o[1]}</b><br><span class="muted">${esc(o[2])}</span></span></button>`).join('')}</div><span>شايفينه دلوقتي: <b>${see.map(esc).join('، ') || 'محدش'}</b></span></div><h2>آخر الزيارات</h2>${vs.map((v) => `<button class="card" data-act="go" data-arg="visit" data-id="${VISITS.indexOf(v)}"><span class="row sb"><b>${v[0]}</b><span class="badge ${v[6]}">${v[5]}</span></span><span class="muted">النهارده ${v[4]}</span></button>`).join('') || '<p class="muted">مفيش زيارات النهارده</p>'}<p class="muted">نقل العميل وتعديل موقعه من اللوحة على الكمبيوتر.</p><button class="btn2 ${arch ? '' : 'red'}" data-act="arch">${arch ? 'رجّع العميل' : 'أرشف العميل'}</button></div>`; },
   more: () => { const off = RULES.filter((r) => S.rules[r.id].off).length; const it = (a, t, s) => `<button class="card" data-act="go" data-arg="${a}"><span class="row sb"><span class="name">${t}</span><span aria-hidden="true">←</span></span><span class="muted">${s}</span></button>`; return `<div class="head"><h1>المزيد</h1></div><div class="scroll">
     ${it('rules', 'القواعد', off ? `${RULES.length} قاعدة · ${off} موقوفة` : `${RULES.length} قاعدة، كلهم شغالين`)}${it('gsheet', 'ربط Google Sheet', S.sheet ? 'متوصل · آخر تحديث دلوقتي' : 'مش متوصل')}${it('custs', 'العملاء', 'بحث، وصفحة كل عميل، والأرشفة')}
     <div class="card" style="background:#F1F3EF"><b>من اللوحة على الكمبيوتر</b><span class="muted">رفع ملف العملاء، ونقل العميل وتعديل موقعه، وإدارة المراكز والمناطق.</span></div>
@@ -327,7 +339,9 @@ const V = {
     <div class="card"><b>2. اكتب الكود في أول خانة</b><span>الخانة <bdi>A1</bdi> في الشيت:</span><code>MND-4821</code><button class="btn2 sm" data-act="copy" data-arg="MND-4821">انسخ الكود</button></div>
     <div class="card"><b>3. الصق رابط الشيت</b><input class="field" id="gl" aria-label="رابط الشيت" placeholder="https://docs.google.com/..." style="direction:ltr"><span class="err" id="gerr"></span><button class="btn" data-act="connect">وصّل</button></div><p class="muted">في النموذج أي رابط بيبدأ بـ <bdi>docs.google.com</bdi> بينجح، ومفيش ربط حقيقي.</p>`}</div>`
 };
-const custList = () => { const q = norm(S.q), rows = CUSTS.map((c, i) => [c, i]).filter(([c]) => norm(c[0]).includes(q)); return rows.map(([c, i]) => `<button class="card" data-act="go" data-arg="cust" data-id="${i}"><span class="row sb"><span class="name">${esc(c[0])}</span><span class="badge ${S.arch.includes(i) ? 'none' : c[6]}">${S.arch.includes(i) ? 'مؤرشف' : c[5]}</span></span><span class="muted">${c[1]} · ${c[4]}، ${c[3]}</span></button>`).join('') || '<p class="muted" style="text-align:center;padding:40px 0">مفيش عميل بالاسم ده</p>'; };
+const custRows = () => { const q = norm(S.q); return CUSTS.map((c, i) => [c, i]).filter(([c]) => norm(c[0]).includes(q) && (S.cmk === 'كل المراكز' || c[3] === S.cmk) && (S.cv === 'ظاهر ومخفي' || VIS[visMode(c[0])] === S.cv)); };
+const custAll = () => { const r = custRows(); return r.length > 0 && r.every(([c]) => S.cm.includes(c[0])); };
+const custList = () => { const rows = custRows(); return (S.cm && rows.length ? `<button class="btn2 sm" style="width:100%" data-act="cmall">${custAll() ? 'شيل العلامة من' : 'علّم على'} اللي ظاهر (${rows.length})</button>` : '') + (rows.map(([c, i]) => { const m = visMode(c[0]), on = S.cm && S.cm.includes(c[0]), tag = m === 'all' ? '' : `<span class="badge ${m === 'none' ? 'bad' : 'gal'}">${VIS[m]}</span>`, sub = `<span class="muted">${c[1]} · ${c[4]}، ${c[3]}</span>`; return S.cm ? `<button class="check ${on ? 'on' : ''}" role="checkbox" aria-checked="${on}" data-act="cmark" data-arg="${esc(c[0])}"><span class="box" aria-hidden="true">${on ? '✓' : ''}</span><span class="grow"><b>${esc(c[0])}</b> ${tag}<br>${sub}</span></button>` : `<button class="card" data-act="go" data-arg="cust" data-id="${i}"><span class="row sb"><span class="name">${esc(c[0])}</span><span class="badge ${S.arch.includes(i) ? 'none' : c[6]}">${S.arch.includes(i) ? 'مؤرشف' : c[5]}</span></span><span class="row sb">${sub}${tag}</span></button>`; }).join('') || '<p class="muted" style="text-align:center;padding:40px 0">مفيش عملاء بالبحث أو الفلتر ده</p>'); };
 const two = (yes, act, red) => `<button class="btn ${red ? 'red' : ''}" data-act="${act}">${yes}</button><button class="btn2" data-act="close">إلغاء</button>`;
 const notes = '<label class="lbl" for="why">السبب (ليك إنت بس)</label><textarea id="why" class="field" rows="2"></textarea><label class="lbl" for="ton">ملحوظة للمندوب (بتظهر له)</label><textarea id="ton" class="field" rows="2" placeholder="مثلاً: المرة الجاية صوّر اليافطة"></textarea>';
 const SH = {
@@ -340,6 +354,7 @@ const SH = {
   newrep: () => `<h2>مندوب جديد</h2><label class="lbl" for="rn">الاسم</label><input id="rn" class="field"><label class="lbl" for="rp">رقم الموبايل</label><input id="rp" class="field" type="tel" style="direction:ltr;text-align:right"><label class="lbl" for="rk">كلمة سر أولى</label><input id="rk" class="field" autocomplete="off">${two('أضف المندوب', 'newrep')}`,
   place: () => { const p = S.pl, g = PLACES[p.g], m = g[p.m] ? p.m : Object.keys(g)[0]; p.m = m; return `<h2>إضافة مكان لـ${esc(S.arg)}</h2><div class="seg">${['محافظة', 'مركز', 'منطقة'].map((l) => `<button class="${p.l === l ? 'on' : ''}" aria-pressed="${p.l === l}" data-act="plvl" data-arg="${l}">${l}</button>`).join('')}</div>
     <label class="lbl" for="pg">المحافظة</label><select id="pg" class="field" data-pl="g">${opts(Object.keys(PLACES), p.g)}</select>${p.l !== 'محافظة' ? `<label class="lbl" for="pm">المركز</label><select id="pm" class="field" data-pl="m">${opts(Object.keys(g), m)}</select>` : ''}${p.l === 'منطقة' ? `<label class="lbl" for="pa">المنطقة</label><select id="pa" class="field" data-pl="a">${opts(g[m], p.a)}</select>` : ''}<p class="muted">${p.l === 'منطقة' ? 'هيشوف عملاء المنطقة دي بس.' : 'هيشوف كل اللي تحتها، واللي هيتضاف بعدين.'}</p>${two('أضف', 'addplace')}`; },
+  visreps: () => { const n = CUSTS[S.arg][0]; return `<h2>مين يشوف ${esc(n)}؟</h2>${S.reps.map((r) => { const on = S.wr.includes(r), w = whyNot(n, r); return `<button class="check ${on ? 'on' : ''}" role="checkbox" aria-checked="${on}" data-act="wrt" data-arg="${esc(r)}"><span class="box" aria-hidden="true">${on ? '✓' : ''}</span><span class="grow"><b>${esc(r)}</b>${w ? `<br><span class="muted">${w}${on ? '، فمش هيشوفه برضه' : ''}</span>` : ''}</span></button>`; }).join('')}<p class="muted">اللي مش متعلّم مش هيشوفه، وأي مندوب جديد كمان.</p>${two('احفظ', 'wrsave')}`; },
   leave: () => `<h2>تسيب من غير حفظ؟</h2><p>العلامات اللي غيّرتها مش هتتحفظ.</p>${two('سيبها من غير حفظ', 'leave', 1)}`,
   ruleoff: () => { const r = ruleOf(S.am); return `<h2>توقّف قاعدة ${r.name}؟</h2><p>${r.warn}</p>${two('أيوه، وقّفها', 'rpause', 1)}`; },
   unsheet: () => `<h2>تفصل الشيت؟</h2><p>التحديث بيقف، والشيت نفسه بيفضل عندك بآخر بيانات. ومفيش حاجة بتتمسح من التطبيق.</p>${two('افصل الشيت', 'unsheet', 1)}`,
@@ -354,7 +369,7 @@ function render() {
   buildMaps();
 }
 const val = (id) => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
-const NET = ['accept', 'reject', 'locok', 'locno', 'reqok', 'reqno', 'unterr', 'addplace', 'ctype', 'gallery', 'reqsw', 'susp', 'unsusp', 'pass', 'newrep', 'arch', 'rtoggle', 'rpause', 'rsave', 'connect', 'unsheet', 'psave', 'pickall', 'unhide'];
+const NET = ['accept', 'reject', 'locok', 'locno', 'reqok', 'reqno', 'unterr', 'addplace', 'ctype', 'gallery', 'reqsw', 'susp', 'unsusp', 'pass', 'newrep', 'arch', 'rtoggle', 'rpause', 'rsave', 'connect', 'unsheet', 'psave', 'pickall', 'unhide', 'vis', 'wrsave', 'hideall', 'showall'];
 const repick = (act, arg) => { S.pick.err = false; render(); const b = [...document.querySelectorAll(`[data-act="${act}"]`)].find((x) => arg === undefined || x.dataset.arg === arg); if (b) b.focus({ preventScroll: true }); };
 const decide = (word) => {
   if (S.other) return set({ sh: 'taken', want: word, wnote: val('ton'), other: false });
@@ -363,7 +378,14 @@ const decide = (word) => {
 const mark = (word) => { const r = S.review[S.arg], v = VISITS.find((x) => x[0] === r.rep && x[1] === r.cust); if (v) { v[5] = word === 'اتقبلت' ? 'اتقبلت' : 'مرفوضة'; v[6] = word === 'اتقبلت' ? 'ok' : 'bad'; } };
 const ACT = {
   tab: (a) => set({ screen: a, arg: null, stack: [], sh: null }), go: (a, id) => go(a, id === undefined ? null : /^\d+$/.test(id) ? Number(id) : id),
-  back: () => S.screen === 'pick' && [...S.pick.sel].sort().join('|') !== S.pick.was ? set({ sh: 'leave' }) : back(), leave: () => back(),
+  vis: (m) => { const n = CUSTS[S.arg][0]; if (m === 'some') return set({ sh: 'visreps', wr: [...(visOf(n).reps || seers(n))] }); if (m === 'none') setHide([n], true); else delete S.vis[n]; render(); toast(m === 'none' ? 'العميل اتخفى عن كل المناديب' : 'كل مندوب مكانه معاه هيشوفه'); },
+  wrt: (r) => { S.wr = S.wr.includes(r) ? S.wr.filter((x) => x !== r) : [...S.wr, r]; render(); const b = [...document.querySelectorAll('[data-act="wrt"]')].find((x) => x.dataset.arg === r); if (b) b.focus({ preventScroll: true }); },
+  wrsave: () => { if (!S.wr.length) return toast('علّم على مندوب واحد على الأقل، أو اختار "مخفي عن الكل"'); S.vis[CUSTS[S.arg][0]] = { reps: [...S.wr] }; set({ sh: null }); toast('اتحفظ. المناديب المتعلّم عليهم بس'); },
+  cmode: () => set({ cm: S.cm ? null : [] }), cmark: (n) => { S.cm = S.cm.includes(n) ? S.cm.filter((x) => x !== n) : [...S.cm, n]; render(); const b = [...document.querySelectorAll('[data-act="cmark"]')].find((x) => x.dataset.arg === n); if (b) b.focus({ preventScroll: true }); },
+  cmall: () => { const n = custRows().map(([c]) => c[0]); set({ cm: custAll() ? S.cm.filter((x) => !n.includes(x)) : [...new Set([...S.cm, ...n])] }); },
+  hideall: () => { const n = S.cm; setHide(n, true); set({ cm: null }); toast(`اتخفى عن كل المناديب: ${howMany(n.length)}`); },
+  showall: () => { const n = S.cm.filter((x) => visOf(x).hide); if (!n.length) return toast('مفيش حد فيهم مخفي عن الكل'); setHide(n, false); set({ cm: null }); toast(`رجع لوضعه القديم: ${howMany(n.length)}`); },
+  back: () => S.screen === 'custs' && S.cm ? set({ cm: null }) : S.screen === 'pick' && [...S.pick.sel].sort().join('|') !== S.pick.was ? set({ sh: 'leave' }) : back(), leave: () => back(),
   pick: (a) => openPick({ rep: S.arg, t: S.terr[S.arg][Number(a)] }), hidepick: () => openPick({ rep: S.arg, hide: true }),
   reqpick: () => { const r = S.reqs[S.arg]; openPick({ rep: r.rep, t: [r.level, r.place, r.parent.replace('مركز ', '')], req: S.arg }); },
   pickall: (a) => { const t = S.terr[S.arg][Number(a)]; t.length = 3; render(); toast(`${S.arg} بقى يشوف كل عملاء ${t[0]} ${t[1]}`); },
@@ -377,7 +399,8 @@ const ACT = {
     if (p.hide) { S.hidden[p.rep] = [...S.hidden[p.rep].filter((n) => !names.includes(n)), ...off]; back(); return toast(off.length ? `مخفي عن ${p.rep}: ${howMany(off.length)}` : `كل العملاء ظاهرين لـ${p.rep}`); }
     if (!p.sel.length) { p.err = true; return render(); }
     // الكل متعلّم = كل العملاء، واللي مخفي عنه بيفضل محفوظ في التحديد القديم
-    if (off.length) p.t[3] = [...(p.t[3] || []).filter((n) => !names.includes(n)), ...p.sel]; else p.t.length = 3;
+    const out = placeCusts(p.t, p.rep).map((c) => c[0]).filter((n) => !names.includes(n));
+    if (off.length || (p.t[3] && out.some((n) => !p.t[3].includes(n)))) p.t[3] = [...(p.t[3] || []).filter((n) => !names.includes(n)), ...p.sel]; else p.t.length = 3;
     back(); if (p.req !== null) { S.terr[p.rep].push(p.t); drop('reqs', p.req); }
     toast(`${p.rep} هيشوف ${off.length ? howMany(p.sel.length) + ' بس في' : 'كل عملاء'} ${p.t[0]} ${p.t[1]}`);
   },

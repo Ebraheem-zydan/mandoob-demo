@@ -157,8 +157,9 @@ function initial() {
     tree: null, mGov: 'كفر الشيخ', del: null,
     a: { q: '', view: '', rep: '', sort: 'name', scope: ['', ''], open: '', sel: [], page: 0 }, am: null, tl: { lvl: 'مركز', g: 'كفر الشيخ', m: 'فوه' },
     rules: Object.fromEntries(RULES.map((r) => [r.id, { v: clone(r.v), off: '' }])), rd: {}, rlog: [],
-    fSrc: 'الكل', cGov: 'الكل', pick: null, galRep: null, sheet: false, sheetErr: '', tab: 'visits', ghost: '', errs: {},
+    fSrc: 'الكل', cGov: 'الكل', pick: null, galRep: null, sheet: false, sheetErr: '', tab: 'visits', ghost: '', errs: {}, cVis: 'ظاهر ومخفي', cs: [], who: null,
     custs: JSON.parse(JSON.stringify(CUSTS)),
+    vis: {},
     hidden: { 'محمد السيد': [], 'أحمد فتحي': [], 'كريم عادل': [], 'يوسف حمدي': [] },
     // أحمد مفتوح له المعرض كمثال. الافتراضي لأي مندوب: كل الأنواع، والكاميرا بس
     cfg: { 'محمد السيد': { type: 'الكل', gallery: false, req: true }, 'أحمد فتحي': { type: 'الكل', gallery: true, req: true }, 'كريم عادل': { type: 'الكل', gallery: false, req: true }, 'يوسف حمدي': { type: 'الكل', gallery: false, req: true } },
@@ -266,7 +267,16 @@ const reqSwitch = (r) => `<button class="switch ${S.cfg[r].req ? 'on' : ''}" rol
 const typeOk = (c, rep) => S.cfg[rep].type === 'الكل' || c[1] === S.cfg[rep].type;
 const placeCusts = (t, rep) => S.custs.filter((c) => inPlace(c, t) && typeOk(c, rep));
 const allows = (c, t) => inPlace(c, t) && (!t[3] || t[3].includes(c[0]));
-const reach = (rep) => S.custs.filter((c) => typeOk(c, rep) && S.terr[rep].some((t) => allows(c, t)));
+// ظهور العميل نفسه: من غير سجل = كل المناديب. hide = مخفي عن الكل، reps = مناديب معينين بس. وبيكسب أي صلاحية
+const visOf = (n) => S.vis[n] || {};
+const visMode = (n) => visOf(n).hide ? 'none' : visOf(n).reps ? 'some' : 'all';
+const visTo = (n, rep) => !visOf(n).hide && (!visOf(n).reps || visOf(n).reps.includes(rep));
+const VIS = { all: 'كل المناديب', some: 'مناديب معينين', none: 'مخفي عن الكل' };
+const setHide = (names, on) => names.forEach((n) => { const v = { ...visOf(n) }; if (on) v.hide = true; else delete v.hide; if (v.hide || v.reps) S.vis[n] = v; else delete S.vis[n]; });
+const granted = (rep) => S.custs.filter((c) => typeOk(c, rep) && S.terr[rep].some((t) => allows(c, t)));
+const reach = (rep) => granted(rep).filter((c) => visTo(c[0], rep));
+const seers = (n) => REPS.filter((r) => !S.hidden[r].includes(n) && reach(r).some((c) => c[0] === n));
+const whyNot = (n, r) => S.hidden[r].includes(n) ? 'مخفي عنه من صفحته' : !granted(r).some((c) => c[0] === n) ? 'مش في صلاحياته' : '';
 // الإخفاء بيكسب أي صلاحية
 const widened = (rep, j) => { const t = S.terr[rep][j]; return !!t[3] && S.terr[rep].some((o, k) => k !== j && placeCusts(t, rep).some((c) => !t[3].includes(c[0]) && allows(c, o))); };
 
@@ -407,12 +417,14 @@ const PG = {
     </tbody></table></div>`;
   },
   custs: () => {
-    const rows = S.custs.filter((c) => (S.cGov === 'الكل' || c[2] === S.cGov) && (S.cMarkaz === 'الكل' || c[3] === S.cMarkaz) && (S.cStatus === 'الكل' || c[5] === S.cStatus));
+    const rows = S.custs.filter((c) => (S.cGov === 'الكل' || c[2] === S.cGov) && (S.cMarkaz === 'الكل' || c[3] === S.cMarkaz) && (S.cStatus === 'الكل' || c[5] === S.cStatus) && (S.cVis === 'ظاهر ومخفي' || VIS[visMode(c[0])] === S.cVis));
+    const names = rows.map((c) => c[0]), every = names.length > 0 && names.every((n) => S.cs.includes(n));
     const sel = (opts, cur, model, label) => `<select class="field" data-model="${model}" aria-label="${label}">${opts.map((o) => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
     return `<div class="row" style="justify-content:space-between"><h1>العملاء</h1><button class="btn" data-act="upload">رفع عملاء من ملف</button></div>
-    <div class="filters">${sel(['الكل', 'كفر الشيخ', 'الغربية'], S.cGov, 'cGov', 'المحافظة')}${sel(['الكل', 'دسوق', 'قلين', 'مطوبس', 'طنطا'], S.cMarkaz, 'cMarkaz', 'المركز')}${sel(['الكل', 'معتمد', 'موقع مستني موافقة', 'من غير موقع'], S.cStatus, 'cStatus', 'الحالة')}</div>
-    <div class="panel tbl"><table><thead><tr><th>العميل</th><th>النوع</th><th>المحافظة</th><th>المركز</th><th>المنطقة</th><th>الموقع</th></tr></thead><tbody>
-    ${rows.map((c) => `<tr><td>${esc(c[0])}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td><td><span class="badge ${c[6]}">${c[5]}</span></td></tr>`).join('') || '<tr><td colspan="6" class="empty">مفيش عملاء بالفلاتر دي</td></tr>'}
+    <div class="filters">${sel(['الكل', 'كفر الشيخ', 'الغربية'], S.cGov, 'cGov', 'المحافظة')}${sel(['الكل', 'دسوق', 'قلين', 'مطوبس', 'طنطا'], S.cMarkaz, 'cMarkaz', 'المركز')}${sel(['الكل', 'معتمد', 'موقع مستني موافقة', 'من غير موقع'], S.cStatus, 'cStatus', 'الحالة')}${sel(['ظاهر ومخفي', 'مخفي عن الكل', 'مناديب معينين'], S.cVis, 'cVis', 'مين يشوفه')}</div>
+    ${S.cs.length ? `<div class="panel" role="status"><div class="row"><b>متعلّم على ${S.cs.length}</b><button class="btn red sm" data-act="cbulk" data-arg="hide">اخفيهم عن الكل</button><button class="btn2 sm" data-act="cbulk" data-arg="show">رجّعهم</button><button class="btn2 sm" data-act="cclear">شيل العلامات</button></div></div>` : ''}
+    <div class="panel tbl"><table><thead><tr><th><input type="checkbox" aria-label="علّم على كل اللي ظاهر" data-cs="*" ${every ? 'checked' : ''} style="width:20px;height:20px"></th><th>العميل</th><th>النوع</th><th>المحافظة</th><th>المركز</th><th>المنطقة</th><th>الموقع</th><th>مين يشوفه</th></tr></thead><tbody>
+    ${rows.map((c) => `<tr><td><input type="checkbox" aria-label="علّم على ${esc(c[0])}" data-cs="${esc(c[0])}" ${S.cs.includes(c[0]) ? 'checked' : ''} style="width:20px;height:20px"></td><td>${esc(c[0])}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td><td><span class="badge ${c[6]}">${c[5]}</span></td><td><button class="btn2 sm ${visMode(c[0]) === 'none' ? 'red' : ''}" data-act="who" data-arg="${esc(c[0])}" aria-label="مين يشوف ${esc(c[0])}: ${VIS[visMode(c[0])]}">${VIS[visMode(c[0])]}</button></td></tr>`).join('') || '<tr><td colspan="8" class="empty">مفيش عملاء بالفلاتر دي</td></tr>'}
     </tbody></table></div>`;
   },
   areas: () => {
@@ -474,7 +486,7 @@ const PG = {
         <button class="switch ${cfg.gallery ? 'on' : ''}" role="switch" aria-checked="${cfg.gallery}" aria-label="يسمح بصور من المعرض" data-act="gallery"></button></div>
       <div class="tnode"><span><b>يقدر يطلب مناطق</b><div class="note">${cfg.req ? 'مفتوح. بيبعت طلب وإنت توافق أو ترفض' : 'مقفول. زرار الطلب مش ظاهر عنده'}</div></span>${reqSwitch(S.repSel)}</div>
       <div class="panel"><div class="row" style="justify-content:space-between"><b>عملاء مخفيين عنه: ${S.hidden[S.repSel].length}</b><button class="btn2 sm" data-act="hidepick">اختار مين يظهر له</button></div>
-        ${S.hidden[S.repSel].map((n) => `<div class="tnode"><span>${esc(n)}</span><button class="btn2 sm" data-act="unhide" data-arg="${esc(n)}">رجّعه</button></div>`).join('') || '<span class="note">كل العملاء ظاهرين له. اللي تخفيه مش هيظهر له حتى لو المنطقة كلها معاه، وهو مش هيعرف.</span>'}</div>
+        ${S.hidden[S.repSel].map((n) => `<div class="tnode"><span>${esc(n)}</span><button class="btn2 sm" data-act="unhide" data-arg="${esc(n)}">رجّعه</button></div>`).join('') || '<span class="note">كل العملاء ظاهرين له. اللي تخفيه مش هيظهر له حتى لو المنطقة كلها معاه، وهو مش هيعرف.</span>'}${granted(S.repSel).some((c) => !visTo(c[0], S.repSel)) ? `<span class="note">وفيه ${granted(S.repSel).filter((c) => !visTo(c[0], S.repSel)).length} مش ظاهر له من صفحة العملاء نفسها.</span>` : ''}</div>
       <p class="note" style="margin:0">أي سحب أو إضافة بيتسجّل باسمك ووقته. والعملاء بيختفوا من تليفون المندوب مع أول تحديث.</p>
       <div class="row"><button class="btn2 sm" data-act="toast" data-arg="في التطبيق الحقيقي بتكتب كلمة سر جديدة">تغيير كلمة السر</button><button class="btn2 red sm" data-act="toast" data-arg="في التطبيق الحقيقي المندوب مش هيقدر يدخل، ومش هيتحسب في الاشتراك">إيقاف المندوب</button></div>
     </div></div>`;
@@ -511,9 +523,9 @@ const PG = {
     const table = (heads, rows) => `<div class="tbl"><table><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${heads.length}" class="empty">الصفحة فاضية</td></tr>`}</tbody></table></div>`;
     const T = {
       visits: () => table(['الوقت', 'المندوب', 'العميل', 'المركز', 'المنطقة', 'الحالة', 'مصدر الصورة'], VISITS.map((v) => `<tr class="click" data-act="toast" data-arg="صفحة الزيارات للقراءة بس، ومحدش يقدر يغيّر زيارة من الشيت"><td>${v[4]}</td><td>${v[0]}</td><td>${v[1]}</td><td>${v[3]}</td><td>${v[2]}</td><td>${v[5]}</td><td>${v[8] ? 'من المعرض' : v[6] === 'bad' ? 'من غير صورة' : 'الكاميرا'}</td></tr>`)),
-      custs: () => table(['الكود', 'الاسم', 'النوع', 'المركز', 'ملاحظات النظام', 'المنطقة', ''], S.custs.map((c, i) => S.ghost === c[0] ? '' : `<tr><td>C-${101 + i}</td><td>${esc(c[0])}</td>
+      custs: () => table(['الكود', 'الاسم', 'النوع', 'المركز', 'ملاحظات النظام', 'المنطقة', 'مين يشوفه', ''], S.custs.map((c, i) => S.ghost === c[0] ? '' : `<tr><td>C-${101 + i}</td><td>${esc(c[0])}</td>
         <td><select class="field" aria-label="نوع ${esc(c[0])}" data-chg="stype" data-arg="${i}">${opt(['تاجر', 'مزرعة'], c[1])}</select></td>
-        <td class="${S.errs['c' + i] ? 'err' : ''}"><input class="field" aria-label="مركز ${esc(c[0])}" data-chg="smarkaz" data-arg="${i}" value="${esc(S.errs['c' + i] ? S.errs['v' + i] : c[3])}"></td><td>${err('c' + i)}</td><td>${esc(c[4])}</td>
+        <td class="${S.errs['c' + i] ? 'err' : ''}"><input class="field" aria-label="مركز ${esc(c[0])}" data-chg="smarkaz" data-arg="${i}" value="${esc(S.errs['c' + i] ? S.errs['v' + i] : c[3])}"></td><td>${err('c' + i)}</td><td>${esc(c[4])}</td><td><select class="field" aria-label="مين يشوف ${esc(c[0])}" data-chg="svis" data-arg="${esc(c[0])}">${opt(visOf(c[0]).reps ? Object.values(VIS) : [VIS.all, VIS.none], VIS[visMode(c[0])])}</select></td>
         <td><button class="btn2 red sm" data-act="srow" data-arg="${i}">امسح الصف</button></td></tr>`)),
       reps: () => table(['الكود', 'الاسم', 'نوع العملاء', 'المعرض', 'طلب المناطق'], REPS.map((r, i) => `<tr><td>R-${11 + i}</td><td>${r}</td>
         <td><select class="field" aria-label="نوع عملاء ${r}" data-chg="srtype" data-arg="${r}">${opt(TYPES.map((o) => o[1]), TYPES.find((o) => o[0] === S.cfg[r].type)[1])}</select></td>
@@ -534,7 +546,7 @@ const PG = {
 };
 
 // العلامة في النافذتين معناها واحد: العميل ظاهر للمندوب
-const pickList = (p) => p.hide ? reach(p.rep) : placeCusts(p.t, p.rep).filter((c) => !S.hidden[p.rep].includes(c[0]));
+const pickList = (p) => p.hide ? reach(p.rep) : placeCusts(p.t, p.rep).filter((c) => !S.hidden[p.rep].includes(c[0]) && visTo(c[0], p.rep));
 // الفلاتر: 1 النوع، 2 المحافظة، 3 المركز، 4 القرية
 const pickMatch = (p, c) => [1, 2, 3, 4].every((k) => !p.f[k] || c[k] === p.f[k]);
 const pickShown = (p) => pickList(p).filter((c) => pickMatch(p, c) && c[0].includes(p.q.trim())).map((c) => c[0]);
@@ -542,6 +554,10 @@ const pickCount = (p, list) => `ظاهر له ${p.sel.length} من ${list.length
 const allOn = (p) => { const n = pickShown(p); return n.length > 0 && n.every((x) => p.sel.includes(x)); };
 const allLabel = (p) => { const n = pickShown(p).length, f = Object.values(p.f).some(Boolean) || p.q.trim(); return (allOn(p) ? 'شيل العلامة من ' : 'علّم على ') + (f ? `نتيجة الفلتر (${n})` : `الكل (${n})`); };
 const MODALS = {
+  who: () => { const w = S.who, see = seers(w.n); return `<div class="modal"><div role="dialog" aria-label="مين يشوف العميل"><h2>مين يشوف ${esc(w.n)}؟</h2><span class="note">شايفينه دلوقتي: ${see.join('، ') || 'محدش'}</span>
+    <div role="radiogroup" aria-label="مين يشوفه" style="display:flex;flex-direction:column;gap:8px">${[['all', 'كل المناديب', 'كل مندوب مكان العميل معاه'], ['some', 'مناديب معينين بس', 'تختارهم بالاسم'], ['none', 'مخفي عن الكل', 'وأي مندوب جديد مش هيشوفه']].map((o) => `<button class="check ${w.m === o[0] ? 'on' : ''}" role="radio" aria-checked="${w.m === o[0]}" data-act="whom" data-arg="${o[0]}"><span class="box" style="border-radius:50%">${w.m === o[0] ? '✓' : ''}</span><span><b>${o[1]}</b> <span class="note">· ${o[2]}</span></span></button>`).join('')}</div>
+    ${w.m === 'some' ? `<b>علّم على اللي يشوفوه</b>${REPS.map((r) => { const on = w.reps.includes(r), y = whyNot(w.n, r); return `<button class="check ${on ? 'on' : ''}" role="checkbox" aria-checked="${on}" data-act="whor" data-arg="${r}"><span class="box">${on ? '✓' : ''}</span><span>${r}${y ? ` <span class="note">· ${y}${on ? '، فمش هيشوفه برضه' : ''}</span>` : ''}</span></button>`; }).join('')}` : ''}
+    <div class="row"><button class="btn" data-act="whosave">احفظ</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>`; },
   ruleOff: () => { const r = ruleOf(S.am); return `<div class="modal"><div role="dialog"><h2>توقف قاعدة "${r.name}"؟</h2>
     <div class="flag red">${r.warn}</div><p style="margin:0;line-height:1.8">هتفضل موقوفة لحد ما تشغّلها بإيدك، والزيارات اللي تتسجل في الوقت ده مش هتتراجع عليها بعدين.</p>
     <div class="row"><button class="btn red" data-act="rpause" data-arg="${r.id}">أيوه، وقّفها</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>`; },
@@ -733,6 +749,10 @@ const ACT = {
   pick: (a) => { const t = S.terr[S.repSel][Number(a)]; set({ modal: 'pick', pick: { rep: S.repSel, t, req: null, sel: [], f: {}, q: '', err: false } }); S.pick.sel = pickList(S.pick).map((c) => c[0]).filter((n) => !t[3] || t[3].includes(n)); render(); },
   reqpick: (a) => { const r = S.reqs[Number(a)]; set({ modal: 'pick', pick: { rep: r.rep, t: [r.level, r.place, r.parent.replace('مركز ', '')], req: Number(a), sel: [], f: {}, q: '', err: false } }); S.pick.sel = pickList(S.pick).map((c) => c[0]); render(); },
   unhide: (n) => { S.hidden[S.repSel] = S.hidden[S.repSel].filter((x) => x !== n); render(); toast(`${n} رجع لقايمة ${S.repSel} لو في صلاحياته`); },
+  who: (n) => set({ modal: 'who', who: { n, m: visMode(n), reps: [...(visOf(n).reps || seers(n))] } }), whom: (m) => { S.who.m = m; render(); }, whor: (r) => { const w = S.who; w.reps = w.reps.includes(r) ? w.reps.filter((x) => x !== r) : [...w.reps, r]; render(); },
+  whosave: () => { const w = S.who; if (w.m === 'some' && !w.reps.length) return toast('علّم على مندوب واحد على الأقل، أو اختار "مخفي عن الكل"'); if (w.m === 'none') setHide([w.n], true); else if (w.m === 'some') S.vis[w.n] = { reps: w.reps }; else delete S.vis[w.n]; set({ modal: null, who: null }); toast(`${w.n}: ${VIS[w.m]}`); },
+  cclear: () => set({ cs: [] }),
+  cbulk: (a) => { const n = a === 'hide' ? S.cs : S.cs.filter((x) => visOf(x).hide); if (!n.length) return toast('مفيش حد فيهم مخفي عن الكل'); setHide(n, a === 'hide'); set({ cs: [] }); toast(`${a === 'hide' ? 'اتخفوا عن كل المناديب' : 'رجعوا لوضعهم القديم'}: ${n.length}`); },
   hidepick: () => set({ modal: 'pick', pick: { hide: true, rep: S.repSel, sel: reach(S.repSel).map((c) => c[0]).filter((n) => !S.hidden[S.repSel].includes(n)), f: {}, q: '', err: false } }),
   pall: () => {
     const p = S.pick, names = pickShown(p); p.err = false;
@@ -756,7 +776,8 @@ const ACT = {
     }
     if (!p.sel.length) { p.err = true; render(); return; }
     // الكل متعلّم = كل العملاء، واللي مخفي عنه بيفضل محفوظ في التحديد القديم
-    if (off.length) p.t[3] = [...(p.t[3] || []).filter((n) => !names.includes(n)), ...p.sel]; else p.t.length = 3;
+    const out = placeCusts(p.t, p.rep).map((c) => c[0]).filter((n) => !names.includes(n));
+    if (off.length || (p.t[3] && out.some((n) => !p.t[3].includes(n)))) p.t[3] = [...(p.t[3] || []).filter((n) => !names.includes(n)), ...p.sel]; else p.t.length = 3;
     if (p.req !== null) { S.reqs.splice(p.req, 1); S.terr[p.rep].push(p.t); }
     set({ modal: null, pick: null }); toast(!off.length ? `${p.rep} هيشوف كل عملاء ${p.t[0]} ${p.t[1]}` : `${p.rep} هيشوف ${p.sel.length === 1 ? 'عميل واحد' : p.sel.length + ' عملاء'} بس في ${p.t[0]} ${p.t[1]}`);
   },
@@ -798,8 +819,10 @@ document.addEventListener('change', (e) => {
   if (d.a) { S.a[d.a] = e.target.value; S.a.page = 0; if (d.a !== 'sort') S.a.sel = []; render(); }
   if (d.tl) { S.tl[d.tl] = e.target.value; if (d.tl === 'g') { const G = S.tree.find((g) => g[0] === S.tl.g); S.tl.m = G[1].length ? G[1][0][0] : ''; } render(); }
 });
+document.addEventListener('change', (e) => { const n = e.target.dataset.cs; if (!n) return; const all = [...document.querySelectorAll('[data-cs]')].map((x) => x.dataset.cs).filter((x) => x !== '*'), some = n === '*' ? all : [n]; set({ cs: e.target.checked ? [...new Set([...S.cs, ...some])] : S.cs.filter((x) => !some.includes(x)) }); const b = [...document.querySelectorAll('[data-cs]')].find((x) => x.dataset.cs === n); if (b) b.focus(); });
 const SAVED = 'الشيت اتعدّل، والتعديل وصل اللوحة';
 const CHG = {
+  svis: (n, v) => { if (v === VIS.none) setHide([n], true); else if (v === VIS.some) setHide([n], false); else delete S.vis[n]; render(); toast(SAVED); },
   shide: (a, v) => { if (v !== 'أيوه') return; const [r, n] = a.split('|'); S.hidden[r] = S.hidden[r].filter((x) => x !== n); render(); toast(SAVED); },
   stype: (a, v) => { S.custs[Number(a)][1] = v; render(); toast(SAVED); },
   smarkaz: (a, v) => {
