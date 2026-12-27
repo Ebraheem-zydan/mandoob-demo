@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B5E20">
+<title>نموذج المدير على الموبايل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#E9EBE6;font-family:Cairo,system-ui,sans-serif;color:#111}
+button,input,select,textarea{font-family:inherit}
+[hidden]{display:none!important}
+#phone{position:relative;width:100%;height:100%;height:100dvh;max-width:430px;margin:0 auto;background:#F6F6F4;display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:600px){body{display:flex;align-items:center;justify-content:center;padding:24px}#phone{height:844px;max-height:calc(100vh - 48px);width:390px;border-radius:32px;box-shadow:0 0 0 10px #222,0 20px 60px rgba(0,0,0,.25)}}
+.head{padding:14px 16px;background:#fff;border-bottom:1px solid #E2E2E2;display:flex;flex-direction:column;gap:8px}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 20px;display:flex;flex-direction:column;gap:10px}
+.scroll>*{flex-shrink:0}
+.foot{background:#fff;border-top:1px solid #DADADA;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+h1{margin:0;font-size:22px}h2{margin:0;font-size:17px}
+p{margin:0;line-height:1.7}
+.btn,.btn2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;font-weight:700;font-size:17px;cursor:pointer;padding:0 14px}
+.btn{border:0;background:#1B5E20;color:#fff}.btn2{border:2px solid #1B5E20;background:#fff;color:#1B5E20}
+.btn.red{background:#B91C1C}.btn2.red{border-color:#B91C1C;color:#B91C1C}
+.btn:disabled,.btn2:disabled{opacity:.45;cursor:not-allowed}
+.sm{min-height:44px;font-size:15px;width:auto;border-radius:12px}
+.field{width:100%;min-height:48px;border:2px solid #9A9A9A;border-radius:12px;padding:8px 12px;font-size:16px;color:#111;background:#fff}
+.field:focus,button:focus-visible{outline:3px solid #A5D6A7;border-color:#1B5E20}
+.lbl{font-weight:600;font-size:15px;color:#333}
+.card{background:#fff;border:1.5px solid #D6D6D6;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;width:100%;text-align:start;color:#111}
+button.card{cursor:pointer;font-size:16px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sb{justify-content:space-between}
+.grow{flex:1;min-width:0}.name{font-size:17px;font-weight:700}
+.muted{font-size:14px;color:#555}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.ok{background:#E8F3EA;color:#1B5E20}.wait{background:#FFF4D6;color:#6B4500}.bad{background:#FDECEC;color:#B91C1C}.none{background:#EEE;color:#333}.gal{background:#EEF3FB;color:#1F3F80}
+.flag{background:#FFF4D6;color:#6B4500;border-radius:12px;padding:10px 12px;font-weight:600;font-size:15px;line-height:1.6}.flag.red{background:#FDECEC;color:#B91C1C}.flag.blue{background:#EEF3FB;color:#1F3F80}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:#fff;border:1.5px solid #D6D6D6;border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:600;color:#333;cursor:pointer}.kpi b{font-size:30px;line-height:1.2}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:46px;border-radius:12px;border:2px solid #C9C9C9;background:#fff;font-weight:700;font-size:15px;cursor:pointer;color:#333;padding:0 4px}.seg button.on{background:#1B5E20;border-color:#1B5E20;color:#fff}
+.back{min-height:44px;background:none;border:0;font-weight:700;font-size:16px;color:#1B5E20;cursor:pointer;align-self:flex-start;padding:0 4px 0 12px}
+.photo{border-radius:14px;background:#D9DDD6;display:flex;align-items:center;justify-content:center;color:#444;text-align:center;padding:8px;font-size:14px}
+.map{border-radius:14px;background:#E3E7E0;overflow:hidden;z-index:0;isolation:isolate}
+.switch{position:relative;width:56px;height:32px;border-radius:999px;border:0;background:#9A9A9A;cursor:pointer;flex:none}.switch::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff}.switch.on{background:#1B5E20}.switch.on::after{inset-inline-start:28px}
+nav{display:flex;background:#fff;border-top:1px solid #DADADA;padding-bottom:env(safe-area-inset-bottom)}
+.tab{position:relative;flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:none;font-size:13px;font-weight:600;color:#555;cursor:pointer;padding:0 2px}.tab.on{color:#1B5E20}
+.tab i{position:absolute;top:4px;inset-inline-start:calc(50% + 6px);background:#B91C1C;color:#fff;font:700 12px Cairo;border-radius:999px;min-width:20px;padding:1px 5px}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;z-index:5}.sheet>div{width:100%;max-height:90%;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:20px 16px;display:flex;flex-direction:column;gap:10px}
+.bar{padding:9px 16px;font-size:14px;font-weight:600;background:#333;color:#fff}
+#toast{position:absolute;left:16px;right:16px;bottom:84px;background:#111;color:#fff;border-radius:12px;padding:12px 16px;text-align:center;font-weight:600;z-index:8;display:none}
+#demo{position:fixed;left:12px;bottom:76px;z-index:10;min-height:40px;padding:0 12px;border-radius:999px;border:0;background:#333;color:#fff;font-weight:700;font-size:13px;cursor:pointer;opacity:.8}
+@media (min-width:600px){#demo{bottom:12px}}
+.rline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:16px;line-height:1.9}
+.slot{width:auto;min-height:44px;padding:4px 8px;font-weight:700}.num{width:68px;text-align:center}
+.err{color:#B91C1C;font-weight:600}
+.rule.off{background:#FAFAF8;border-style:dashed}
+code{direction:ltr;unicode-bidi:isolate;background:#EEF0EC;border-radius:8px;padding:6px 10px;font-size:15px;display:inline-block;overflow-wrap:anywhere}
+ol{margin:0;padding-inline-start:22px;line-height:1.9}
+</style>
+</head>
+<body>
+<div id="phone"><div id="app" style="flex:1;min-height:0;display:flex;flex-direction:column"></div><div id="toast" role="status"></div></div>
+<button id="demo" type="button" data-act="demo">أدوات التجربة</button>
+<script>
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// القواعد جاهزة، والمدير يعدّل الخانات أو يوقف القاعدة. الخانة: d مسافة بالمتر، t وقت بالثواني، w وصف
+const UNITS = { d: [['متر', 'متر', 1], ['كيلو', 'كيلو', 1000]], t: [['ثواني', 'ثانية', 1], ['دقايق', 'دقيقة', 60], ['ساعات', 'ساعة', 3600]] };
+const WORDS = ['مستحيلة', 'عالية', 'مشكوك فيها'];
+const SPEED = ['سرعة ', { k: 'w', label: 'وصف السرعة' }, ': قطع أكتر من ', { k: 'd', label: 'المسافة' }, ' في ', { k: 't', label: 'الوقت' }, ' من الزيارة اللي قبلها'];
+const RULES = [
+  { id: 'range', name: 'نطاق المسافة', parts: ['المندوب أبعد من ', { k: 'd', label: 'المسافة', only: 0, min: 50, max: 500 }, ' عن موقع العميل'], v: [[150, 0]], does: 'التطبيق بيمنعه يسجّل الزيارة', warn: 'المندوب هيقدر يسجّل زيارة وهو بعيد عن العميل، والزيارة ممكن تتقبل من غير مراجعة. ده أساس إثبات الزيارة.' },
+  { id: 'speed1', name: 'السرعة', speed: true, parts: SPEED, v: ['مستحيلة', [14, 1], [6, 1]] },
+  { id: 'speed2', name: 'السرعة، درجة تانية', speed: true, parts: SPEED, v: ['عالية', [10, 1], [6, 1]] },
+  { id: 'acc', name: 'دقة الموقع', parts: ['دقة الموقع أسوأ من ', { k: 'd', label: 'الدقة', only: 0, min: 50, max: 1000 }], v: [[100, 0]] },
+  { id: 'mock', name: 'موقع مزيّف', parts: ['التليفون بيقول إن الموقع جاي من برنامج، مش من مكانه الحقيقي'], v: [], does: 'المندوب مابيتقالوش، والعلامة بتظهر لك إنت بس' },
+  { id: 'photo', name: 'صورة قديمة', parts: ['الصورة أقدم من ', { k: 't', label: 'المدة', min: 60, max: 86400 }, ' من وقت الزيارة'], v: [[10, 1]] },
+  { id: 'late', name: 'رفع متأخر', parts: ['الزيارة اترفعت بعد أكتر من ', { k: 't', label: 'المدة', min: 3600, max: 604800 }, ' من تسجيلها'], v: [[24, 2]] },
+  { id: 'clock', name: 'ساعة التليفون', parts: ['ساعة التليفون مختلفة عن الساعة الحقيقية بأكتر من ', { k: 't', label: 'الفرق', min: 60, max: 86400 }], v: [[10, 1]] },
+  { id: 'notime', name: 'صورة من غير وقت', parts: ['الصورة من المعرض ومش مكتوب فيها وقت التصوير'], v: [] },
+  { id: 'gal', name: 'معرض من غير إذن', parts: ['الصورة من المعرض والمندوب مش مسموح له'], v: [] },
+  { id: 'unconf', name: 'موقع لسه متوافقش عليه', parts: ['العميل مالوش موقع معتمد'], v: [], warn: 'زيارات العملاء اللي موقعهم لسه متوافقش عليه هتتقبل من غير مراجعة. والمواقع نفسها هتفضل مستنية موافقتك.' },
+  { id: 'farprop', name: 'بعيد عن الموقع المقترح', parts: ['الزيارة بعيدة عن الموقع المقترح للعميل بأكتر من نطاق المسافة'], v: [] },
+  { id: 'rejloc', name: 'موقع مرفوض', parts: ['الزيارة اتعملت على موقع إنت رفضته'], v: [] },
+  { id: 'terr', name: 'برّه الصلاحيات', parts: ['العميل برّه صلاحيات المندوب وقت الزيارة'], v: [] }
+];
+const slotsOf = (r) => r.parts.filter((p) => typeof p === 'object');
+const base = (k, v) => v[0] * UNITS[k][v[1]][2];
+const uName = (k, i, n) => UNITS[k][i][n >= 3 && n <= 10 ? 0 : 1];
+const kmh = (v) => base('d', v[1]) / 1000 / (base('t', v[2]) / 3600);
+const say = (k, x) => { const u = UNITS[k].map((_, i) => i).filter((i) => x >= UNITS[k][i][2] && x % UNITS[k][i][2] === 0).pop() || 0, n = x / UNITS[k][u][2]; return n === 1 ? uName(k, u, 1) + (k === 't' ? ' واحدة' : ' واحد') : `${n} ${uName(k, u, n)}`; };
+const toNum = (s) => { const t = String(s).trim().replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace('٫', '.'); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
+const ruleText = (r, v) => { let i = 0; return r.parts.map((p) => { if (typeof p === 'string') return p; const x = v[i++]; return p.k === 'w' ? x : `${x[0]} ${uName(p.k, x[1], x[0])}`; }).join(''); };
+const ruleErr = (r, v) => {
+  const sl = slotsOf(r);
+  for (let i = 0; i < sl.length; i++) {
+    const p = sl[i]; if (p.k === 'w') continue;
+    if (!(v[i][0] > 0)) return `اكتب رقم صح في خانة ${p.label}`;
+    const b = base(p.k, v[i]); if (p.min && (b < p.min || b > p.max)) return `${p.label}: من ${say(p.k, p.min)} لـ${say(p.k, p.max)}`;
+  }
+  if (r.speed) { const s = kmh(v); if (s < 30 || s > 500) return `الأرقام دي معناها ${Math.round(s)} كيلو في الساعة. لازم تبقى من 30 لـ500`; }
+  return '';
+};
+const ruleHint = (r, v) => ruleErr(r, v) || (r.speed ? `يعني أسرع من ${Math.round(kmh(v))} كيلو في الساعة` : '');
+const today = () => new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(new Date());
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const ruleOf = (id) => RULES.find((r) => r.id === id);
+const dirty = (id) => S.rd[id] && JSON.stringify(S.rd[id]) !== JSON.stringify(S.rules[id].v);
+const logRule = (id, what) => S.rlog.unshift([`${today()} ${new Date().toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' })}`, ruleOf(id).name, what]);
+const C0 = [31.1325, 30.6450];
+const off = (a, b) => [C0[0] + a, C0[1] + b];
+const REPS = ['محمد السيد', 'أحمد فتحي', 'كريم عادل', 'يوسف حمدي'];
+
+// اليوم: [وقت البداية، ومكانها، ودقتها]، [وقت النهاية، ومكانها، ودقتها]. null يعني ماتسجلتش
+const DAYS = {
+  'النهارده': { 'محمد السيد': [['8:05 ص', off(-0.001, -0.002), 14], null], 'أحمد فتحي': [['9:40 ص', off(-0.004, 0.013), 22], null], 'كريم عادل': [null, null], 'يوسف حمدي': [['10:15 ص', off(0.044, -0.034), 11], ['1:10 م', off(0.047, -0.022), 18]] },
+  'امبارح': { 'محمد السيد': [['8:10 ص', off(-0.001, -0.002), 12], ['4:30 م', off(-0.0015, -0.001), 16]], 'أحمد فتحي': [['9:05 ص', off(-0.004, 0.013), 20], ['3:50 م', off(-0.03, 0.02), 35]], 'كريم عادل': [['9:00 ص', off(0.002, -0.009), 15], null], 'يوسف حمدي': [['8:45 ص', off(0.044, -0.034), 10], ['5:00 م', off(0.044, -0.033), 13]] }
+};
+const dayCell = (r, i, day) => { const d = DAYS[day][r], x = d[i]; if (i && !d[0] && day === 'النهارده') return '<span class="muted">مفيش</span>'; return x ? x[0] : `<span class="badge ${i && d[0] && day === 'النهارده' ? 'none' : 'wait'}">${!i ? 'مابدأش اليوم' : !d[0] ? 'من غير نهاية' : day === 'النهارده' ? 'لسه شغال' : 'من غير نهاية'}</span>`; };
+const minutes = (t) => { const [h, m] = t.split(' ')[0].split(':').map(Number); return (h % 12 + (t.includes('م') ? 12 : 0)) * 60 + m; };
+const dayLen = (d) => { if (!d[0] || !d[1]) return ''; const n = minutes(d[1][0]) - minutes(d[0][0]), m = n % 60; return `${Math.floor(n / 60)} س${m ? ` و${m} د` : ''}`; };
+const VISITS = [
+  ['محمد السيد', 'الحاج محمود عبد الفتاح', 'سنهور', 'دسوق', '8:50 ص', 'اتقبلت', 'ok', off(0.003, 0.002)],
+  ['محمد السيد', 'مزرعة أبو سليمان', 'سنهور', 'دسوق', '9:45 ص', 'مشكوك فيها', 'wait', off(0.012, 0.01)],
+  ['محمد السيد', 'مزرعة الصفا', 'سنهور', 'دسوق', '11:40 ص', 'مشكوك فيها', 'wait', off(0.014, 0.012)],
+  ['محمد السيد', 'الحاج رضا عوض', 'الجزيرة', 'دسوق', '12:05 م', 'مشكوك فيها', 'wait', off(-0.01, 0.006)],
+  ['محمد السيد', 'محل الفلاح', 'دسوق المدينة', 'دسوق', '1:30 م', 'اتقبلت', 'ok', off(-0.002, -0.004)],
+  ['أحمد فتحي', 'الحاج سعيد الشربيني', 'الجزيرة', 'دسوق', '10:25 ص', 'مشكوك فيها', 'wait', off(-0.008, 0.009), 1],
+  ['أحمد فتحي', 'مزرعة الأمل', 'الجزيرة', 'دسوق', '11:15 ص', 'اتقبلت', 'ok', off(-0.012, 0.004), 1],
+  ['أحمد فتحي', 'محل الخير', 'شباس عمير', 'قلين', '1:00 م', 'مشكوك فيها', 'wait', off(-0.04, 0.03)],
+  ['كريم عادل', 'محل الأمل للمبيدات', 'دسوق المدينة', 'دسوق', '9:10 ص', 'مرفوضة', 'bad', off(0.006, -0.004)],
+  ['كريم عادل', 'محل السلام', 'دسوق المدينة', 'دسوق', '10:00 ص', 'اتقبلت', 'ok', off(0.001, -0.006)],
+  ['يوسف حمدي', 'محل النور للأسمدة', 'منية المرشد', 'مطوبس', '11:00 ص', 'مشكوك فيها', 'wait', off(0.048, -0.028)],
+  ['يوسف حمدي', 'الحاج عبده سالم', 'منية المرشد', 'مطوبس', '12:20 م', 'اتقبلت', 'ok', off(0.052, -0.026)]
+];
+const CUSTS = [
+  ['الحاج محمود عبد الفتاح', 'تاجر', 'كفر الشيخ', 'دسوق', 'سنهور', 'معتمد', 'ok'],
+  ['مزرعة أبو سليمان', 'مزرعة', 'كفر الشيخ', 'دسوق', 'سنهور', 'موقع مستني موافقة', 'wait'],
+  ['مزرعة الصفا', 'مزرعة', 'كفر الشيخ', 'دسوق', 'سنهور', 'معتمد', 'ok'],
+  ['محل الأمل للمبيدات', 'تاجر', 'كفر الشيخ', 'دسوق', 'دسوق المدينة', 'معتمد', 'ok'],
+  ['الحاج سعيد الشربيني', 'تاجر', 'كفر الشيخ', 'دسوق', 'الجزيرة', 'معتمد', 'ok'],
+  ['الحاج رضا عوض', 'تاجر', 'كفر الشيخ', 'دسوق', 'الجزيرة', 'من غير موقع', 'none'],
+  ['محل الخير', 'تاجر', 'كفر الشيخ', 'قلين', 'شباس عمير', 'معتمد', 'ok'],
+  ['محل البركة', 'تاجر', 'كفر الشيخ', 'مطوبس', 'منية المرشد', 'معتمد', 'ok'],
+  ['محل النور للأسمدة', 'تاجر', 'كفر الشيخ', 'مطوبس', 'منية المرشد', 'موقع مستني موافقة', 'wait'],
+  ['مزرعة الحاج فوزي', 'مزرعة', 'كفر الشيخ', 'قلين', 'شباس الملح', 'من غير موقع', 'none'],
+  ['محل الدلتا للأسمدة', 'تاجر', 'الغربية', 'طنطا', 'محلة مرحوم', 'معتمد', 'ok'],
+  ['مزرعة الحاج شوقي', 'مزرعة', 'الغربية', 'طنطا', 'شبشير الحصة', 'من غير موقع', 'none']
+];
+const MAPS = {};
+let mapSeq = 0;
+function mapBox(spec, h) { const id = 'm' + (++mapSeq); MAPS[id] = spec; return `<div class="map" id="${id}" data-map="${id}" style="height:${h || 340}px">الخريطة محتاجة نت</div>`; }
+const COLORS = { ok: '#1B5E20', wait: '#C77700', bad: '#B91C1C', cust: '#1F4FB5', none: '#666' };
+function buildMaps() {
+  if (typeof L === 'undefined') return;
+  document.querySelectorAll('[data-map]').forEach((el) => {
+    const sp = MAPS[el.dataset.map]; el.textContent = '';
+    const m = L.map(el, { scrollWheelZoom: false }).setView(sp.center || C0, sp.zoom || 13); maps.push(m);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+    const pts = [];
+    if (sp.line) L.polyline(sp.line, { color: '#1B5E20', weight: 3, dashArray: '6 6' }).addTo(m);
+    if (sp.circle) L.circle(sp.circle[0], { radius: sp.circle[1], color: '#1F4FB5', weight: 1, fillOpacity: 0.08 }).addTo(m);
+    (sp.markers || []).forEach((k) => {
+      pts.push(k.ll);
+      const mk = k.word ? L.marker(k.ll, { zIndexOffset: 500, icon: L.divIcon({ className: '', html: `<div style="width:52px;height:26px;border-radius:8px;background:${COLORS[k.tone]};color:#fff;font:700 13px Cairo;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)">${k.word}</div>`, iconSize: [52, 26], iconAnchor: k.word === 'بداية' ? [26, 34] : [26, -8] }) }) : k.num
+        ? L.marker(k.ll, { icon: L.divIcon({ className: '', html: `<div style="width:26px;height:26px;border-radius:50%;background:${COLORS[k.tone]};color:#fff;font:700 13px Cairo;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)">${k.num}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) })
+        : L.circleMarker(k.ll, { radius: 9, color: '#fff', weight: 2, fillColor: COLORS[k.tone], fillOpacity: 1 });
+      mk.addTo(m); if (k.label) mk.bindTooltip(k.label, { direction: 'top' });
+    });
+    const fit = () => { m.invalidateSize(); if (sp.fit && pts.length > 1) m.fitBounds(pts, { padding: [40, 40], maxZoom: 16 }); };
+    fit(); setTimeout(() => { if (maps.includes(m)) fit(); }, 250);
+  });
+}
+
+const norm = (s) => s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
+const GAL = '<span class="badge gal">من المعرض</span>';
+const TYPES = [['الكل', 'تجار ومزارع'], ['تاجر', 'تجار بس'], ['مزرعة', 'مزارع بس']];
+const PLACES = {
+  'كفر الشيخ': { 'دسوق': ['سنهور', 'الجزيرة', 'دسوق المدينة'], 'قلين': ['شباس الملح', 'شباس عمير'], 'مطوبس': ['منية المرشد'], 'سيدي سالم': ['الورق'] },
+  'الغربية': { 'طنطا': ['محلة مرحوم', 'شبشير الحصة'], 'زفتى': ['كفر عنان'] }, 'البحيرة': { 'الرحمانية': ['محلة داود'] }, 'الدقهلية': { 'بلقاس': ['بسنديلة'] }
+};
+const I = (p) => `<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${p}</svg>`;
+const TABS = [
+  ['home', 'الرئيسية', I('<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>')], ['todo', 'مستني قرارك', I('<path d="M4 12l5 5L20 6"/>')],
+  ['visits', 'الزيارات', I('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>')], ['reps', 'المناديب', I('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.6"/>')],
+  ['more', 'المزيد', I('<path d="M4 7h16M4 12h16M4 17h16"/>')]
+];
+function initial() {
+  return {
+    page: 'home', sel: 0, locSel: 0, routeRep: 'محمد السيد', routeDay: 'النهارده', repSel: 'محمد السيد',
+    fRep: 'الكل', fStatus: 'الكل', fMarkaz: 'الكل', cStatus: 'الكل', cMarkaz: 'الكل', range: 150, modal: null,
+    tree: null, mGov: 'كفر الشيخ', del: null,
+    a: { q: '', view: '', rep: '', sort: 'name', scope: ['', ''], open: '', sel: [], page: 0 }, am: null, tl: { lvl: 'مركز', g: 'كفر الشيخ', m: 'فوه' },
+    rules: Object.fromEntries(RULES.map((r) => [r.id, { v: clone(r.v), off: '' }])), rd: {}, rlog: [],
+    fSrc: 'الكل', cGov: 'الكل', pick: null, galRep: null, sheet: false, sheetErr: '', tab: 'visits', ghost: '', errs: {},
+    custs: JSON.parse(JSON.stringify(CUSTS)),
+    hidden: { 'محمد السيد': [], 'أحمد فتحي': [], 'كريم عادل': [], 'يوسف حمدي': [] },
+    // أحمد مفتوح له المعرض كمثال. الافتراضي لأي مندوب: كل الأنواع، والكاميرا بس
+    cfg: { 'محمد السيد': { type: 'الكل', gallery: false, req: true }, 'أحمد فتحي': { type: 'الكل', gallery: true, req: true }, 'كريم عادل': { type: 'الكل', gallery: false, req: true }, 'يوسف حمدي': { type: 'الكل', gallery: false, req: true } },
+    review: [
+      { rep: 'كريم عادل', cust: 'محل الأمل للمبيدات', area: 'دسوق المدينة', time: 'النهارده 9:10 ص', kind: 'attempt', flags: [['red', 'محاولة مرفوضة: كان بعيد عن العميل بـ850 متر. التطبيق منعه يسجّل']], v: off(0.006, -0.004), c: off(0.0005, 0.0002), photo: false },
+      { rep: 'أحمد فتحي', cust: 'الحاج سعيد الشربيني', area: 'الجزيرة · دسوق', time: 'النهارده 10:25 ص', kind: 'flagged', flags: [['', 'الموقع كان ضعيف: الدقة 140 متر بعد محاولتين']], v: off(-0.008, 0.009), c: off(-0.0085, 0.0092), photo: true, gallery: true },
+      { rep: 'محمد السيد', cust: 'مزرعة الصفا', area: 'سنهور · دسوق', time: 'النهارده 11:40 ص', kind: 'flagged', flags: [['', 'الصورة متصوّرة قبل الزيارة بـ55 دقيقة']], v: off(0.014, 0.012), c: off(0.0141, 0.0122), photo: true },
+      { rep: 'يوسف حمدي', cust: 'محل البركة', area: 'منية المرشد · مطوبس', time: 'امبارح 4:15 م', kind: 'flagged', flags: [['', 'ساعة التليفون مختلفة عن الساعة الحقيقية بـ25 دقيقة'], ['', 'اترفعت بعد 30 ساعة من تسجيلها']], v: off(0.05, -0.03), c: off(0.0502, -0.0301), photo: true },
+      { rep: 'محمد السيد', cust: 'الحاج رضا عوض', area: 'الجزيرة · دسوق', time: 'النهارده 12:05 م', kind: 'flagged', flags: [['red', 'سرعة مستحيلة: 16 كيلو في 6 دقايق من الزيارة اللي قبلها']], v: off(-0.01, 0.006), c: off(-0.0101, 0.0062), photo: true },
+      { rep: 'أحمد فتحي', cust: 'محل الخير', area: 'شباس عمير · قلين', time: 'النهارده 1:00 م', kind: 'flagged', flags: [['red', 'موقع مزيّف: التليفون بيقول إن الموقع جاي من برنامج']], v: off(-0.04, 0.03), c: off(-0.0401, 0.0302), photo: true }
+    ],
+    locs: [
+      { cust: 'مزرعة أبو سليمان', isNew: false, area: 'سنهور', markaz: 'دسوق', gov: 'كفر الشيخ', rep: 'محمد السيد', time: 'النهارده 9:45 ص', acc: '18 متر', p: off(0.012, 0.01) },
+      { cust: 'محل النور للأسمدة', isNew: true, area: 'منية المرشد', markaz: 'مطوبس', gov: 'كفر الشيخ', rep: 'يوسف حمدي', time: 'النهارده 11:00 ص', acc: '9 متر', p: off(0.048, -0.028) }
+    ],
+    reqs: [
+      { rep: 'محمد السيد', level: 'مركز', place: 'قلين', parent: 'كفر الشيخ', count: 34, others: ['أحمد فتحي'], reason: 'عندي تجار هناك بعرفهم', rejecting: false },
+      { rep: 'يوسف حمدي', level: 'منطقة', place: 'شباس الملح', parent: 'مركز قلين', count: 6, others: [], reason: '', rejecting: false }
+    ],
+    terr: {
+      'محمد السيد': [['مركز', 'دسوق', 'كفر الشيخ'], ['منطقة', 'منية المرشد', 'مطوبس'], ['مركز', 'طنطا', 'الغربية'], ['مركز', 'سيدي سالم', 'كفر الشيخ']],
+      'أحمد فتحي': [['مركز', 'دسوق', 'كفر الشيخ'], ['مركز', 'قلين', 'كفر الشيخ'], ['مركز', 'المحلة الكبرى', 'الغربية'], ['مركز', 'كفر الزيات', 'الغربية'], ['مركز', 'زفتى', 'الغربية']],
+      'كريم عادل': [['منطقة', 'دسوق المدينة', 'دسوق'], ['مركز', 'بيلا', 'كفر الشيخ'], ['مركز', 'الرياض', 'كفر الشيخ'], ['محافظة', 'الدقهلية', '']],
+      'يوسف حمدي': [['مركز', 'مطوبس', 'كفر الشيخ'], ['محافظة', 'البحيرة', '']]
+    }
+  };
+}
+let S, maps = [], shown = '';
+const start = () => Object.assign(initial(), { screen: 'login', arg: null, stack: [], kind: 'visits', offline: false, other: false, demo: false, sh: null, q: '', susp: [], arch: [], step: 0, log: 0 });
+const set = (o) => { Object.assign(S, o); render(); };
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 2600); }
+const go = (screen, arg = null) => { S.stack.push([S.screen, S.arg]); set({ screen, arg, sh: null }); };
+const back = () => { const [screen, arg] = S.stack.pop() || ['home', null]; set({ screen, arg, sh: null }); };
+const range = () => S.rules.range.v[0][0];
+const opts = (a, cur) => a.map((o) => `<option ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('');
+const top_ = (t, sub = '') => `<div class="head"><button class="back" data-act="back">→ رجوع</button><h1>${t}</h1>${sub ? `<p class="muted">${sub}</p>` : ''}</div>`;
+const dis = () => S.offline ? 'disabled' : '';
+const need = () => S.offline ? '<p class="muted" style="text-align:center">القرار محتاج نت. اللي قدامك آخر تحديث الساعة 2:15</p>' : '';
+const counts = () => ({ visits: S.review.length, locs: S.locs.length, reqs: S.reqs.length });
+const total = () => S.review.length + S.locs.length + S.reqs.length;
+const sw = (on, label, act, arg) => `<button class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="${label}" data-act="${act}" data-arg="${arg}"></button>`;
+const drop = (key, i) => { S[key].splice(i, 1); if (!S[key].length) return back(); set({ arg: Math.min(i, S[key].length - 1), sh: null }); };
+
+const V = {
+  login: () => `<div class="scroll" style="justify-content:center;gap:14px;padding:32px 24px"><h1 style="font-size:26px;text-align:center">[اسم التطبيق]</h1><p class="muted" style="text-align:center">نفس تطبيق المندوب. حسابك هو اللي بيحدد إنك تشوف شاشات المدير.</p>
+    <label class="lbl" for="ph">رقم الموبايل</label><input id="ph" class="field" type="tel" placeholder="01xxxxxxxxx" style="direction:ltr;text-align:right"><label class="lbl" for="pw">كلمة السر</label><input id="pw" class="field" type="password"><button class="btn" data-act="tab" data-arg="home">ادخل</button></div>`,
+  home: () => { const n = counts(); return `<div class="head"><h1>أهلاً</h1><p class="muted">${today()} · ${total() ? `${total()} مستنيين قرارك` : 'مفيش حاجة مستنية قرارك'}</p></div><div class="scroll">
+    <div class="kpis">${[['visits', 'زيارات', '#B91C1C'], ['locs', 'مواقع', '#6B4500'], ['reqs', 'طلبات', '#1F4FB5']].map((k) => `<button class="kpi" data-act="todo" data-arg="${k[0]}"><b style="color:${k[2]}">${n[k[0]]}</b>${k[1]}</button>`).join('')}</div>
+    <button class="btn2" data-act="go" data-arg="daymap">خريطة زيارات النهارده</button>
+    <h2>المناديب النهارده</h2>
+    ${REPS.map((r) => { const v = VISITS.filter((x) => x[0] === r), b = v.filter((x) => x[6] !== 'ok').length; return `<button class="card" data-act="go" data-arg="route" data-id="${r}|النهارده"><span class="row sb"><span class="name">${r}</span><span class="row"><b>${v.length} زيارات</b>${b ? `<span class="badge wait">${b} مشكوك فيها</span>` : ''}</span></span><span class="muted row">بدأ: ${dayCell(r, 0, 'النهارده')} · خلّص: ${dayCell(r, 1, 'النهارده')}</span></button>`; }).join('')}</div>`; },
+  daymap: () => `${top_('زيارات النهارده')}<div class="scroll">${mapBox({ fit: true, markers: VISITS.map((v) => ({ ll: v[7], tone: v[6], label: v[0] + ' · ' + v[1] + ' · ' + v[4] })) }, 460)}<div class="row"><span class="badge ok">اتقبلت</span><span class="badge wait">مشكوك فيها</span><span class="badge bad">مرفوضة</span></div><p class="muted">دوس على أي نقطة تعرف المندوب والعميل والوقت.</p></div>`,
+  todo: () => { const n = counts(), L_ = {
+    visits: () => S.review.map((x, i) => `<button class="card" data-act="go" data-arg="review" data-id="${i}"><span class="row sb"><span class="name">${esc(x.cust)}</span><span class="badge ${x.kind === 'attempt' ? 'bad' : 'wait'}">${x.kind === 'attempt' ? 'محاولة مرفوضة' : 'مشكوك فيها'}</span></span><span class="muted">${x.rep} · ${x.time}</span><span class="muted">⚑ ${esc(x.flags[0][1])}</span></button>`),
+    locs: () => S.locs.map((x, i) => `<button class="card" data-act="go" data-arg="loc" data-id="${i}"><span class="row sb"><span class="name">${esc(x.cust)}</span>${x.isNew ? '<span class="badge wait">عميل جديد</span>' : ''}</span><span class="muted">${x.area} · ${x.markaz} · ${x.rep}</span></button>`),
+    reqs: () => S.reqs.map((x, i) => `<button class="card" data-act="go" data-arg="req" data-id="${i}"><span class="name">${x.rep}</span><span>طالب ${x.level} ${x.place} · ${x.count} عميل</span></button>`) };
+    return `<div class="head"><h1>مستني قرارك</h1><div class="seg">${[['visits', 'زيارات'], ['locs', 'مواقع'], ['reqs', 'طلبات']].map((k) => `<button class="${S.kind === k[0] ? 'on' : ''}" aria-pressed="${S.kind === k[0]}" data-act="kind" data-arg="${k[0]}">${k[1]} (${n[k[0]]})</button>`).join('')}</div></div><div class="scroll">${L_[S.kind]().join('') || '<p class="muted" style="text-align:center;padding:40px 0">مفيش حاجة مستنية. كله تمام.</p>'}</div>`; },
+  review: () => { const r = S.review[S.arg]; if (!r) return V.todo(); const far = r.kind === 'attempt';
+    return `${top_(esc(r.cust), `${r.rep} · ${r.time} · ${r.area}`)}<div class="scroll">
+    ${r.flags.map((f) => `<div class="flag ${f[0]}">⚑ ${esc(f[1])}</div>`).join('')}
+    <div class="row sb"><b>صورة الزيارة</b>${r.gallery ? GAL : ''}</div><div class="photo" style="height:${r.photo ? 230 : 70}px">${r.photo ? 'صورة الزيارة' : 'مفيش صورة: التطبيق منعه قبل التصوير'}</div>
+    <div class="row sb"><b>المسافة من العميل</b><b style="color:${far ? '#B91C1C' : '#1B5E20'}">${far ? '850 متر' : r.flags[0][1].includes('ضعيف') ? '35 متر' : '20 متر'}</b></div>
+    ${mapBox({ fit: true, circle: [r.c, range()], markers: [{ ll: r.c, tone: 'cust', label: 'موقع العميل' }, { ll: r.v, tone: far ? 'bad' : 'ok', label: 'مكان الزيارة' }] }, 190)}
+    <p class="muted">أزرق: موقع العميل. ${far ? 'أحمر' : 'أخضر'}: مكان المندوب. الدايرة: ${range()} متر.</p>
+    <b>آخر 3 صور لنفس العميل</b><div class="kpis">${['من 5 أيام', 'من 12 يوم', 'من 20 يوم'].map((t) => `<div class="photo" style="height:90px">${t}</div>`).join('')}</div></div>
+    <div class="foot">${need()}<div class="row" style="flex-wrap:nowrap"><button class="btn" ${dis()} data-act="accept">اقبل</button><button class="btn2 red" ${dis()} data-act="sh" data-arg="reject">ارفض</button></div><button class="btn2 sm" style="width:100%;border:0" ${dis()} data-act="sh" data-arg="note">اقبل ومعاها ملحوظة</button></div>`; },
+  loc: () => { const l = S.locs[S.arg]; if (!l) return V.todo(); return `${top_(esc(l.cust), `اقترحه ${l.rep} · ${l.time} · الدقة ${l.acc}`)}<div class="scroll"><div class="flag blue">اتأكد إن النقطة فعلاً في ${l.area}، مركز ${l.markaz}، وإن الصورة شكلها مكان العميل</div>${mapBox({ center: l.p, zoom: 16, markers: [{ ll: l.p, tone: 'cust', label: 'الموقع المقترح' }] }, 260)}<div class="photo" style="height:200px">صورة الزيارة</div><p class="muted">لو رفضت، العميل بيرجع "من غير موقع".</p></div>
+    <div class="foot">${need()}<div class="row" style="flex-wrap:nowrap"><button class="btn" ${dis()} data-act="locok">وافق</button><button class="btn2 red" ${dis()} data-act="locno">ارفض</button></div></div>`; },
+  req: () => { const r = S.reqs[S.arg]; if (!r) return V.todo(); return `${top_(`${r.level} ${r.place}`, r.parent)}<div class="scroll"><div class="card"><span>المندوب: <b>${r.rep}</b></span><span>عدد العملاء فيه: <b>${r.count}</b></span><span>مناديب تانيين ليهم نفس المكان: <b>${r.others.join('، ') || 'مفيش'}</b></span><span>السبب: ${esc(r.reason) || '<span class="muted">من غير سبب</span>'}</span></div><p class="muted">لو وافقت، هيشوف كل عملاء المكان. ولو عايزه يشوف عملاء محددين، حددهم بعد كده من اللوحة على الكمبيوتر.</p></div>
+    <div class="foot">${need()}<div class="row" style="flex-wrap:nowrap"><button class="btn" ${dis()} data-act="reqok">وافق</button><button class="btn2 red" ${dis()} data-act="sh" data-arg="reqno">ارفض</button></div></div>`; },
+  visits: () => { const rows = VISITS.filter((v) => (S.fRep === 'كل المناديب' || v[0] === S.fRep) && (S.fStatus === 'كل الحالات' || v[5] === S.fStatus)); return `<div class="head"><h1>زيارات النهارده</h1><div class="row" style="flex-wrap:nowrap"><select class="field" aria-label="المندوب" data-model="fRep">${opts(['كل المناديب', ...REPS], S.fRep)}</select><select class="field" aria-label="الحالة" data-model="fStatus">${opts(['كل الحالات', 'اتقبلت', 'مشكوك فيها', 'مرفوضة'], S.fStatus)}</select></div></div><div class="scroll"><p class="muted">${rows.length} زيارة</p>
+    ${rows.map((v) => `<button class="card" data-act="go" data-arg="visit" data-id="${VISITS.indexOf(v)}"><span class="row sb"><span class="name">${esc(v[1])}</span><span class="badge ${v[6]}">${v[5]}</span></span><span class="muted row">${v[0]} · ${v[4]} ${v[8] ? GAL : ''}</span></button>`).join('') || '<p class="muted" style="text-align:center;padding:40px 0">مفيش زيارات بالفلتر ده</p>'}</div>`; },
+  visit: () => { const v = VISITS[S.arg], j = S.review.findIndex((r) => r.cust === v[1] && r.rep === v[0]); return `${top_(esc(v[1]), `${v[0]} · النهارده ${v[4]} · ${v[2]}، ${v[3]}`)}<div class="scroll"><div class="row"><span class="badge ${v[6]}">${v[5]}</span>${v[8] ? GAL : ''}</div><div class="photo" style="height:${v[6] === 'bad' ? 70 : 230}px">${v[6] === 'bad' ? 'محاولة من غير صورة' : 'صورة الزيارة'}</div>${mapBox({ center: v[7], zoom: 15, markers: [{ ll: v[7], tone: v[6], label: 'مكان الزيارة' }] }, 220)}${j >= 0 ? `<button class="btn" data-act="go" data-arg="review" data-id="${j}">راجعها</button>` : ''}</div>`; },
+  route: () => { const [r, day] = S.arg.split('|'), d = DAYS[day][r], [from, to] = d, vs = day === 'النهارده' ? VISITS.filter((v) => v[0] === r) : [];
+    return `${top_('خط السير', 'بداية اليوم ونهايته والزيارات، مش تتبع طول اليوم')}<div class="scroll"><div class="row" style="flex-wrap:nowrap"><select class="field" aria-label="المندوب" data-route="0">${opts(REPS, r)}</select><select class="field" aria-label="اليوم" data-route="1">${opts(['النهارده', 'امبارح'], day)}</select></div>
+    ${from || to || vs.length ? mapBox({ fit: true, center: from ? from[1] : C0, line: [from && from[1], ...vs.map((v) => v[7]), to && to[1]].filter(Boolean), markers: [...vs.map((v, i) => ({ ll: v[7], tone: v[6], num: i + 1, label: v[1] + ' · ' + v[4] })), ...(from ? [{ ll: from[1], tone: 'ok', word: 'بداية', label: from[0] }] : []), ...(to ? [{ ll: to[1], tone: 'none', word: 'نهاية', label: to[0] }] : [])] }, 270) : ''}
+    ${dayLen(d) ? `<b>مدة اليوم: ${dayLen(d)}</b>` : ''}<div class="card"><span class="row sb"><b>بداية اليوم</b><span>${dayCell(r, 0, day)}</span></span></div>
+    ${vs.map((v, i) => `<button class="card" data-act="go" data-arg="visit" data-id="${VISITS.indexOf(v)}"><span class="row sb"><b>${i + 1}. ${esc(v[1])}</b><span class="badge ${v[6]}">${v[5]}</span></span><span class="muted">${v[4]} · ${v[2]}</span></button>`).join('') || (day === 'امبارح' ? '<p class="muted">زيارات امبارح مش موجودة في النموذج</p>' : '<p class="muted">مفيش زيارات</p>')}
+    <div class="card"><span class="row sb"><b>نهاية اليوم</b><span>${dayCell(r, 1, day)}</span></span></div></div>`; },
+  reps: () => `<div class="head"><div class="row sb"><h1>المناديب</h1><button class="btn sm" data-act="sh" data-arg="newrep">+ مندوب</button></div></div><div class="scroll">${S.reps.map((r) => `<button class="card" data-act="go" data-arg="rep" data-id="${esc(r)}"><span class="row sb"><span class="name">${esc(r)}</span><span class="badge ${S.susp.includes(r) ? 'bad' : 'ok'}">${S.susp.includes(r) ? 'موقوف' : 'نشط'}</span></span><span class="muted">${S.terr[r].length} أماكن · ${TYPES.find((t) => t[0] === S.cfg[r].type)[1]}</span></button>`).join('')}</div>`,
+  rep: () => { const r = S.arg, c = S.cfg[r], off = S.susp.includes(r); return `${top_(esc(r), off ? 'موقوف: مش بيقدر يدخل' : 'نشط')}<div class="scroll">
+    ${REPS.includes(r) ? `<button class="btn2" data-act="go" data-arg="route" data-id="${esc(r)}|النهارده">خط السير</button>` : ''}
+    <div class="row sb"><h2>الأماكن اللي يشوفها</h2><button class="btn2 sm" data-act="sh" data-arg="place">+ مكان</button></div>
+    ${S.terr[r].map((t, i) => `<div class="card"><div class="row sb"><span class="grow"><b>${t[0]} ${esc(t[1])}</b><br><span class="muted">${esc(t[2] || 'كل اللي تحتها')}</span></span><button class="btn2 red sm" data-act="unterr" data-arg="${i}">اسحب</button></div></div>`).join('') || '<div class="flag">مالوش أماكن، ومش هيشوف أي عميل</div>'}
+    <h2>نوع العملاء</h2><div class="seg">${TYPES.map((o) => `<button class="${c.type === o[0] ? 'on' : ''}" aria-pressed="${c.type === o[0]}" data-act="ctype" data-arg="${o[0]}">${o[1]}</button>`).join('')}</div>
+    <div class="card"><div class="row" style="flex-wrap:nowrap"><span class="grow"><b>يسمح بصور من المعرض</b><br><span class="muted">${c.gallery ? 'مسموح، وبيظهر عليها "من المعرض"' : 'مقفول. الكاميرا بس'}</span></span>${sw(c.gallery, 'يسمح بصور من المعرض', 'gallery', '')}</div></div>
+    <div class="card"><div class="row" style="flex-wrap:nowrap"><span class="grow"><b>يقدر يطلب مناطق</b><br><span class="muted">${c.req ? 'مفتوح' : 'مقفول. الزرار مش ظاهر عنده'}</span></span>${sw(c.req, 'يقدر يطلب مناطق', 'reqsw', '')}</div></div>
+    <p class="muted">اختيار العملاء بالاسم وإخفاؤهم من اللوحة على الكمبيوتر.</p>
+    <button class="btn2" data-act="sh" data-arg="pass">غيّر كلمة السر</button><button class="btn2 ${off ? '' : 'red'}" data-act="${off ? 'unsusp' : 'sh'}" data-arg="susp">${off ? 'رجّع المندوب' : 'وقّف المندوب'}</button></div>`; },
+  custs: () => `${top_('العملاء')}<div style="padding:10px 16px 0"><input class="field" id="cq" placeholder="دوّر باسم العميل" aria-label="دوّر باسم العميل" value="${esc(S.q)}"></div><div class="scroll" id="clist">${custList()}</div>`,
+  cust: () => { const c = CUSTS[S.arg], arch = S.arch.includes(S.arg), vs = VISITS.filter((v) => v[1] === c[0]); return `${top_(esc(c[0]), `${c[1]} · ${c[4]}، ${c[3]}، ${c[2]}`)}<div class="scroll"><div class="row"><span class="badge ${c[6]}">${c[5]}</span>${arch ? '<span class="badge none">مؤرشف</span>' : ''}</div>${vs[0] && c[6] === 'ok' ? mapBox({ center: vs[0][7], zoom: 15, markers: [{ ll: vs[0][7], tone: 'cust', label: 'موقع العميل' }] }, 200) : ''}<h2>آخر الزيارات</h2>${vs.map((v) => `<button class="card" data-act="go" data-arg="visit" data-id="${VISITS.indexOf(v)}"><span class="row sb"><b>${v[0]}</b><span class="badge ${v[6]}">${v[5]}</span></span><span class="muted">النهارده ${v[4]}</span></button>`).join('') || '<p class="muted">مفيش زيارات النهارده</p>'}<p class="muted">نقل العميل وتعديل موقعه من اللوحة على الكمبيوتر.</p><button class="btn2 ${arch ? '' : 'red'}" data-act="arch">${arch ? 'رجّع العميل' : 'أرشف العميل'}</button></div>`; },
+  more: () => { const off = RULES.filter((r) => S.rules[r.id].off).length; const it = (a, t, s) => `<button class="card" data-act="go" data-arg="${a}"><span class="row sb"><span class="name">${t}</span><span aria-hidden="true">←</span></span><span class="muted">${s}</span></button>`; return `<div class="head"><h1>المزيد</h1></div><div class="scroll">
+    ${it('rules', 'القواعد', off ? `${RULES.length} قاعدة · ${off} موقوفة` : `${RULES.length} قاعدة، كلهم شغالين`)}${it('gsheet', 'ربط Google Sheet', S.sheet ? 'متوصل · آخر تحديث دلوقتي' : 'مش متوصل')}${it('custs', 'العملاء', 'بحث، وصفحة كل عميل، والأرشفة')}
+    <div class="card" style="background:#F1F3EF"><b>من اللوحة على الكمبيوتر</b><span class="muted">اختيار العملاء بالاسم، ورفع ملف العملاء، ونقل العميل وتعديل موقعه، وإدارة المراكز والمناطق.</span></div>
+    <button class="btn2 red" data-act="logout">اخرج من الحساب</button></div>`; },
+  rules: () => { const off = RULES.filter((r) => S.rules[r.id].off); const slot = (r, p, i, v) => p.k === 'w' ? `<select class="field slot" data-rs="${r.id}|${i}|w" aria-label="${p.label}">${opts(WORDS, v)}</select>` : `<input class="field slot num" inputmode="decimal" autocomplete="off" data-rs="${r.id}|${i}|n" aria-label="${p.label}" value="${esc(Number.isNaN(v[0]) || v[0] === null ? '' : v[0])}"> ${p.only !== undefined ? `<b>${uName(p.k, p.only, v[0])}</b>` : `<select class="field slot" data-rs="${r.id}|${i}|u" aria-label="وحدة ${p.label}">${UNITS[p.k].map((_, j) => `<option value="${j}" ${j === v[1] ? 'selected' : ''}>${uName(p.k, j, v[0])}</option>`).join('')}</select>`}`;
+    return `${top_('القواعد', 'الزيارة اللي تكسر قاعدة بتروح للمراجعة. والتعديل بيمشي على الزيارات الجاية بس.')}<div class="scroll">
+    ${off.length ? `<div class="flag" role="status">موقوف دلوقتي: ${off.map((r) => r.name).join('، ')}</div>` : ''}
+    ${RULES.map((r) => { const st = S.rules[r.id], v = S.rd[r.id] || st.v; let i = -1; return `<div class="card rule ${st.off ? 'off' : ''}" id="rule-${r.id}"><div class="row sb" style="flex-wrap:nowrap"><span><b>${r.name}</b><br><span class="muted">${st.off ? 'موقوفة من ' + st.off : 'شغالة'}</span></span>${sw(!st.off, 'قاعدة ' + r.name, 'rtoggle', r.id)}</div>
+      <div class="rline">${r.parts.map((p) => typeof p === 'string' ? `<span>${p}</span>` : (i++, slot(r, p, i, v[i]))).join(' ')}</div>${r.does ? `<span class="muted">${r.does}</span>` : ''}
+      ${slotsOf(r).length ? `<span class="muted rhint ${ruleErr(r, v) ? 'err' : ''}">${ruleHint(r, v)}</span><div class="row rsave" ${dirty(r.id) ? '' : 'hidden'}><button class="btn sm" data-act="rsave" data-arg="${r.id}">احفظ</button><button class="btn2 sm" data-act="rundo" data-arg="${r.id}">إلغاء</button></div>` : ''}</div>`; }).join('')}
+    <h2>آخر التغييرات</h2>${S.rlog.slice(0, 10).map((l) => `<div class="card"><b>${l[1]}</b><span>${esc(l[2])}</span><span class="muted">${l[0]} · المدير</span></div>`).join('') || '<p class="muted">مفيش تغييرات لسه</p>'}</div>`; },
+  gsheet: () => `${top_('ربط Google Sheet')}<div class="scroll">${S.sheet ? `<div class="card"><div class="row sb"><b>شيت الشركة</b><span class="badge ok">متوصل</span></div><span class="muted">آخر تحديث: دلوقتي</span></div><div class="flag">أي حد يقدر يعدّل في الشيت ده يقدر يغيّر صلاحيات المناديب. ماتشاركوش مع حد غيرك.</div>
+    <button class="btn" data-act="toast" data-arg="في التطبيق الحقيقي الشيت بيفتح في تطبيق جداول Google">افتح الشيت</button><button class="btn2" data-act="toast" data-arg="الشيت اتحدّث دلوقتي">حدّث دلوقتي</button><button class="btn2 red" data-act="sh" data-arg="unsheet">افصل الشيت</button>`
+    : `<p>الزيارات تنزل في الشيت لوحدها، وتقدر تعدّل منه العملاء والصلاحيات والمعرض.</p>
+    <div class="card"><b>1. اعمل شيت فاضي وشاركه</b><span>من تطبيق جداول Google، شاركه كـ<bdi>Editor</bdi> مع الإيميل ده:</span><code>app@example.com</code><button class="btn2 sm" data-act="copy" data-arg="app@example.com">انسخ الإيميل</button></div>
+    <div class="card"><b>2. اكتب الكود في أول خانة</b><span>الخانة <bdi>A1</bdi> في الشيت:</span><code>MND-4821</code><button class="btn2 sm" data-act="copy" data-arg="MND-4821">انسخ الكود</button></div>
+    <div class="card"><b>3. الصق رابط الشيت</b><input class="field" id="gl" aria-label="رابط الشيت" placeholder="https://docs.google.com/..." style="direction:ltr"><span class="err" id="gerr"></span><button class="btn" data-act="connect">وصّل</button></div><p class="muted">في النموذج أي رابط بيبدأ بـ <bdi>docs.google.com</bdi> بينجح، ومفيش ربط حقيقي.</p>`}</div>`
+};
+const custList = () => { const q = norm(S.q), rows = CUSTS.map((c, i) => [c, i]).filter(([c]) => norm(c[0]).includes(q)); return rows.map(([c, i]) => `<button class="card" data-act="go" data-arg="cust" data-id="${i}"><span class="row sb"><span class="name">${esc(c[0])}</span><span class="badge ${S.arch.includes(i) ? 'none' : c[6]}">${S.arch.includes(i) ? 'مؤرشف' : c[5]}</span></span><span class="muted">${c[1]} · ${c[4]}، ${c[3]}</span></button>`).join('') || '<p class="muted" style="text-align:center;padding:40px 0">مفيش عميل بالاسم ده</p>'; };
+const two = (yes, act, red) => `<button class="btn ${red ? 'red' : ''}" data-act="${act}">${yes}</button><button class="btn2" data-act="close">إلغاء</button>`;
+const notes = '<label class="lbl" for="why">السبب (ليك إنت بس)</label><textarea id="why" class="field" rows="2"></textarea><label class="lbl" for="ton">ملحوظة للمندوب (بتظهر له)</label><textarea id="ton" class="field" rows="2" placeholder="مثلاً: المرة الجاية صوّر اليافطة"></textarea>';
+const SH = {
+  reject: () => `<h2>ترفض الزيارة دي؟</h2>${notes}${two('ارفض الزيارة', 'reject', 1)}`,
+  note: () => `<h2>اقبل ومعاها ملحوظة</h2>${notes}${two('اقبل الزيارة', 'accept')}`,
+  taken: () => `<h2>الزيارة دي اتقبلت من 5 دقايق</h2><p>القرار اتاخد من اللوحة على الكمبيوتر.</p><button class="btn" data-act="next">سيبها، وهات اللي بعدها</button><button class="btn2" data-act="force">غيّر القرار</button>`,
+  reqno: () => `<h2>ترفض الطلب؟</h2><label class="lbl" for="rw">السبب، والمندوب بيشوفه (لو حابب)</label><textarea id="rw" class="field" rows="2"></textarea>${two('ارفض الطلب', 'reqno', 1)}`,
+  susp: () => `<h2>توقّف ${esc(S.arg)}؟</h2><p>مش هيقدر يدخل التطبيق، ومش هيتحسب في الاشتراك. والزيارات اللي سجّلها قبل كده هتترفع عادي.</p>${two('وقّفه', 'susp', 1)}`,
+  pass: () => `<h2>كلمة سر جديدة لـ${esc(S.arg)}</h2><input id="np" class="field" aria-label="كلمة السر الجديدة" autocomplete="off"><p class="muted">هيخرج من التطبيق على كل الأجهزة، ويدخل بالكلمة الجديدة.</p>${two('احفظ', 'pass')}`,
+  newrep: () => `<h2>مندوب جديد</h2><label class="lbl" for="rn">الاسم</label><input id="rn" class="field"><label class="lbl" for="rp">رقم الموبايل</label><input id="rp" class="field" type="tel" style="direction:ltr;text-align:right"><label class="lbl" for="rk">كلمة سر أولى</label><input id="rk" class="field" autocomplete="off">${two('أضف المندوب', 'newrep')}`,
+  place: () => { const p = S.pl, g = PLACES[p.g], m = g[p.m] ? p.m : Object.keys(g)[0]; p.m = m; return `<h2>إضافة مكان لـ${esc(S.arg)}</h2><div class="seg">${['محافظة', 'مركز', 'منطقة'].map((l) => `<button class="${p.l === l ? 'on' : ''}" aria-pressed="${p.l === l}" data-act="plvl" data-arg="${l}">${l}</button>`).join('')}</div>
+    <label class="lbl" for="pg">المحافظة</label><select id="pg" class="field" data-pl="g">${opts(Object.keys(PLACES), p.g)}</select>${p.l !== 'محافظة' ? `<label class="lbl" for="pm">المركز</label><select id="pm" class="field" data-pl="m">${opts(Object.keys(g), m)}</select>` : ''}${p.l === 'منطقة' ? `<label class="lbl" for="pa">المنطقة</label><select id="pa" class="field" data-pl="a">${opts(g[m], p.a)}</select>` : ''}<p class="muted">${p.l === 'منطقة' ? 'هيشوف عملاء المنطقة دي بس.' : 'هيشوف كل اللي تحتها، واللي هيتضاف بعدين.'}</p>${two('أضف', 'addplace')}`; },
+  ruleoff: () => { const r = ruleOf(S.am); return `<h2>توقّف قاعدة ${r.name}؟</h2><p>${r.warn}</p>${two('أيوه، وقّفها', 'rpause', 1)}`; },
+  unsheet: () => `<h2>تفصل الشيت؟</h2><p>التحديث بيقف، والشيت نفسه بيفضل عندك بآخر بيانات. ومفيش حاجة بتتمسح من التطبيق.</p>${two('افصل الشيت', 'unsheet', 1)}`,
+  demo: () => `<h2>أدوات التجربة</h2><p class="muted">دي للنموذج بس، ومش هتبقى في التطبيق.</p><div class="row sb"><b>من غير نت</b>${sw(S.offline, 'من غير نت', 'offline', '')}</div><div class="row sb"><span class="grow"><b>حد راجع الزيارة قبلك</b><br><span class="muted">شغّلها وبعدين اقبل أو ارفض زيارة</span></span>${sw(S.other, 'حد راجع الزيارة قبلك', 'other', '')}</div><button class="btn2" data-act="reset">ابدأ من الأول</button><button class="btn" data-act="close">تمام</button>`
+};
+function render() {
+  maps.forEach((m) => m.remove()); maps = []; Object.keys(MAPS).forEach((k) => delete MAPS[k]);
+  const key = S.screen + '|' + S.arg, old = document.querySelector('.scroll'), y = key === shown && old ? old.scrollTop : 0; shown = key;
+  const tab = TABS.some((t) => t[0] === S.screen);
+  document.getElementById('app').innerHTML = `${S.offline && S.screen !== 'login' ? '<div class="bar" role="status">مفيش نت. اللي قدامك آخر تحديث الساعة 2:15</div>' : ''}${V[S.screen]()}${tab ? `<nav aria-label="الأقسام">${TABS.map((t) => `<button class="tab ${S.screen === t[0] ? 'on' : ''}" ${S.screen === t[0] ? 'aria-current="page"' : ''} data-act="tab" data-arg="${t[0]}">${t[2]}${t[1]}${t[0] === 'todo' && total() ? `<i>${total()}</i>` : ''}</button>`).join('')}</nav>` : ''}${S.sh ? `<div class="sheet"><div role="dialog" aria-modal="true">${SH[S.sh]()}</div></div>` : ''}`;
+  const el = document.querySelector('.scroll'); if (el) el.scrollTop = y;
+  buildMaps();
+}
+const val = (id) => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+const NET = ['accept', 'reject', 'locok', 'locno', 'reqok', 'reqno', 'unterr', 'addplace', 'ctype', 'gallery', 'reqsw', 'susp', 'unsusp', 'pass', 'newrep', 'arch', 'rtoggle', 'rpause', 'rsave', 'connect', 'unsheet'];
+const decide = (word) => {
+  if (S.other) return set({ sh: 'taken', want: word, wnote: val('ton'), other: false });
+  const n = val('ton') || S.wnote; S.wnote = ''; mark(word); drop('review', S.arg); toast(`الزيارة ${word}${n ? '، والملحوظة وصلت للمندوب' : ''}`);
+};
+const mark = (word) => { const r = S.review[S.arg], v = VISITS.find((x) => x[0] === r.rep && x[1] === r.cust); if (v) { v[5] = word === 'اتقبلت' ? 'اتقبلت' : 'مرفوضة'; v[6] = word === 'اتقبلت' ? 'ok' : 'bad'; } };
+const ACT = {
+  tab: (a) => set({ screen: a, arg: null, stack: [], sh: null }), go: (a, id) => go(a, id === undefined ? null : /^\d+$/.test(id) ? Number(id) : id), back,
+  todo: (a) => set({ screen: 'todo', kind: a, arg: null, stack: [] }), kind: (a) => set({ kind: a }), toast,
+  sh: (a) => { if (a === 'place') S.pl = { l: 'مركز', g: 'كفر الشيخ', m: 'دسوق', a: '' }; set({ sh: a }); }, close: () => set({ sh: null }), demo: () => set({ sh: S.sh === 'demo' ? null : 'demo' }),
+  offline: () => set({ offline: !S.offline }), other: () => set({ other: !S.other }), reset: () => { boot(); }, logout: () => set({ screen: 'login', stack: [], arg: null }),
+  accept: () => decide('اتقبلت'), reject: () => decide('اترفضت'), next: () => { mark('اتقبلت'); S.wnote = ''; drop('review', S.arg); }, force: () => decide(S.want),
+  locok: () => { const l = S.locs[S.arg]; const c = CUSTS.find((x) => x[0] === l.cust); if (c) { c[5] = 'معتمد'; c[6] = 'ok'; } drop('locs', S.arg); toast(`موقع ${l.cust} اتعتمد`); },
+  locno: () => { const l = S.locs[S.arg]; const c = CUSTS.find((x) => x[0] === l.cust); if (c) { c[5] = 'من غير موقع'; c[6] = 'none'; } drop('locs', S.arg); toast(`موقع ${l.cust} اترفض`); },
+  reqok: () => { const r = S.reqs[S.arg]; S.terr[r.rep].push([r.level, r.place, r.parent.replace('مركز ', '')]); drop('reqs', S.arg); toast(`${r.rep} بقى يشوف عملاء ${r.level} ${r.place}`); },
+  reqno: () => { const r = S.reqs[S.arg]; drop('reqs', S.arg); toast(`الطلب اترفض، و${r.rep} هيشوف الرد`); },
+  unterr: (a) => { const x = S.terr[S.arg].splice(Number(a), 1)[0]; render(); toast(`اتسحب ${x[0]} ${x[1]}`); },
+  plvl: (a) => { S.pl.l = a; render(); },
+  addplace: () => { const p = S.pl, t = p.l === 'محافظة' ? [p.l, p.g, ''] : p.l === 'مركز' ? [p.l, p.m, p.g] : [p.l, p.a || PLACES[p.g][p.m][0], p.m]; if (S.terr[S.arg].some((x) => x[0] === t[0] && x[1] === t[1] && x[2] === t[2])) return toast('المكان ده معاه أصلاً'); S.terr[S.arg].push(t); set({ sh: null }); toast(`اتضاف ${t[0]} ${t[1]}`); },
+  ctype: (a) => { S.cfg[S.arg].type = a; render(); toast('اتغيّر، والتليفون هيتحدّث لوحده'); }, gallery: () => { const c = S.cfg[S.arg]; c.gallery = !c.gallery; render(); toast(c.gallery ? 'الصور من المعرض إثباتها أضعف، وهيظهر عليها "من المعرض"' : 'المعرض اتقفل'); }, reqsw: () => { const c = S.cfg[S.arg]; c.req = !c.req; render(); toast(c.req ? 'يقدر يطلب مناطق' : 'زرار الطلب هيختفي من عنده'); },
+  susp: () => { S.susp.push(S.arg); set({ sh: null }); toast('المندوب اتوقف'); }, unsusp: () => { S.susp = S.susp.filter((x) => x !== S.arg); render(); toast('المندوب رجع يشتغل'); },
+  pass: () => { if (val('np').length < 6) return toast('اكتب 6 حروف أو أرقام على الأقل'); set({ sh: null }); toast('كلمة السر اتغيّرت'); },
+  newrep: () => { const n = val('rn'); if (!n || !val('rp') || val('rk').length < 6) return toast('اكتب الاسم والرقم، وكلمة سر من 6 على الأقل'); if (S.reps.includes(n)) return toast('الاسم ده موجود'); S.reps.push(n); S.terr[n] = []; S.cfg[n] = { type: 'الكل', gallery: false, req: true }; S.stack = [['reps', null]]; set({ screen: 'rep', arg: n, sh: null }); toast('المندوب اتضاف. ضيف له مكان عشان يشوف عملاء'); },
+  arch: () => { const on = S.arch.includes(S.arg); S.arch = on ? S.arch.filter((x) => x !== S.arg) : [...S.arch, S.arg]; render(); toast(on ? 'العميل رجع' : 'العميل اتأرشف، وهيختفي من عند المناديب'); },
+  rtoggle: (id) => { const st = S.rules[id]; if (st.off) { st.off = ''; logRule(id, 'اتشغّلت'); render(); toast('القاعدة رجعت تشتغل بنفس أرقامها'); } else if (ruleOf(id).warn) set({ sh: 'ruleoff', am: id }); else { S.am = id; ACT.rpause(); } },
+  rpause: () => { S.rules[S.am].off = today(); logRule(S.am, 'اتوقفت مؤقتًا'); set({ sh: null }); toast('القاعدة اتوقفت لحد ما تشغّلها'); },
+  rundo: (id) => { delete S.rd[id]; render(); },
+  rsave: (id) => { const r = ruleOf(id), v = S.rd[id], e = ruleErr(r, v); if (e) return toast(e); logRule(id, `من "${ruleText(r, S.rules[id].v)}" لـ"${ruleText(r, v)}"`); S.rules[id].v = v; delete S.rd[id]; render(); toast('اتحفظ، وهيمشي على الزيارات الجاية'); },
+  copy: (a) => { if (navigator.clipboard) navigator.clipboard.writeText(a).then(() => toast('اتنسخ'), () => toast('انسخه بإيدك')); else toast('انسخه بإيدك'); },
+  connect: () => { if (!/docs\.google\.com/.test(val('gl'))) { document.getElementById('gerr').textContent = 'الصق رابط الشيت كامل'; return; } set({ sheet: true }); toast('الشيت متوصل'); }, unsheet: () => { set({ sheet: false, sh: null }); toast('الشيت اتفصل'); }
+};
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) { if (e.target.classList.contains('sheet')) set({ sh: null }); return; } const a = b.dataset.act; if (S.offline && NET.includes(a)) return toast('محتاج نت. جرّب لما النت يرجع'); ACT[a](b.dataset.arg, b.dataset.id); });
+document.addEventListener('change', (e) => { const d = e.target.dataset; if (d.model) set({ [d.model]: e.target.value }); if (d.route) { const p = S.arg.split('|'); p[d.route] = e.target.value; set({ arg: p.join('|') }); } if (d.pl) { S.pl[d.pl] = e.target.value; if (d.pl !== 'a') S.pl.a = ''; render(); } });
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'cq') { S.q = e.target.value; document.getElementById('clist').innerHTML = custList(); }
+  const d = e.target.dataset; if (!d.rs) return;
+  const [id, i, part] = d.rs.split('|'), r = ruleOf(id), v = S.rd[id] || (S.rd[id] = clone(S.rules[id].v)), k = slotsOf(r)[i].k, box = document.getElementById('rule-' + id);
+  if (part === 'w') v[i] = e.target.value; else if (part === 'u') v[i][1] = Number(e.target.value); else v[i][0] = toNum(e.target.value);
+  const u = part === 'n' && box.querySelector(`[data-rs="${id}|${i}|u"]`); if (u) [...u.options].forEach((o, j) => { o.textContent = uName(k, j, v[i][0]); });
+  const h = box.querySelector('.rhint'); h.textContent = ruleHint(r, v); h.classList.toggle('err', !!ruleErr(r, v)); box.querySelector('.rsave').hidden = !dirty(id);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.sh) set({ sh: null }); });
+const V0 = clone(VISITS), CC0 = clone(CUSTS);
+function boot() { V0.forEach((v, i) => { VISITS[i] = clone(v); }); CC0.forEach((c, i) => { CUSTS[i] = clone(c); }); S = start(); S.reps = [...REPS]; S.fRep = 'كل المناديب'; S.fStatus = 'كل الحالات'; render(); }
+boot();
+</script>
+</body>
+</html>
