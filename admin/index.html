@@ -11,17 +11,17 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;background:#F4F5F2;font-family:Cairo,system-ui,sans-serif;color:#111;font-size:15px}
-button,input,select,textarea{font-family:inherit;font-size:15px}
+html,body{margin:0;background:#F4F5F2;font-family:Cairo,system-ui,sans-serif;color:#111;font-size:17px}
+button,input,select,textarea{font-family:inherit;font-size:17px}
 .wrap{display:flex;flex-wrap:wrap;min-height:100vh}
 aside{flex:1 1 220px;max-width:240px;background:#fff;border-inline-end:1px solid #E0E0E0;padding:16px 10px;display:flex;flex-direction:column;gap:2px}
 @media (max-width:760px){aside{max-width:none;flex-basis:100%;flex-direction:row;flex-wrap:wrap}}
-.brand{font-weight:700;font-size:18px;padding:4px 10px 14px;color:#1B5E20}
+.brand{font-weight:700;font-size:20px;padding:4px 10px 14px;color:#1B5E20}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:#222;font-weight:600;cursor:pointer;text-align:start}
 .nav:hover{background:#F0F3EE}.nav.on{background:#E8F3EA;color:#1B5E20}
-.count{min-width:24px;padding:0 7px;border-radius:999px;background:#B91C1C;color:#fff;font-size:13px;font-weight:700;text-align:center}
+.count{min-width:24px;padding:0 7px;border-radius:999px;background:#B91C1C;color:#fff;font-size:15px;font-weight:700;text-align:center}
 main{flex:999 1 560px;min-width:0;padding:24px;display:flex;flex-direction:column;gap:18px}
-h1{margin:0;font-size:24px}h2{margin:0;font-size:18px}
+h1{margin:0;font-size:26px}h2{margin:0;font-size:20px}
 .sub{color:#555;margin:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .kpi{background:#fff;border:1px solid #DDD;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:start}
@@ -38,9 +38,9 @@ h1{margin:0;font-size:24px}h2{margin:0;font-size:18px}
 .tbl{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:start;padding:10px 12px;border-bottom:1px solid #EEE;white-space:nowrap}
-th{font-size:13px;color:#555;font-weight:700;background:#FAFAF8}
+th{font-size:15px;color:#555;font-weight:700;background:#FAFAF8}
 tr.click{cursor:pointer}tr.click:hover td{background:#F6FAF5}
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:15px;font-weight:700;white-space:nowrap}
 .ok{background:#E8F3EA;color:#1B5E20}.wait{background:#FFF4D6;color:#6B4500}.bad{background:#FDECEC;color:#B91C1C}.none{background:#EEE;color:#333}
 .flag{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:#FFF4D6;color:#5C3B00;font-weight:600}
 .flag.red{background:#FDECEC;color:#B91C1C}
@@ -48,22 +48,22 @@ tr.click{cursor:pointer}tr.click:hover td{background:#F6FAF5}
 .btn.red{background:#B91C1C}
 .btn2{min-height:44px;padding:0 18px;border:2px solid #1B5E20;border-radius:10px;background:#fff;color:#1B5E20;font-weight:700;cursor:pointer}
 .btn2.red{border-color:#B91C1C;color:#B91C1C}
-.sm{min-height:36px;padding:0 12px;font-size:14px}
+.sm{min-height:36px;padding:0 12px;font-size:16px}
 .field{min-height:44px;border:1.5px solid #9A9A9A;border-radius:10px;padding:8px 12px;background:#fff;color:#111;width:100%}
-.lbl{font-weight:600;font-size:14px;color:#333}
+.lbl{font-weight:600;font-size:16px;color:#333}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .filters{display:flex;gap:10px;flex-wrap:wrap}.filters .field{width:auto;min-width:150px}
 .map{height:340px;border-radius:12px;border:1px solid #DDD;background:#E7ECE4;display:flex;align-items:center;justify-content:center;color:#555}
-.photo{border-radius:12px;background:#D9DDD6;display:flex;align-items:center;justify-content:center;color:#444;font-size:14px;text-align:center}
+.photo{border-radius:12px;background:#D9DDD6;display:flex;align-items:center;justify-content:center;color:#444;font-size:16px;text-align:center}
 .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#E8F3EA;color:#1B5E20;font-size:13px;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#E8F3EA;color:#1B5E20;font-size:15px;font-weight:700}
 .tree{display:flex;flex-direction:column;gap:6px}
 .tnode{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #E2E2E2}
 .empty{color:#555;text-align:center;padding:32px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:2000;display:none}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:1500;padding:16px}
 .modal>div{background:#fff;border-radius:16px;padding:20px;max-width:560px;width:100%;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
-.note{font-size:13px;color:#555}
+.note{font-size:15px;color:#555}
 .gal{background:#E9E4F7;color:#4B2E91}
 .check{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 12px;border:1.5px solid #DDD;border-radius:10px;background:#fff;color:#111;text-align:start;cursor:pointer}
 .btn2:disabled{opacity:.45;cursor:default}
@@ -95,14 +95,116 @@ tr.click{cursor:pointer}tr.click:hover td{background:#F6FAF5}
 .stabs{display:flex;flex-wrap:wrap;background:#F1F3F4;border-top:1px solid #DADCE0}
 .stab{min-height:44px;padding:0 16px;border:0;border-inline-end:1px solid #DADCE0;background:none;font-weight:600;color:#333;cursor:pointer}
 .stab.on{background:#fff;color:#1B5E20;box-shadow:0 -3px 0 #1B5E20 inset}
+.av{flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;font-weight:700;background:#E8F3EA;color:#1B5E20}
+.av.no{background:#F1F1EE;color:#555;border:2px dashed #9A9A9A}
+.av img,.av svg{width:100%;height:100%;object-fit:cover;display:block}
+.pform{display:flex;flex-direction:column;gap:10px}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap;width:100%;justify-content:center}
+.pbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;border:2px solid #1B5E20;border-radius:12px;background:#fff;color:#1B5E20;font-weight:700;font-size:17px;cursor:pointer}
+.pbtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.pbtn:focus-within{outline:3px solid #A5D6A7}
+.pline{display:flex;gap:8px;align-items:center}.pline .field{flex:1;min-width:0}
+.pkind{display:flex;gap:6px}.pkind button{flex:1;min-height:44px;border:2px solid #C9C9C9;border-radius:12px;background:#fff;color:#333;font-weight:700;font-size:16px;cursor:pointer;padding:0 4px}.pkind button.on{background:#1B5E20;border-color:#1B5E20;color:#fff}
+.pdel{flex:none;min-width:48px;min-height:48px;border:1.5px solid #C9C9C9;border-radius:12px;background:#fff;color:#B91C1C;font-size:22px;font-weight:700;cursor:pointer}
+.perr{color:#B91C1C;font-weight:600;font-size:16px}
+.field[aria-invalid=true]{border-color:#B91C1C}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.fchip{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #C9C9C9;background:#fff;color:#333;font-weight:700;font-size:16px;cursor:pointer}.fchip.on{background:#1B5E20;border-color:#1B5E20;color:#fff}
+.rlist{background:#fff;border:1.5px solid #D6D6D6;border-radius:14px;overflow:hidden}
+.rrow{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:8px 12px;border:0;border-bottom:1px solid #EEE;background:#fff;color:#111;text-align:start;cursor:pointer;font-size:17px}.rrow:last-child{border-bottom:0}
+.rrow>span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kt{background:#fff;border:1.5px solid #D6D6D6;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px;font-size:16px;color:#333}.kt b{font-size:26px;line-height:1.3;color:#111}.kt small{font-size:15px;color:#555}
+.abox{background:#fff;border:1.5px solid #D6D6D6;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.acols{position:relative;height:170px;display:flex;align-items:stretch;border-bottom:1.5px solid #888;margin-inline-start:34px}
+.agrid{position:absolute;inset-inline:0;border-top:1px solid #E6E6E6;pointer-events:none}.agrid i{position:absolute;inset-inline-end:100%;margin-inline-end:6px;top:-10px;font:600 14px Cairo;color:#666}
+.acol{position:relative;flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}.acol i{display:block;width:calc(100% - 2px);max-width:24px;background:#2E7D4F;border-radius:4px 4px 0 0}.acol:hover i,.acol.on i{background:#123F16}
+.axis{display:flex;justify-content:space-between;margin-inline-start:34px;font-size:14px;color:#666}
+.hb{display:grid;grid-template-columns:minmax(92px,34%) 1fr auto;align-items:center;gap:8px;width:100%;min-height:40px;border:0;background:none;padding:0;text-align:start;font-size:16px;color:#111}button.hb{cursor:pointer;min-height:44px}button.hb:hover{background:#F6FAF5}
+.hb>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb>i{display:block;height:14px;background:#2E7D4F;border-radius:4px 0 0 4px;min-width:2px}.hb b{min-width:36px;text-align:end}
+.atab{width:100%;border-collapse:collapse;font-size:16px}.atab th,.atab td{text-align:start;padding:6px 8px;border-bottom:1px solid #EEE}
+.anw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;align-items:start}.anw>.kgrid,.anw>.flag{grid-column:1/-1}.muted{font-size:16px;color:#555}
+.wrap.blur{filter:blur(5px)}
+.over{position:fixed;inset:0;z-index:1400;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:24px}
+.over>div{width:100%;max-width:980px;max-height:86vh;display:flex;flex-direction:column;background:#F4F5F2;border-radius:18px;overflow:hidden;box-shadow:0 16px 60px rgba(0,0,0,.35)}
+.ohead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;background:#fff;border-bottom:1px solid #E0E0E0}.ohead>div{flex:1;min-width:160px}
+.obody{overflow:auto;padding:18px;display:flex;flex-direction:column;gap:14px}.obody>*{flex-shrink:0}
+.x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#EEF0EC;color:#111;font-size:24px;font-weight:700;cursor:pointer}
+@media (max-width:760px){.over{padding:40px 10px 16px}}
+@media (prefers-reduced-motion:no-preference){.over.in>div{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(24px);opacity:0}}}
+@media (min-width:1100px){.homeg{grid-template-columns:minmax(0,1fr) minmax(250px,27%)}}.homeg th,.homeg td{padding-inline:8px}
+@media (min-width:1100px){.routeg{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}}.routeg th,.routeg td{padding-inline:8px}
+.anf{display:flex;flex-direction:column;gap:8px;flex-shrink:0}.anf .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.anf label{display:flex;flex-direction:column;gap:2px;font-size:15px;min-width:0}.anf input[type=date]{padding-inline:8px;font-size:16px;min-width:0}
+.pickb{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start;cursor:pointer}.pickb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anlist{max-height:230px;overflow:auto;display:flex;flex-direction:column}.anf .arep{flex-direction:row;align-items:center;gap:10px;min-height:44px;flex-shrink:0;font-size:16px;cursor:pointer;border-bottom:1px solid #EEE}.arep input{width:22px;height:22px;accent-color:#1B5E20;flex:none}.arep[hidden]{display:none}
+/* السهم مرسوم بإيدينا عشان يبقى بعيد عن الحافة في كل المتصفحات */
+select.field:not([multiple]),button.field.pickb{appearance:none;-webkit-appearance:none;padding-inline-end:42px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23333' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat left 16px center;text-overflow:ellipsis}
 </style>
 </head>
 <body>
 <div class="wrap"><aside id="side"></aside><main id="main"></main></div>
 <div id="toast" role="status"></div>
+<div id="overbox"></div>
 <div id="modal"></div>
 <script>
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// بيانات المندوب: نفس الجزء ده في النماذج التلاتة. خليهم زي بعض
+const west = (s) => String(s).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[\s-]/g, '');
+const avatar = (p, size, name) => `<span class="av ${p.pic ? '' : 'no'}" role="img" aria-label="${p.pic ? 'صورة' : 'من غير صورة:'} ${esc(name)}" style="width:${size}px;height:${size}px;font-size:${Math.round(size / 2.6)}px">${!p.pic ? esc(name.trim()[0] || '؟') : p.pic[0] === '#'
+  ? `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="${p.pic}"/><circle cx="24" cy="19" r="9" fill="#fff" opacity=".9"/><path d="M6 48c0-11 8-17 18-17s18 6 18 17z" fill="#fff" opacity=".9"/></svg>` : `<img src="${esc(p.pic)}" alt="">`}</span>`;
+const KINDS = [['call', 'مكالمات'], ['wa', 'واتساب'], ['both', 'الاتنين']];
+const kindPick = (i, k, t) => `<div class="pkind" role="group" aria-label="${t} ده لإيه؟">${KINDS.map((o) => `<button type="button" class="${k === o[0] ? 'on' : ''}" aria-pressed="${k === o[0]}" data-act="dkind" data-arg="${i}|${o[0]}">${o[1]}</button>`).join('')}</div>`;
+const infoErrs = (d, mgr) => {
+  const e = {}, ok = (x) => /^01[\dx]{9}$/.test(x), seen = [west(d.phone)];
+  if (mgr && !ok(west(d.phone))) e.phone = 'الرقم لازم يبقى 11 رقم ويبدأ بـ01';
+  if (!mgr && !d.pic) e.pic = 'حط صورتك عشان تكمّل';
+  d.more.forEach((x, i) => { const n = west(x.n); if (!n) return; if (!ok(n)) e['m' + i] = 'الرقم لازم يبقى 11 رقم ويبدأ بـ01'; else if (seen.includes(n)) e['m' + i] = 'الرقم ده مكتوب قبل كده'; seen.push(n); });
+  if (!mgr && d.addr.trim().length < 5) e.addr = 'اكتب عنوانك';
+  if (!mgr && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) e.email = d.email.trim() ? 'الإيميل مش مكتوب صح' : 'اكتب إيميلك عشان ترجع بيه لو نسيت كلمة السر';
+  return e;
+};
+const infoForm = (name, mgr) => {
+  const d = S.d, e = S.de, er = (k) => e[k] ? `<span class="perr" id="e-${k}">${e[k]}</span>` : '', inv = (k) => e[k] ? `aria-invalid="true" aria-describedby="e-${k}"` : '';
+  const file = (t, cap) => `<label class="pbtn">${t}<input type="file" accept="image/*" ${cap ? 'capture="user"' : ''} aria-label="${t}" data-d="pic"></label>`;
+  return `<div class="pform"><div style="display:flex;flex-direction:column;align-items:center;gap:8px">${avatar(d, 96, name)}
+      <div class="pbtns">${mgr ? file(d.pic ? 'غيّر الصورة' : 'حط صورة') : file('صوّر', 1) + file('اختار من المعرض')}</div>${er('pic')}</div>
+    <label class="lbl" for="d-phone">رقم الدخول</label>${mgr ? `<input id="d-phone" class="field" type="tel" data-d="phone" ${inv('phone')} value="${esc(d.phone)}" style="direction:ltr;text-align:right">${er('phone')}`
+      : `<input id="d-phone" class="field" value="${esc(d.phone)}" disabled style="direction:ltr;text-align:right;background:#EFEFEC;color:#444"><span style="font-size:16px;color:#555">المدير بس اللي يقدر يغيّره</span>`}${kindPick(-1, d.k, 'رقم الدخول')}
+    ${d.more.map((x, i) => `<label class="lbl" for="d-m${i}">رقم ${['تاني', 'تالت', 'رابع'][i]} (اختياري)</label><div class="pline"><input id="d-m${i}" class="field" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" data-d="m${i}" ${inv('m' + i)} value="${esc(x.n)}" style="direction:ltr;text-align:right"><button type="button" class="pdel" data-act="ddel" data-arg="${i}" aria-label="شيل الرقم">×</button></div>${er('m' + i)}${kindPick(i, x.k, 'الرقم')}`).join('')}
+    ${d.more.length < 3 ? '<button type="button" class="pbtn" data-act="dadd">+ رقم كمان</button>' : ''}
+    <label class="lbl" for="d-addr">العنوان</label><input id="d-addr" class="field" data-d="addr" ${inv('addr')} value="${esc(d.addr)}" placeholder="مثلاً: شارع الجيش، دسوق، كفر الشيخ">${er('addr')}
+    <label class="lbl" for="d-email">الإيميل</label>${mgr ? `<input id="d-email" class="field" value="${esc(d.email)}" placeholder="المندوب لسه ماكتبوش" disabled style="direction:ltr;text-align:right;background:#EFEFEC;color:#444"><span style="font-size:16px;color:#555">المندوب بس اللي يغيّره، لأن كود كلمة السر بيروح عليه</span>`
+      : `<input id="d-email" class="field" type="email" inputmode="email" autocomplete="email" data-d="email" ${inv('email')} value="${esc(d.email)}" placeholder="name@example.com" style="direction:ltr;text-align:right"><span style="font-size:16px;color:#555">هنبعت عليه كود لو نسيت كلمة السر</span>${er('email')}`}</div>`;
+};
+const infoTake = (mgr) => {
+  const d = S.d; S.de = infoErrs(d, mgr);
+  if (Object.keys(S.de).length) { render(); const x = document.querySelector('[aria-invalid=true]') || document.querySelector('[data-d=pic]'); if (x) x.focus(); return null; }
+  return { ...d, phone: west(d.phone), more: d.more.map((x) => ({ n: west(x.n), k: x.k })).filter((x) => x.n), addr: d.addr.trim(), email: d.email.trim() };
+};
+const clone1 = (a) => a.map((x) => ({ ...x }));
+const infoOpen = (p) => { S.d = { ...p, more: clone1(p.more) }; S.de = {}; };
+const INFO_ACT = {
+  dadd: () => { S.d.more.push({ n: '', k: 'both' }); render(); document.getElementById('d-m' + (S.d.more.length - 1)).focus(); },
+  ddel: (i) => { S.d.more.splice(Number(i), 1); S.de = {}; render(); document.querySelector('[data-act=dadd]').focus(); },
+  // من غير render عشان الشاشة ماتطلعش لفوق
+  dkind: (a, el) => { const [i, k] = a.split('|'); if (i === '-1') S.d.k = k; else S.d.more[Number(i)].k = k; document.querySelectorAll(`[data-act=dkind][data-arg^="${i}|"]`).forEach((b) => { const on = b.dataset.arg === a; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+};
+document.addEventListener('input', (e) => { const k = e.target.dataset.d; if (!k || k === 'pic' || !S.d) return; if (k[0] === 'm') S.d.more[Number(k[1])].n = e.target.value; else S.d[k] = e.target.value; });
+// الصورة بتفضل على جهاز اللي بيجرّب، ومابتترفعش في أي مكان
+document.addEventListener('change', (e) => { if (e.target.dataset.d !== 'pic') return; const f = e.target.files[0]; if (!f) return; if (!f.type.startsWith('image/')) { S.de = { pic: 'الملف ده مش صورة' }; return render(); } S.d.pic = URL.createObjectURL(f); delete S.de.pic; render(); });
+// أرقام وعناوين تجربة. كريم لسه ماكمّلش بياناته
+const INFO = {
+  'محمد السيد': { phone: '010xxxxxx21', k: 'both', more: [{ n: '011xxxxxx34', k: 'wa' }], addr: 'شارع الجيش، دسوق، كفر الشيخ', email: 'mohamed@example.com', pic: '#3E6B8A', done: true },
+  'أحمد فتحي': { phone: '012xxxxxx56', k: 'call', more: [{ n: '010xxxxxx78', k: 'wa' }, { n: '015xxxxxx90', k: 'both' }], addr: 'قلين، كفر الشيخ', email: 'ahmed@example.com', pic: '#8A5A3E', done: true },
+  'كريم عادل': { phone: '011xxxxxx43', k: '', more: [], addr: '', email: '', pic: '', done: false },
+  'يوسف حمدي': { phone: '010xxxxxx65', k: 'both', more: [], addr: 'مطوبس، كفر الشيخ', email: 'youssef@example.com', pic: '#5B4A8A', done: true }
+};
+const infoCard = (r, box) => { const p = S.info[r], soon = (w) => `data-act="toast" data-arg="في التطبيق الحقيقي بيفتح ${w}"`;
+  const num = (n, t, k) => `<div class="row" style="justify-content:space-between"><span><span class="lbl">${t}</span><br><bdi dir="ltr" style="font-size:18px">${esc(n)}</bdi></span><span class="row">${k === 'wa' ? '' : `<button class="btn2 sm" ${soon('المكالمات')} aria-label="اتصل بـ${esc(r)} على ${t}">اتصال</button>`}${k === 'call' ? '' : `<button class="btn2 sm" ${soon('الواتساب')} aria-label="واتساب ${esc(r)} على ${t}">واتساب</button>`}</span></div>`;
+  return `<div class="${box}"><div class="row" style="justify-content:space-between"><span class="row">${avatar(p, 64, r)}<b>بيانات المندوب</b></span><button class="btn2 sm" data-act="infoedit">عدّل البيانات</button></div>
+    ${p.done ? '' : '<div class="flag">لسه ماكمّلش بياناته. التطبيق هيطلبها منه أول ما يدخل.</div>'}
+    ${num(p.phone, 'رقم الدخول', p.k)}${p.more.map((x, i) => num(x.n, 'رقم ' + ['تاني', 'تالت', 'رابع'][i], x.k)).join('')}
+    ${p.addr ? `<div><span class="lbl">العنوان</span><br>${esc(p.addr)}</div>` : ''}${p.email ? `<div><span class="lbl">الإيميل</span><br><bdi dir="ltr" style="overflow-wrap:anywhere">${esc(p.email)}</bdi></div>` : ''}</div>`; };
 // القواعد جاهزة، والمدير يعدّل الخانات أو يوقف القاعدة. الخانة: d مسافة بالمتر، t وقت بالثواني، w وصف
 const UNITS = { d: [['متر', 'متر', 1], ['كيلو', 'كيلو', 1000]], t: [['ثواني', 'ثانية', 1], ['دقايق', 'دقيقة', 60], ['ساعات', 'ساعة', 3600]] };
 const WORDS = ['مستحيلة', 'عالية', 'مشكوك فيها'];
@@ -153,7 +255,7 @@ const REPS = ['محمد السيد', 'أحمد فتحي', 'كريم عادل', '
 function initial() {
   return {
     page: 'home', sel: 0, locSel: 0, routeRep: 'محمد السيد', routeDay: 'النهارده', repSel: 'محمد السيد',
-    fRep: 'الكل', fStatus: 'الكل', fMarkaz: 'الكل', cStatus: 'الكل', cMarkaz: 'الكل', range: 150, modal: null,
+    fRep: 'الكل', fStatus: 'الكل', fMarkaz: 'الكل', cStatus: 'الكل', cMarkaz: 'الكل', range: 150, modal: null, ov: [], rf: RF0(), an: AN0(), info: clone(INFO), d: null, de: {},
     tree: null, mGov: 'كفر الشيخ', del: null,
     a: { q: '', view: '', rep: '', sort: 'name', scope: ['', ''], open: '', sel: [], page: 0 }, am: null, tl: { lvl: 'مركز', g: 'كفر الشيخ', m: 'فوه' },
     rules: Object.fromEntries(RULES.map((r) => [r.id, { v: clone(r.v), off: '' }])), rd: {}, rlog: [],
@@ -187,6 +289,100 @@ function initial() {
     }
   };
 }
+
+// قايمة المناديب: 96 مندوب وهميين زيادة، بيظهروا في صفحة المناديب بس عشان نجرّب الشكل مع 100
+const XR = ['إبراهيم', 'حسن', 'محمود', 'مصطفى', 'طارق', 'وليد', 'عمرو', 'سامح', 'هاني', 'ياسر', 'شريف', 'رامي'].flatMap((a) => ['الشناوي', 'عبد الله', 'غنيم', 'النجار', 'شعبان', 'البنا', 'زيدان', 'الجمل'].map((b) => `${a} ${b}`));
+const XM = [['دسوق', 'كفر الشيخ'], ['قلين', 'كفر الشيخ'], ['مطوبس', 'كفر الشيخ'], ['بيلا', 'كفر الشيخ'], ['سيدي سالم', 'كفر الشيخ'], ['طنطا', 'الغربية'], ['زفتى', 'الغربية'], ['المحلة الكبرى', 'الغربية']];
+const xi = (r) => XR.indexOf(r);
+const seedX = (o) => { XR.forEach((r, i) => { const done = i % 13 !== 4;
+  o.info[r] = { phone: `01${i % 3}xxxx${1000 + i * 37}`, k: ['both', 'call', 'wa'][i % 3], more: [], addr: done ? `${XM[i % 8][0]}، ${XM[i % 8][1]}` : '', email: done ? `rep${i + 5}@example.com` : '', pic: done ? ['#3E6B8A', '#8A5A3E', '#5B4A8A', '#4A7A5B', '#8A3E5B'][i % 5] : '', done };
+  o.terr[r] = [['مركز', ...XM[i % 8]]]; o.hidden[r] = []; o.cfg[r] = { type: 'الكل', gallery: false, req: true }; }); return o; };
+const RF0 = () => ({ q: '', st: 'all', m: '', sort: 'todo', n: 20, page: 0, top: 0 });
+const xOff = new Set(XR.filter((r, i) => i % 41 === 7));
+const isOff = (r) => (S.susp ? S.susp.includes(r) : xOff.has(r));
+const rs_ = (r) => { const i = xi(r); if (i < 0) { const d = DAYS['النهارده'][r] || [null, null]; return { v: VISITS.filter((x) => x[0] === r).length, rv: S.review.filter((x) => x.rep === r).length, d: d[1] ? 'end' : d[0] ? 'on' : 'no', at: d[0] ? d[0][0] : '' }; }
+  if (isOff(r) || i % 9 === 3) return { v: 0, rv: 0, d: 'no', at: '' }; return { v: 3 + (i * 7) % 12, rv: i % 11 === 2 ? 1 + i % 4 : 0, d: i % 7 === 5 ? 'end' : 'on', at: `${8 + i % 2}:${String(5 + (i * 11) % 50).padStart(2, '0')} ص` }; };
+const RST = [['all', 'الكل', () => true], ['rv', 'زيارات للمراجعة', (r) => rs_(r).rv > 0], ['no', 'مابدأش اليوم', (r) => !isOff(r) && rs_(r).d === 'no'], ['info', 'بياناته ناقصة', (r) => !S.info[r].done], ['terr', 'مالوش مناطق', (r) => !S.terr[r].length], ['off', 'موقوف', isOff]];
+const govOf = () => { const g = {}; Object.values(S.terr).flat().forEach((t) => { if (t[0] === 'مركز') g[t[1]] = t[2]; }); return g; };
+const inM = (r, m, g) => !m || S.terr[r].some((t) => t[0] === 'مركز' ? t[1] === m : t[0] === 'منطقة' ? t[2] === m : t[1] === g[m]);
+const repPlace = (r) => { const t = S.terr[r]; return !t.length ? 'مالوش مناطق' : (t[0][0] === 'منطقة' ? t[0][2] : t[0][1]) + (t.length > 1 ? ` و${t.length - 1} كمان` : ''); };
+const repBadge = (r) => { const s = rs_(r); return isOff(r) ? ['bad', 'موقوف'] : s.rv ? ['wait', `${s.rv} للمراجعة`] : !S.info[r].done ? ['wait', 'بياناته ناقصة'] : s.d === 'no' ? ['none', 'مابدأش'] : s.d === 'end' ? ['ok', 'خلّص اليوم'] : ['ok', 'شغال']; };
+const urg = (r) => { const s = rs_(r); return isOff(r) ? -1 : s.rv ? 100 + s.rv : !S.info[r].done ? 50 : s.d === 'no' ? 20 : 0; };
+const repFind = (st = S.rf.st) => { const f = S.rf, g = govOf(), q = norm(f.q), d = west(f.q), test = RST.find((x) => x[0] === st)[2];
+  return allR().filter((r) => test(r) && inM(r, f.m, g) && (!q || norm(r).includes(q) || (/^[\dx]{3,}$/.test(d) && [S.info[r].phone, ...S.info[r].more.map((x) => x.n)].some((p) => p.includes(d)))))
+    .sort((a, b) => (f.sort === 'name' ? 0 : f.sort === 'most' ? rs_(b).v - rs_(a).v : f.sort === 'least' ? rs_(a).v - rs_(b).v : urg(b) - urg(a)) || a.localeCompare(b, 'ar')); };
+const repChips = () => `<div class="chips" role="group" aria-label="الحالة">${RST.map((x) => [x, repFind(x[0]).length]).filter(([x, n]) => n || x[0] === 'all' || x[0] === S.rf.st).map(([x, n]) => `<button class="fchip ${S.rf.st === x[0] ? 'on' : ''}" aria-pressed="${S.rf.st === x[0]}" data-act="rfst" data-arg="${x[0]}">${x[1]} ${n}</button>`).join('')}</div>`;
+const repFilters = () => `<select class="field" data-rf="m" aria-label="المركز"><option value="">كل المراكز</option>${Object.keys(govOf()).sort((a, b) => a.localeCompare(b, 'ar')).map((m) => `<option ${S.rf.m === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select><select class="field" data-rf="sort" aria-label="الترتيب">${[['todo', 'الأهم الأول'], ['name', 'بالاسم'], ['most', 'الأكتر زيارات'], ['least', 'الأقل زيارات']].map((o) => `<option value="${o[0]}" ${S.rf.sort === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+const vN = (n) => n === 0 ? 'مفيش زيارات' : n === 1 ? 'زيارة واحدة' : n === 2 ? 'زيارتين' : `${n} ${n > 10 ? 'زيارة' : 'زيارات'}`;
+const repDraw = () => { document.getElementById('rchips').innerHTML = repChips(); document.getElementById('rlist').innerHTML = repRows(); };
+const RF_ACT = { rfst: (a) => { Object.assign(S.rf, { st: a, n: 20, page: 0 }); repDraw(); document.querySelector('.fchip.on').scrollIntoView({ block: 'nearest', inline: 'center' }); }, rfclear: () => { S.rf = RF0(); render(); } };
+const NOREP = '<div style="padding:28px 12px;text-align:center"><p>مفيش مندوب بالاختيارات دي</p><button class="btn2 sm" style="margin:10px auto 0" data-act="rfclear">امسح البحث والفلاتر</button></div>';
+document.addEventListener('input', (e) => { if (e.target.id !== 'rq') return; Object.assign(S.rf, { q: e.target.value, n: 20, page: 0 }); repDraw(); });
+document.addEventListener('change', (e) => { const k = e.target.dataset.rf; if (!k) return; Object.assign(S.rf, { [k]: e.target.value, n: 20, page: 0 }); repDraw(); });
+const allR = () => [...REPS, ...XR];
+const PER = 25;
+const repRows = () => { const a = repFind(), f = S.rf, from = f.page * PER, last = Math.ceil(a.length / PER) - 1; return !a.length ? `<div class="panel">${NOREP}</div>` : `<div class="panel" style="padding:0;overflow:hidden"><div class="tbl"><table><thead><tr><th>المندوب</th><th>المكان</th><th>بدأ اليوم</th><th>زيارات النهارده</th><th>الحالة</th></tr></thead><tbody>${a.slice(from, from + PER).map((r) => { const b = repBadge(r), s = rs_(r); return `<tr class="click" data-act="rep" data-arg="${esc(r)}"><td><button data-act="rep" data-arg="${esc(r)}" style="display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;min-height:36px;cursor:pointer;font-weight:700;color:#111">${avatar(S.info[r], 32, r)}${esc(r)}</button></td><td>${esc(repPlace(r))}</td><td>${s.at || '<span class="note">لأ</span>'}</td><td>${s.v}</td><td><span class="badge ${b[0]}">${b[1]}</span></td></tr>`; }).join('')}</tbody></table></div></div>
+  <div class="row" style="justify-content:space-between;margin-top:10px"><span class="note">من ${from + 1} لـ${Math.min(from + PER, a.length)} من ${a.length}</span>${last ? `<span class="row"><button class="btn2 sm" data-act="rfpage" data-arg="-1" ${f.page ? '' : 'disabled'}>السابق</button><button class="btn2 sm" data-act="rfpage" data-arg="1" ${f.page < last ? '' : 'disabled'}>التالي</button></span>` : ''}</div>`; };
+
+// التحليل: كل الأرقام هنا محسوبة من بيانات وهمية ثابتة، لحد امبارح
+const WHY = ['الموقع بعيد أو مش متأكّد', 'الموقع ضعيف', 'الصورة قديمة', 'اترفعت متأخر', 'سرعة مستحيلة', 'موقع مزيّف'], WHYC = [.36, .6, .77, .89, .96, 1];
+const rnd_ = (a, b) => { let x = Math.imul(a * 374761 + b * 668265 + 13, 1274126177); x ^= x >>> 15; x = Math.imul(x, 2246822519); x ^= x >>> 13; return (x >>> 0) % 10000 / 10000; };
+const dBack = (d) => { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - 1 - d); return x; };
+const dName = (d) => new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' }).format(dBack(d));
+const isFri = (d) => dBack(d).getDay() === 5;
+const HIST = {};
+const hist = (r) => HIST[r] || (HIST[r] = (() => { const i = REPS.includes(r) ? REPS.indexOf(r) : xi(r) < 0 ? -1 : 4 + xi(r), base = i % 14 === 9 ? 3 : 6 + rnd_(i, 1) * 8;
+  return Array.from({ length: 364 }, (_, d) => { const w = WHY.map(() => 0); if (i < 0 || isFri(d) || rnd_(i, d + 500) < .05) return [0, w]; const v = Math.round(base * (.75 + .5 * rnd_(i, d + 900)) * (1 - d * .0008));
+    for (let k = 0; k < v; k++) if (rnd_(i * 41 + k, d + 2000) < (i % 17 === 3 ? .2 : .045)) { const z = rnd_(i * 43 + k, d + 5000); w[WHYC.findIndex((c) => z < c)]++; } return [v, w]; }); })());
+const sum = (a) => a.reduce((x, y) => x + y, 0), nf = (n) => n.toLocaleString('en-US'), f1 = (n) => String(Math.round(n * 10) / 10);
+const AN0 = () => ({ p: 30, from: '', to: '', m: '', reps: [], shown: [], open: false, q: '', low: false });
+const anData = () => { const [off, p] = anRange(), one = anR(), A = S.an, reps = one ? [one] : anPool().filter((r) => !A.reps.length || A.reps.includes(r));
+  const wd = Math.max(1, Array.from({ length: p }, (_, i) => off + i).filter((d) => !isFri(d)).length), tot = (r, from = off) => sum(hist(r).slice(from, from + p).map((x) => x[0]));
+  const now = sum(reps.map((r) => tot(r))), was = sum(reps.map((r) => tot(r, off + p))), why = WHY.map((_, k) => sum(reps.map((r) => sum(hist(r).slice(off, off + p).map((x) => x[1][k])))));
+  const days = Array.from({ length: p }, (_, i) => [off + i, sum(reps.map((r) => hist(r)[off + i][0]))]).reverse(), step = p > 45 ? 7 : 1, bars = [];
+  for (let i = p % step ? p % step - step : 0; i < p; i += step) { const x = days.slice(Math.max(0, i), i + step); bars.push([step === 1 ? dName(x[0][0]) : x.length === 1 ? dName(x[0][0]) : `${dName(x[0][0])} لـ${dName(x[x.length - 1][0])}`, sum(x.map((y) => y[1])), step === 1 && isFri(x[0][0])]); }
+  const rank = reps.map((r) => [r, tot(r) / wd]).sort((a, b) => b[1] - a[1]), avg = reps.length ? now / reps.length / wd : 0;
+  const cust = reps.length * 22, seen = Math.round(cust * p / (p + 8)), mk = {}; reps.forEach((r) => { const t = S.terr[r][0]; if (!t) return; const k = t[0] === 'منطقة' ? t[2] : t[1]; mk[k] = (mk[k] || 0) + tot(r); });
+  return { one: one || reps.length === 1, week: step === 7, reps, now, was, why, bars, rank, avg, cust, seen, mk: Object.entries(mk).sort((a, b) => b[1] - a[1]), weak: rank.filter((x) => x[1] < avg / 2) }; };
+const hbars = (rows, act) => { const mx = Math.max(...rows.map((r) => r[1]), 1); return rows.map((r) => { const inner = `<span>${esc(r[0])}</span><i style="width:${Math.max(1, r[1] / mx * 100)}%"></i><b>${r[2]}</b>`; return act ? `<button class="hb" data-act="anrep" data-arg="${esc(r[0])}">${inner}</button>` : `<div class="hb">${inner}</div>`; }).join(''); };
+const iso = (d) => { const x = dBack(d); return [x.getFullYear(), String(x.getMonth() + 1).padStart(2, '0'), String(x.getDate()).padStart(2, '0')].join('-'); };
+const agoOf = (s) => { const [y, m, d] = s.split('-').map(Number); return Math.round((dBack(0) - new Date(y, m - 1, d, 12)) / 864e5); };
+// المدة: [كام يوم قبل امبارح آخر يوم فيها، وعدد أيامها]
+const anRange = () => { const A = S.an; if (A.p !== 'c') return [0, A.p]; const off = agoOf(A.to); return [off, agoOf(A.from) - off + 1]; };
+const anPool = () => { const g = govOf(); return allR().filter((r) => !isOff(r) && inM(r, S.an.m, g)); };
+const anFilters = () => { const A = S.an, n = A.reps.length, one = anR(), date = (k, t) => `<label for="an${k}">${t}<input class="field" type="date" id="an${k}" data-an="${k}" value="${A[k]}" min="${iso(181)}" max="${iso(0)}"></label>`;
+  return `<div class="anf"><div class="${one ? '' : 'two'}"><select class="field" id="anp" data-an="p" aria-label="المدة">${[[7, 'آخر 7 أيام'], [30, 'آخر 30 يوم'], [91, 'آخر 3 شهور'], ['c', 'من تاريخ لتاريخ']].map((o) => `<option value="${o[0]}" ${A.p === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>${one ? '' : `<select class="field" id="anm" data-an="m" aria-label="المركز"><option value="">كل المراكز</option>${Object.keys(govOf()).sort((a, b) => a.localeCompare(b, 'ar')).map((m) => `<option ${A.m === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>`}</div>
+  ${A.p === 'c' ? `<div class="two">${date('from', 'من')}${date('to', 'إلى')}</div><span id="anerr" role="alert" style="color:#B91C1C">${A.from > A.to ? 'تاريخ "من" لازم يكون قبل تاريخ "إلى"' : ''}</span>` : ''}
+  ${one ? '' : `<button class="field pickb" id="anrb" data-act="anopen" aria-expanded="${A.open}"><span>${!n ? 'كل المناديب' : n === 1 ? esc(A.reps[0]) : n === 2 ? A.reps.map(esc).join('، ') : `${n} ${n > 10 ? 'مندوب' : 'مناديب'} مختارين`}</span></button>
+  ${A.open ? `<div class="abox"><input class="field" type="search" id="anq" placeholder="دوّر على مندوب" aria-label="دوّر على مندوب" value="${esc(A.q)}"><div class="anlist" id="anlist">${[...anPool()].sort((a, b) => A.shown.includes(b) - A.shown.includes(a) || a.localeCompare(b, 'ar')).map((r) => `<label class="arep" ${norm(r).includes(norm(A.q)) ? '' : 'hidden'}><input type="checkbox" data-anr="${esc(r)}" ${A.reps.includes(r) ? 'checked' : ''}><span>${esc(r)}</span></label>`).join('')}</div><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-act="anopen">تمام</button>${n ? '<button class="btn2 sm" data-act="anclear">كل المناديب</button>' : ''}</div></div>` : ''}`}</div>`; };
+const anBody = () => { if (S.an.p === 'c' && S.an.from > S.an.to) return ''; const D = anData(), bad = sum(D.why); if (!D.now) return '<div class="abox"><p>مفيش زيارات في المدة دي</p></div>';
+  const ch = Math.round((D.now - D.was) / (D.was || 1) * 100), delta = !D.was ? '' : ch === 0 ? 'زي المدة اللي قبلها' : `${ch > 0 ? '▲ أكتر' : '▼ أقل'} بـ${Math.abs(ch)}% من المدة اللي قبلها`;
+  const raw = Math.max(...D.bars.map((b) => b[1])), mag = 10 ** Math.floor(Math.log10(raw)), top = [1, 2, 4, 6, 8, 10].map((k) => k * mag).find((k) => k >= raw), half = D.bars[Math.floor(D.bars.length / 2)];
+  const list = S.an.low ? D.rank.slice(-5).reverse() : D.rank.slice(0, 5);
+  return `<div class="kgrid"><div class="kt">الزيارات<b>${nf(D.now)}</b><small>${delta}</small></div><div class="kt">من غير أي علامة شك<b>${Math.round((1 - bad / D.now) * 100)}%</b><small>${nf(bad)} زيارة عليها علامات</small></div>
+    <div class="kt">متوسط المندوب في يوم الشغل<b>${f1(D.avg)}</b><small>زيارة، من غير الجمعة</small></div><div class="kt">عملاء اتزاروا<b>${nf(D.seen)}</b><small>من ${nf(D.cust)}، وفاضل ${nf(D.cust - D.seen)} محدش زارهم</small></div></div>
+  ${!D.one && D.weak.length ? `<div class="flag"><span>${D.weak.length === 1 ? 'فيه مندوب زياراته' : D.weak.length === 2 ? 'فيه مندوبين زياراتهم' : `فيه ${D.weak.length} ${D.weak.length > 10 ? 'مندوب' : 'مناديب'} زياراتهم`} أقل من نص المتوسط: ${D.weak.slice(-3).reverse().map((x) => esc(x[0])).join('، ')}${D.weak.length > 3 ? ' وغيرهم' : ''}</span></div>` : ''}
+  <div class="abox"><h2>${D.week ? 'الزيارات كل أسبوع' : 'الزيارات كل يوم'}</h2><span class="muted" id="antip" aria-live="polite">دوس على أي عمود تشوف رقمه</span>
+    <div class="acols">${[1, .5].map((k) => `<span class="agrid" style="bottom:${k * 100}%"><i>${nf(top * k)}</i></span>`).join('')}${D.bars.map((b) => `<span class="acol" data-tip="${b[0]}: ${b[2] ? 'جمعة، إجازة' : `${nf(b[1])} زيارة`}"><i style="height:${b[1] / top * 100}%"></i></span>`).join('')}</div>
+    <div class="axis"><span>${D.bars[0][0].split(' لـ')[0]}</span><span>${half[0].split(' لـ')[0]}</span><span>${D.bars[D.bars.length - 1][0].split(' لـ').pop()}</span></div>
+    <details><summary style="cursor:pointer;min-height:32px;font-weight:600">الأرقام في جدول</summary><table class="atab"><thead><tr><th>${D.week ? 'الأسبوع' : 'اليوم'}</th><th>الزيارات</th></tr></thead><tbody>${D.bars.map((b) => `<tr><td>${b[0]}${b[2] ? ' (جمعة)' : ''}</td><td>${nf(b[1])}</td></tr>`).join('')}</tbody></table></details></div>
+  ${D.one ? '' : `<div class="abox"><h2>ترتيب المناديب</h2><span class="muted">متوسط الزيارات في يوم الشغل. دوس على المندوب تشوف تحليله.</span><div class="chips"><button class="fchip ${S.an.low ? '' : 'on'}" aria-pressed="${!S.an.low}" data-act="anlow" data-arg="">الأكتر زيارات</button><button class="fchip ${S.an.low ? 'on' : ''}" aria-pressed="${S.an.low}" data-act="anlow" data-arg="1">الأقل زيارات</button></div>${hbars(list.map((x) => [x[0], x[1], f1(x[1])]), true)}</div>`}
+  <div class="abox"><h2>أسباب الشك في الزيارات</h2>${bad ? hbars(D.why.map((n, k) => [WHY[k], n, nf(n)]).filter((x) => x[1]).sort((a, b) => b[1] - a[1])) : '<p>مفيش زيارات عليها علامات في المدة دي</p>'}</div>
+  ${D.one || S.an.m || D.mk.length < 2 ? '' : `<div class="abox"><h2>الزيارات حسب المركز</h2>${hbars(D.mk.map((x) => [x[0], x[1], nf(x[1])]))}</div>`}`; };
+const anTip = (e) => { const c = e.target.closest && e.target.closest('.acol'); if (!c) return; document.querySelectorAll('.acol.on').forEach((x) => x.classList.remove('on')); c.classList.add('on'); document.getElementById('antip').textContent = c.dataset.tip; };
+document.addEventListener('pointerover', anTip); document.addEventListener('click', anTip);
+document.addEventListener('change', (e) => { const k = e.target.dataset.an, r = e.target.dataset.anr, A = S.an, v = e.target.value;
+  if (r) { const y = document.getElementById('anlist').scrollTop; A.reps = e.target.checked ? [...A.reps, r] : A.reps.filter((x) => x !== r); render(); document.getElementById('anlist').scrollTop = y; [...document.querySelectorAll('[data-anr]')].find((x) => x.dataset.anr === r).focus({ preventScroll: true }); return; }
+  if (!k) return;
+  if ((k === 'from' || k === 'to') && !(v && e.target.validity.valid)) { document.getElementById('anerr').textContent = `اختار تاريخ من ${dName(181)} لحد ${dName(0)}`; return; }
+  if (k === 'p' && v === 'c') { const [off, p] = anRange(); Object.assign(A, { from: iso(off + p - 1), to: iso(off) }); }
+  A[k] = k === 'p' && v !== 'c' ? Number(v) : v; if (k === 'm') { const ok = anPool(); A.reps = A.reps.filter((x) => ok.includes(x)); }
+  render(); document.getElementById('an' + k).focus({ preventScroll: true }); });
+document.addEventListener('input', (e) => { if (e.target.id !== 'anq') return; S.an.q = e.target.value; document.querySelectorAll('.arep').forEach((x) => { x.hidden = !norm(x.textContent).includes(norm(S.an.q)); }); });
+const AN_ACT = { anopen: () => { const A = S.an; Object.assign(A, { open: !A.open, q: '', shown: [...A.reps] }); render(); document.getElementById(A.open ? 'anq' : 'anrb').focus({ preventScroll: true }); }, anclear: () => { Object.assign(S.an, { reps: [], open: false }); render(); document.getElementById('anrb').focus({ preventScroll: true }); } };
+const AN_NOTE = 'أرقام وهمية للتجربة · لحد امبارح';
+const ovTop = () => S.ov[S.ov.length - 1];
+const anR = () => (ovTop() && ovTop().t === 'ana' ? ovTop().r : '');
 let S;
 const set = (o) => { Object.assign(S, o); render(); };
 function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none'; }, 2600); }
@@ -257,7 +453,7 @@ const NAT = {
 };
 const custCount = (m) => m[2].reduce((s, a) => s + a[1], 0);
 
-S = initial();
+S = seedX(initial());
 const uniq = (a) => [...new Set(a)];
 const GAL = '<span class="badge gal">من المعرض</span>';
 const TYPES = [['الكل', 'تجار ومزارع'], ['تاجر', 'تجار بس'], ['مزرعة', 'مزارع بس']];
@@ -299,13 +495,22 @@ const inMk = (l, n, p, m) => (l === 'مركز' && n === m[0]) || (l === 'منط�
 const dropGrants = (test) => { let n = 0; for (const r in S.terr) { const b = S.terr[r].length; S.terr[r] = S.terr[r].filter((t) => !test(t)); n += b - S.terr[r].length; } return n; };
 
 const PAGES = [
-  ['home', 'الرئيسية'], ['review', 'المراجعة'], ['locs', 'مواقع العملاء'], ['reqs', 'طلبات المناطق'], ['route', 'خط السير'],
+  ['home', 'الرئيسية'], ['ana', 'التحليل'], ['review', 'المراجعة'], ['locs', 'مواقع العملاء'], ['reqs', 'طلبات المناطق'], ['route', 'خط السير'],
   ['visits', 'الزيارات'], ['custs', 'العملاء'], ['areas', 'المناطق'], ['reps', 'المناديب'], ['rules', 'القواعد'], ['settings', 'الإعدادات']
 ];
 const MAPS = {};
 let mapSeq = 0;
 function mapBox(spec, h) { const id = 'm' + (++mapSeq); MAPS[id] = spec; return `<div class="map" id="${id}" data-map="${id}" style="height:${h || 340}px">الخريطة محتاجة نت</div>`; }
 const COLORS = { ok: '#1B5E20', wait: '#C77700', bad: '#B91C1C', cust: '#1F4FB5', none: '#666' };
+// مسار الطرق بين كل نقطتين (جاي مرة واحدة من OSRM على بيانات OpenStreetMap): [المسار مضغوط، والمسافة بالمتر]
+const ROADS = {"31.1315,30.6430>31.1355,30.6470":["wj_}Do}_zD[RoAt@Qk@??Sm@IUQi@Oc@EMa@oAGOEOEQCOCQIu@KG?u@Ge@COGm@Ea@EYScBoAP}@Li@JEBA?ABGHu@rAAKAKCIW{@GScBmFKDeAj@A@",856],"31.1355,30.6470>31.1445,30.6550":["cd`}Dgw`zD@AdAk@JEy@kCAGCIAIAKCKCIaBaFe@uA{@eCcA}CCKEKEKc@iAIQGMACAE?CAEAGCECCGAAUAMAMAMCKUcAEWS}@Ow@Kg@CKQ}@Ow@Qy@k@oCI[Oy@Mm@Q{@c@{BEUEUe@cCUFj@pCWHcNxEcC|@qAd@aBh@kA`@yEbB",1912],"31.1445,30.6550>31.1465,30.6570":["q{a}DcgbzDeCz@yBwGUKwAcESk@",371],"31.1465,30.6570>31.1225,30.6510":["sgb}D{ubzDRj@vAbETJxBvG~I_DjAa@`Bi@pAe@bC}@bNyEVIH`@R`AR|@Nz@Px@H`@PCOy@Mm@Q{@c@{BEUEUe@cCKa@Ic@UiAI]}@oEaA_Fq@gDIk@Mk@sAsGOy@CMCGCMGe@AS?K?MBO@IJo@d@m@PMRKTETChAIbEKfKIhHGf@Af@@d@Bf@Df@FvAVVFTDRF^N\\NdBt@vHjDhH~CrGfD|FtC|HrDt@\\xDjBvCvAvBfAv@b@z@f@z@j@x@n@t@r@r@v@n@z@p@bAn@dAl@fAl@fAZl@Nl@Hp@Fp@Bp@@p@?z@@tCBdC@V@TgATm@Ne@LE@k@Ng@Na@No@TE@m@Tk@RGB_@Lg@TYLDRINGHKHGFLj@",5415],"31.1225,30.6510>31.1305,30.6410":["{q}|DapazDPx@?@?BA?KBA@AB@BfAnFDNDRBTBRBT@l@?FBZFXLb@q@z@e@n@eA~Ak@|@[b@Y`@]^_@^_Az@_BnAeBnAy@l@gAx@gA~@mDhCEBG@E?GAEAICKCMCK@K@KDKFGHGJELCLAL@N?H@D?FADAHEDCD_@ZeDlCcAv@SLULUJUJu@X]N}@^GBg@^OJe@\\Yw@",1543],"31.1285,30.6580>31.1245,30.6540":["ix~|D{ybzD{@GOfBADAFCDE@Ep@KdAKnAE^A^A`@@^d@GXE^Gx@ODAXEFAn@Gd@CB?d@CLAXAPCVARAl@A@RB\\Hp@BPDZDVFj@Hl@Fl@BZBXDZPd@Zt@R^BCDCl@Sf@Ql@Sb@OhBo@`@MBA",973],"31.1245,30.6540>31.1205,30.6490":["g_~|D{bbzDr@YbCiAJGJGJKDO@OAIp@I~@MxAQzAYrASTATEpAWDJFHFFFJDJ@LZzBfDS?z@@tCBdC@V@TBh@B`AA`AC~@Ab@CX?PDPDNLFRFf@f@u@nAc@p@y@rAq@`AY^S\\",1255],"31.1205,30.6490>31.0925,30.6750":["ye}|D}bazDR]X_@u@y@p@}@~@oAd@m@PWh@q@dByBIO]k@{@{AKUIWEYCYCqAAmA?OBQDOFMHKVWHGJEJCJCJAJ@J@JBJB`@Z~IzOpSh_@nNhWlFtJ\\z@Pj@\\lABNTbA~AbH~A`HtAlGRz@BJT~@BJLInHmEr@]bE}BfHuD~@k@vDyBrFwDVSTSXWVYTYTYnLgQdC{DtAsB^i@PW`DwEhAeBT]zIqMdCoDd@u@bEaGjCqDV_@PYN[L]Ha@Fa@Fc@Da@Bc@@c@@c@NwPTuUPgTH{HFsEN{Q?cA?uCAuCCuCEuCA{@G?Y@a@@IBA?y@?eAQ[K_@GmBa@y@SyCy@c@OYOa@SWSYSWO]QQMKGOKGAGCKCDi@D_@Ba@L{@Ba@Fw@Fk@@E@IDYDOBOfF~@",8315],"31.1385,30.6410>31.1335,30.6390":["iy`}Duo_zD`@hAL\\Zr@BFp@a@lCjECBc@`@PVf@r@b@n@FHX\\FFd@\\VRTP^h@Zd@HH@D@F?D?F@DBDR`@LOJOJMLKNILIr@[r@]NINKLMV]XSHGFGFGDIJKJKHGJGlBeA`@UNKdAg@PIISIDw@`@",995],"31.1765,30.6110>31.1805,30.6170":["kgh}DouyyD???RAVCn@Cr@A`@Cn@Aj@Cr@QnCAP?LBd@m@`AIPk@u@QOSQOKKEKCSCQCOEKGGGAI?]?kACw@Ew@Iq@Qw@u@wCg@mBYoAs@sBYcAc@kBUcA]uAY}@a@{AWyAAI@G@KRg@@I@IA[Iq@KmACWESGQ",1288],"31.1805,30.6170>31.1845,30.6190":["w}h}DyzzyDM[EKGGMC_@EuAOk@GOEGEEGAG?G?EDm@BW?IAKEUKSEKMYK_@OWIIGEg@UECEGEKK_@a@iBu@Lc@F_@Ba@Bi@?oCGS?",601],"31.1845,30.6190>31.1795,30.6230":["avi}Dkk{yDR?nCFh@?`@C^Cb@Gt@MVEnCa@~AWdBYn@Il@I\\C`@AfABvAHfAFR@~AJrAHfAFAK?S?G]?ICCEK]Qi@}@}Bk@mAm@iBaAiCe@iA",1147],"31.1305,30.6410>31.1310,30.6440":["gd_}Doq_zDGO_@eAQi@Um@Yu@q@mB@E\\m@DGDGKOKQKSGOAAUg@GMx@i@RM",348],"31.0925,30.6750>31.1025,30.6650":["yzw|DwhfzDgF_ACNENEXAHADGj@i@YWIIEa@Qc@Qw@a@eAc@q@K]GGAECEACEGEECoAg@KXMZe@pAq@jBM\\]z@a@bA]`AO`@Qb@Ql@INKPELCJ?^?Z?r@?f@?t@?z@A~@ErBCx@SjDIn@Gh@]zCOz@WdBQrAWhBOzAUtB[xDQdB",1687],"31.1345,30.6360>31.1385,30.6410":["k_`}D{v~yDBA_BwCs@\\s@ZMHOHMJKLKNMNSa@CEAE?G?EAGAEII[e@_@i@UQWSe@]GGY]GIc@o@g@s@QWb@a@BCmCkEq@`@CG[s@M]a@iA",755],"31.1845,30.6190>31.1765,30.6120":["avi}Dkk{yDR?nCFh@?`@C^Cb@Gt@M`@hBJ^DJDFDBf@TFDHHNVJ^LXDJJRDT@J?HCVEl@?D?F@FDFFDNDj@FtAN^DLBFFDJTl@DRBVJlAHp@@ZAHAHSf@AJAF@HVxA`@zAX|@\\tATbAb@jBXbAr@rBXnAf@lBt@vCPv@Hp@Dv@Bv@?jA?\\@HFFJFNDPBRBJBJDNJRPPNj@t@HQl@aACe@?M@QPoCBs@@k@Bo@@a@Bs@Bo@@W?SAOI]G[EYEWE]A]AM",1987],"31.1315,30.6430>31.1310,30.6440":["wj_}Do}_zDRKCGU_@x@g@AAUg@GMx@i@RM",157],"31.1285,30.6580>31.1025,30.6650":["ix~|D{ybzD{@GOfBADAFCDE@Ep@KdAKnAFEHGHCnAg@~Am@t@Yr@WPIr@U|B}@FCxFyBnBw@vBw@DA^MFC`Bq@dBu@v@b@z@f@z@j@x@n@t@r@r@v@n@z@p@bAn@dAl@fAl@fAZl@vFbK~IzOpSh_@nNhWlFtJ\\z@Pj@Z]V_AHEDGbAoARc@tAeDpAsCFS@G@E?ENy@BURiAFi@RkBFu@D}@DeA?gACeBC{@CqAAc@?a@B_@J_@J]\\w@^s@FUF_@B[D]B_@Hi@BWVaAZaAFQt@cClBuGzA_Fv@}BvA{Ev@uC|A_GfA}Et@cD~@cEJa@BKDIDIBABABAFAJ@ZLbFhBl@RfAh@`@PL@NAHKDIBIFYF[Fy@RkCVgCXuCpAyM",6222],"31.1765,30.6110>31.1765,30.6120":["kgh}DouyyDAOI]G[EYEWE]A]AM",97]};
+const unpoly = (s) => { const out = []; let i = 0, a = 0, b = 0; const next = () => { let r = 0, sh = 0, c; do { c = s.charCodeAt(i++) - 63; r |= (c & 31) << sh; sh += 5; } while (c >= 32); return r & 1 ? ~(r >> 1) : r >> 1; }; while (i < s.length) { a += next(); b += next(); out.push([a / 1e5, b / 1e5]); } return out; };
+const road = (a, b) => ROADS[[a, b].map((p) => p.map((x) => x.toFixed(4)).join(',')).join('>')];
+// على الطريق خط كامل، ومن الطريق للمكان نفسه خط منقّط. ولو مفيش مسار، خط مستقيم متقطّع
+const drawRoute = (m, pts) => pts.slice(1).flatMap((b, i) => { const a = pts[i], r = road(a, b); if (!r) { L.polyline([a, b], { color: '#1B5E20', weight: 3, dashArray: '6 6' }).addTo(m); return []; }
+  const g = unpoly(r[0]); L.polyline(g, { color: '#fff', weight: 8, opacity: .9 }).addTo(m); L.polyline(g, { color: '#1B5E20', weight: 5 }).addTo(m);
+  [[a, g[0]], [g[g.length - 1], b]].forEach((x) => L.polyline(x, { color: '#1B5E20', weight: 3, dashArray: '1 7' }).addTo(m)); return g; });
+const legText = (p, v) => { const r = road(p[7], v[7]), t = minutes(v[4]) - minutes(p[4]); return `${r ? (r[1] / 1000).toFixed(1) + ' كم · ' : ''}${t} د`; };
 function buildMaps() {
   if (typeof L === 'undefined') return;
   document.querySelectorAll('[data-map]').forEach((el) => {
@@ -313,16 +518,16 @@ function buildMaps() {
     const m = L.map(el, { scrollWheelZoom: false }).setView(sp.center || C0, sp.zoom || 13);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
     const pts = [];
-    if (sp.line) L.polyline(sp.line, { color: '#1B5E20', weight: 3, dashArray: '6 6' }).addTo(m);
+    const path = sp.line ? drawRoute(m, sp.line) : [];
     if (sp.circle) L.circle(sp.circle[0], { radius: sp.circle[1], color: '#1F4FB5', weight: 1, fillOpacity: 0.08 }).addTo(m);
     (sp.markers || []).forEach((k) => {
       pts.push(k.ll);
-      const mk = k.word ? L.marker(k.ll, { zIndexOffset: 500, icon: L.divIcon({ className: '', html: `<div style="width:52px;height:26px;border-radius:8px;background:${COLORS[k.tone]};color:#fff;font:700 13px Cairo;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)">${k.word}</div>`, iconSize: [52, 26], iconAnchor: k.word === 'بداية' ? [26, 34] : [26, -8] }) }) : k.num
-        ? L.marker(k.ll, { icon: L.divIcon({ className: '', html: `<div style="width:26px;height:26px;border-radius:50%;background:${COLORS[k.tone]};color:#fff;font:700 13px Cairo;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)">${k.num}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) })
+      const mk = k.word ? L.marker(k.ll, { zIndexOffset: 500, icon: L.divIcon({ className: '', html: `<div style="width:52px;height:26px;border-radius:8px;background:${COLORS[k.tone]};color:#fff;font:700 15px Cairo;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)">${k.word}</div>`, iconSize: [52, 26], iconAnchor: k.word === 'بداية' ? [26, 34] : [26, -8] }) }) : k.num
+        ? L.marker(k.ll, { icon: L.divIcon({ className: '', html: `<div style="width:26px;height:26px;border-radius:50%;background:${COLORS[k.tone]};color:#fff;font:700 15px Cairo;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)">${k.num}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) })
         : L.circleMarker(k.ll, { radius: 9, color: '#fff', weight: 2, fillColor: COLORS[k.tone], fillOpacity: 1 });
       mk.addTo(m); if (k.label) mk.bindTooltip(k.label, { direction: 'top' });
     });
-    const fit = () => { m.invalidateSize(); if (sp.fit && pts.length > 1) m.fitBounds(pts, { padding: [40, 40], maxZoom: 16 }); };
+    const fit = () => { m.invalidateSize(); if (sp.fit && pts.length > 1) m.fitBounds([...pts, ...path], { padding: [40, 40], maxZoom: 16 }); };
     fit(); setTimeout(fit, 250);
   });
 }
@@ -337,11 +542,11 @@ const PG = {
       <button class="kpi" data-act="page" data-arg="locs"><span>مواقع عملاء مستنية موافقة</span><b style="color:#6B4500">${S.locs.length}</b></button>
       <button class="kpi" data-act="page" data-arg="reqs"><span>طلبات مناطق</span><b style="color:#1F4FB5">${S.reqs.length}</b></button>
     </div>
-    <div class="grid2">
+    <div class="grid2 homeg">
       <div class="panel"><h2>المناديب النهارده</h2><div class="tbl"><table><thead><tr><th>المندوب</th><th>بدأ</th><th>خلّص</th><th>الزيارات</th><th>مشكوك فيها</th><th></th></tr></thead><tbody>
         ${byRep.map((r) => `<tr><td>${r[0]}</td><td>${dayCell(r[0], 0, 'النهارده')}</td><td>${dayCell(r[0], 1, 'النهارده')}</td><td>${r[1]}</td><td>${r[2] ? `<span class="badge wait">${r[2]}</span>` : '0'}</td><td><button class="btn2 sm" data-act="route" data-arg="${r[0]}">خط السير</button></td></tr>`).join('')}
       </tbody></table></div></div>
-      <div class="panel"><h2>زيارات النهارده على الخريطة</h2>${mapBox({ fit: true, markers: VISITS.map((v) => ({ ll: v[7], tone: v[6], label: v[0] + ' · ' + v[1] + ' · ' + v[4] })) })}
+      <div class="panel"><h2>زيارات النهارده على الخريطة</h2>${mapBox({ fit: true, markers: VISITS.map((v) => ({ ll: v[7], tone: v[6], label: v[0] + ' · ' + v[1] + ' · ' + v[4] })) }, 230)}
       <div class="row note"><span class="badge ok">اتقبلت</span><span class="badge wait">مشكوك فيها</span><span class="badge bad">مرفوضة</span></div></div>
     </div>`;
   },
@@ -398,13 +603,13 @@ const PG = {
     ${REPS.map((r) => `<div class="tnode"><span><b>${r}</b> <span class="note">· ${S.cfg[r].req ? 'مفتوح' : 'مقفول'}</span></span>${reqSwitch(r)}</div>`).join('')}</div>`,
   route: () => {
     const vs = VISITS.filter((v) => v[0] === S.routeRep), d = DAYS[S.routeDay][S.routeRep], [from, to] = d;
-    const end = (x, i) => `<tr style="background:#F6FAF5"><td><span class="badge ${i ? 'none' : 'ok'}">${i ? 'نهاية' : 'بداية'}</span></td><td><b>${i ? 'نهاية اليوم' : 'بداية اليوم'}</b></td><td>${dayCell(S.routeRep, i, S.routeDay)}</td><td>${x ? `<span class="note">دقة ${x[2]} متر</span>` : ''}</td><td></td></tr>`;
+    const end = (x, i) => `<tr style="background:#F6FAF5"><td><span class="badge ${i ? 'none' : 'ok'}">${i ? 'نهاية' : 'بداية'}</span></td><td><b>${i ? 'نهاية اليوم' : 'بداية اليوم'}</b></td><td>${dayCell(S.routeRep, i, S.routeDay)}</td><td>${x ? `<span class="note">دقة ${x[2]} متر</span>` : ''}</td></tr>`;
     const sel = (id, opts, cur, model) => `<select id="${id}" class="field" data-model="${model}">${opts.map((o) => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
     return `<div><h1>خط السير</h1><p class="sub">بداية اليوم ونهايته والزيارات بالترتيب، مش تتبع طول اليوم</p></div>
     <div class="filters">${sel('rr', REPS, S.routeRep, 'routeRep')}${sel('rd', ['النهارده', 'امبارح'], S.routeDay, 'routeDay')}</div>
-    <div class="grid2"><div class="panel">${mapBox({ fit: true, line: [from && from[1], ...vs.map((v) => v[7]), to && to[1]].filter(Boolean), markers: [...vs.map((v, i) => ({ ll: v[7], tone: v[6], num: i + 1, label: v[1] + ' · ' + v[4] })), ...(from ? [{ ll: from[1], tone: 'ok', word: 'بداية', label: 'بداية اليوم · ' + from[0] }] : []), ...(to ? [{ ll: to[1], tone: 'none', word: 'نهاية', label: 'نهاية اليوم · ' + to[0] }] : [])] }, 420)}</div>
-    <div class="panel">${dayLen(d) ? `<b>مدة اليوم: ${dayLen(d)}</b>` : ''}<div class="tbl"><table><thead><tr><th>#</th><th>العميل</th><th>الوقت</th><th>من اللي قبلها</th><th>الحالة</th></tr></thead><tbody>
-    ${end(from, 0)}${vs.map((v, i) => `<tr><td>${i + 1}</td><td>${esc(v[1])}<div class="note">${esc(v[2])}</div></td><td>${v[4]}</td><td>${i ? ['2.1 كم · 45 د', '1.4 كم · 30 د', '3.0 كم · 25 د', '1.8 كم · 85 د'][(i - 1) % 4] : '<span class="note">أول زيارة</span>'}</td><td><span class="badge ${v[6]}">${v[5]}</span> ${v[8] ? GAL : ''}</td></tr>`).join('')}${end(to, 1)}
+    <div class="grid2 routeg"><div class="panel">${mapBox({ fit: true, line: [from && from[1], ...vs.map((v) => v[7]), to && to[1]].filter(Boolean), markers: [...vs.map((v, i) => ({ ll: v[7], tone: v[6], num: i + 1, label: v[1] + ' · ' + v[4] })), ...(from ? [{ ll: from[1], tone: 'ok', word: 'بداية', label: 'بداية اليوم · ' + from[0] }] : []), ...(to ? [{ ll: to[1], tone: 'none', word: 'نهاية', label: 'نهاية اليوم · ' + to[0] }] : [])] }, 420)}<span class="note">الخط هو أقرب طريق بين النقط، مش الطريق اللي المندوب مشيه بالظبط</span></div>
+    <div class="panel">${dayLen(d) ? `<b>مدة اليوم: ${dayLen(d)}</b>` : ''}<div class="tbl"><table><thead><tr><th>#</th><th>العميل</th><th>الوقت</th><th>من اللي قبلها</th></tr></thead><tbody>
+    ${end(from, 0)}${vs.map((v, i) => `<tr><td>${i + 1}</td><td>${esc(v[1])}<div class="note">${esc(v[2])}</div><span class="badge ${v[6]}">${v[5]}</span> ${v[8] ? GAL : ''}</td><td>${v[4]}</td><td>${i ? legText(vs[i - 1], v).replace(' · ', '<br>') : '<span class="note">أول زيارة</span>'}</td></tr>`).join('')}${end(to, 1)}
     </tbody></table></div></div></div>`;
   },
   visits: () => {
@@ -464,32 +669,8 @@ const PG = {
     </div></div>`;
   },
   reps: () => {
-    const t = S.terr[S.repSel] || [], cfg = S.cfg[S.repSel];
-    return `<div class="row" style="justify-content:space-between"><h1>المناديب</h1><button class="btn" data-act="toast" data-arg="في التطبيق الحقيقي هتكتب الاسم ورقم الموبايل وكلمة سر أولى">+ مندوب جديد</button></div>
-    <div class="split"><div class="listcol">${REPS.map((r) => `<button class="item ${r === S.repSel ? 'on' : ''}" data-act="rep" data-arg="${r}"><b>${r}</b><span class="note">نشط · ${(S.terr[r] || []).length} صلاحيات</span></button>`).join('')}</div>
-    <div class="detail panel"><h2>${esc(S.repSel)}</h2><span class="note">01xxxxxxxxx · نشط</span>
-      <h2 style="font-size:16px;margin-top:6px">المناطق اللي يشوفها</h2>
-      <div style="display:flex;flex-direction:column;gap:6px;max-height:460px;overflow:auto">${t.length ? t.map((x, j) => `<div class="tnode"><span><b>${x[0]} ${esc(x[1])}</b> <span class="note">${x[2] ? '· ' + esc(x[2]) : ''}${x[0] !== 'منطقة' ? ' · كل اللي تحته' : ''}</span></span>
-        <span class="row"><span class="badge ${x[3] ? 'wait' : 'ok'}">${x[3] ? `عملاء محددين: ${x[3].length}` : 'كل العملاء'}</span>
-        <button class="btn2 sm" data-act="pick" data-arg="${j}">${x[3] ? 'عدّل العملاء' : 'حدد عملاء'}</button>${x[3] ? `<button class="btn2 sm" data-act="pickall" data-arg="${j}">رجّع كل العملاء</button>` : ''}
-        <button class="btn2 red sm" data-act="unterr" data-arg="${j}">اسحب</button></span>
-        ${widened(S.repSel, j) ? `<div class="flag" style="flex-basis:100%">فيه صلاحية تانية بتغطي نفس المكان، فالتحديد هنا مش هيقلل كل اللي ${esc(S.repSel)} بيشوفه</div>` : ''}</div>`).join('') : '<div class="empty">مالوش مناطق، ومش هيشوف أي عميل</div>'}</div>
-      <div class="row" style="align-items:flex-end;margin-top:6px">
-        <div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="tl">المستوى</label><select id="tl" class="field" style="width:auto" data-tl="lvl">${['محافظة', 'مركز', 'منطقة'].map((o) => `<option ${S.tl.lvl === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
-        <div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="tg">المحافظة</label><select id="tg" class="field" style="width:auto" data-tl="g">${S.tree.map((g) => `<option ${S.tl.g === g[0] ? 'selected' : ''}>${esc(g[0])}</option>`).join('')}</select></div>
-        ${S.tl.lvl !== 'محافظة' ? `<div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="tm">المركز</label><select id="tm" class="field" style="width:auto" data-tl="m">${S.tree.find((g) => g[0] === S.tl.g)[1].map((m) => `<option ${S.tl.m === m[0] ? 'selected' : ''}>${esc(m[0])}</option>`).join('')}</select></div>` : ''}
-        ${S.tl.lvl === 'منطقة' ? `<div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="ta">المنطقة (اكتب أول الاسم)</label><input id="ta" class="field" list="tal" style="width:220px" autocomplete="off"><datalist id="tal">${((S.tree.find((g) => g[0] === S.tl.g)[1].find((m) => m[0] === S.tl.m) || [0, 0, []])[2]).map((a) => `<option value="${esc(a[0])}">`).join('')}</datalist></div>` : ''}
-        <button class="btn" data-act="addterr">أضف</button></div>
-      <h2 style="font-size:16px;margin-top:10px">نوع العملاء</h2>
-      <div class="row" role="group" aria-label="نوع العملاء">${TYPES.map((o) => `<button class="${cfg.type === o[0] ? 'btn' : 'btn2'} sm" aria-pressed="${cfg.type === o[0]}" data-act="ctype" data-arg="${o[0]}">${o[1]}</button>`).join('')}</div>
-      <div class="tnode" style="margin-top:6px"><span><b>يسمح بصور من المعرض</b><div class="note">${cfg.gallery ? 'مسموح. أي صورة من المعرض بيظهر عليها "من المعرض"' : 'مقفول. المندوب بيصوّر بالكاميرا بس'}</div></span>
-        <button class="switch ${cfg.gallery ? 'on' : ''}" role="switch" aria-checked="${cfg.gallery}" aria-label="يسمح بصور من المعرض" data-act="gallery"></button></div>
-      <div class="tnode"><span><b>يقدر يطلب مناطق</b><div class="note">${cfg.req ? 'مفتوح. بيبعت طلب وإنت توافق أو ترفض' : 'مقفول. زرار الطلب مش ظاهر عنده'}</div></span>${reqSwitch(S.repSel)}</div>
-      <div class="panel"><div class="row" style="justify-content:space-between"><b>عملاء مخفيين عنه: ${S.hidden[S.repSel].length}</b><button class="btn2 sm" data-act="hidepick">اختار مين يظهر له</button></div>
-        ${S.hidden[S.repSel].map((n) => `<div class="tnode"><span>${esc(n)}</span><button class="btn2 sm" data-act="unhide" data-arg="${esc(n)}">رجّعه</button></div>`).join('') || '<span class="note">كل العملاء ظاهرين له. اللي تخفيه مش هيظهر له حتى لو المنطقة كلها معاه، وهو مش هيعرف.</span>'}${granted(S.repSel).some((c) => !visTo(c[0], S.repSel)) ? `<span class="note">وفيه ${granted(S.repSel).filter((c) => !visTo(c[0], S.repSel)).length} مش ظاهر له من صفحة العملاء نفسها.</span>` : ''}</div>
-      <p class="note" style="margin:0">أي سحب أو إضافة بيتسجّل باسمك ووقته. والعملاء بيختفوا من تليفون المندوب مع أول تحديث.</p>
-      <div class="row"><button class="btn2 sm" data-act="toast" data-arg="في التطبيق الحقيقي بتكتب كلمة سر جديدة">تغيير كلمة السر</button><button class="btn2 red sm" data-act="toast" data-arg="في التطبيق الحقيقي المندوب مش هيقدر يدخل، ومش هيتحسب في الاشتراك">إيقاف المندوب</button></div>
-    </div></div>`;
+    return `<div class="row" style="justify-content:space-between"><h1>المناديب</h1><button class="btn2" style="margin-inline-start:auto" data-act="ana">التحليل</button><button class="btn" data-act="toast" data-arg="في التطبيق الحقيقي هتكتب الاسم ورقم الموبايل وكلمة سر أولى، والمندوب يكمّل باقي بياناته أول دخول">+ مندوب جديد</button></div>
+      <div class="filters"><input class="field" id="rq" type="search" style="flex:1 1 240px" placeholder="دوّر بالاسم أو الرقم" aria-label="دوّر على مندوب" value="${esc(S.rf.q)}">${repFilters()}</div><div id="rchips">${repChips()}</div><div id="rlist">${repRows()}</div>`;
   },
   rules: () => {
     const off = RULES.filter((r) => S.rules[r.id].off);
@@ -600,6 +781,8 @@ const MODALS = {
       <div class="row"><button class="btn" data-act="psave">احفظ</button><button class="btn2" data-act="closemodal">إلغاء</button></div>`
       : '<div class="empty">مفيش عملاء تختار منهم</div><div><button class="btn2" data-act="closemodal">رجوع</button></div>'}</div></div>`;
   },
+  info: () => `<div class="modal"><div role="dialog" aria-label="بيانات المندوب"><h2>بيانات ${esc(S.repSel)}</h2>${infoForm(S.repSel, true)}
+    <div class="row"><button class="btn" data-act="infosave">احفظ</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>`,
   gallery: () => `<div class="modal"><div role="dialog"><h2>تسمح لـ${esc(S.galRep)} بصور من المعرض؟</h2>
     <p style="margin:0;line-height:1.8">الصور من المعرض إثباتها أضعف من الكاميرا. هيظهر عليها "من المعرض"، والصورة القديمة هتروح للمراجعة. والموقع هيفضل إجباري.</p>
     <div class="row"><button class="btn" data-act="galyes">اسمح</button><button class="btn2" data-act="closemodal">إلغاء</button></div></div></div>`,
@@ -643,9 +826,10 @@ function render() {
   if (!S.tree) S.tree = JSON.parse(JSON.stringify(TREE));
   const counts = { review: S.review.length, locs: S.locs.length, reqs: S.reqs.length };
   document.getElementById('side').innerHTML = `<div class="brand">[اسم التطبيق]<div class="note" style="font-weight:600">شركة [اسم الشركة]</div></div>` +
-    PAGES.map((p) => `<button class="nav ${S.page === p[0] || (S.page === 'sheet' && p[0] === 'settings') ? 'on' : ''}" data-act="page" data-arg="${p[0]}"><span>${p[1]}</span>${counts[p[0]] ? `<span class="count">${counts[p[0]]}</span>` : ''}</button>`).join('');
+    PAGES.map((p) => `<button class="nav ${S.page === p[0] || (S.page === 'sheet' && p[0] === 'settings') ? 'on' : ''}" data-act="${p[0] === 'ana' ? 'ana' : 'page'}" data-arg="${p[0]}"><span>${p[1]}</span>${counts[p[0]] ? `<span class="count">${counts[p[0]]}</span>` : ''}</button>`).join('');
   mapSeq = 0; for (const k in MAPS) delete MAPS[k];
   document.getElementById('main').innerHTML = PG[S.page]();
+  drawOver();
   document.getElementById('modal').innerHTML = S.modal === 'upload' ? `<div class="modal"><div><h2>رفع عملاء من ملف</h2>
     <p class="note" style="margin:0">الملف فيه: الاسم، والنوع، والمحافظة، والمركز، والمنطقة، والموبايل، والموقع (اختياري)</p>
     <div class="panel" style="background:#FAFAF8"><b>عملاء_الشركة.csv</b>
@@ -657,7 +841,52 @@ function render() {
   buildMaps();
 }
 
+const repDetail = () => {
+    const t = S.terr[S.repSel] || [], cfg = S.cfg[S.repSel];
+    return `<div class="panel">
+      ${infoCard(S.repSel, 'panel')}
+      <h2 style="font-size:18px;margin-top:6px">المناطق اللي يشوفها</h2>
+      <div style="display:flex;flex-direction:column;gap:6px;max-height:460px;overflow:auto">${t.length ? t.map((x, j) => `<div class="tnode"><span><b>${x[0]} ${esc(x[1])}</b> <span class="note">${x[2] ? '· ' + esc(x[2]) : ''}${x[0] !== 'منطقة' ? ' · كل اللي تحته' : ''}</span></span>
+        <span class="row"><span class="badge ${x[3] ? 'wait' : 'ok'}">${x[3] ? `عملاء محددين: ${x[3].length}` : 'كل العملاء'}</span>
+        <button class="btn2 sm" data-act="pick" data-arg="${j}">${x[3] ? 'عدّل العملاء' : 'حدد عملاء'}</button>${x[3] ? `<button class="btn2 sm" data-act="pickall" data-arg="${j}">رجّع كل العملاء</button>` : ''}
+        <button class="btn2 red sm" data-act="unterr" data-arg="${j}">اسحب</button></span>
+        ${widened(S.repSel, j) ? `<div class="flag" style="flex-basis:100%">فيه صلاحية تانية بتغطي نفس المكان، فالتحديد هنا مش هيقلل كل اللي ${esc(S.repSel)} بيشوفه</div>` : ''}</div>`).join('') : '<div class="empty">مالوش مناطق، ومش هيشوف أي عميل</div>'}</div>
+      <div class="row" style="align-items:flex-end;margin-top:6px">
+        <div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="tl">المستوى</label><select id="tl" class="field" style="width:auto" data-tl="lvl">${['محافظة', 'مركز', 'منطقة'].map((o) => `<option ${S.tl.lvl === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+        <div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="tg">المحافظة</label><select id="tg" class="field" style="width:auto" data-tl="g">${S.tree.map((g) => `<option ${S.tl.g === g[0] ? 'selected' : ''}>${esc(g[0])}</option>`).join('')}</select></div>
+        ${S.tl.lvl !== 'محافظة' ? `<div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="tm">المركز</label><select id="tm" class="field" style="width:auto" data-tl="m">${S.tree.find((g) => g[0] === S.tl.g)[1].map((m) => `<option ${S.tl.m === m[0] ? 'selected' : ''}>${esc(m[0])}</option>`).join('')}</select></div>` : ''}
+        ${S.tl.lvl === 'منطقة' ? `<div style="display:flex;flex-direction:column;gap:4px"><label class="lbl" for="ta">المنطقة (اكتب أول الاسم)</label><input id="ta" class="field" list="tal" style="width:220px" autocomplete="off"><datalist id="tal">${((S.tree.find((g) => g[0] === S.tl.g)[1].find((m) => m[0] === S.tl.m) || [0, 0, []])[2]).map((a) => `<option value="${esc(a[0])}">`).join('')}</datalist></div>` : ''}
+        <button class="btn" data-act="addterr">أضف</button></div>
+      <h2 style="font-size:18px;margin-top:10px">نوع العملاء</h2>
+      <div class="row" role="group" aria-label="نوع العملاء">${TYPES.map((o) => `<button class="${cfg.type === o[0] ? 'btn' : 'btn2'} sm" aria-pressed="${cfg.type === o[0]}" data-act="ctype" data-arg="${o[0]}">${o[1]}</button>`).join('')}</div>
+      <div class="tnode" style="margin-top:6px"><span><b>يسمح بصور من المعرض</b><div class="note">${cfg.gallery ? 'مسموح. أي صورة من المعرض بيظهر عليها "من المعرض"' : 'مقفول. المندوب بيصوّر بالكاميرا بس'}</div></span>
+        <button class="switch ${cfg.gallery ? 'on' : ''}" role="switch" aria-checked="${cfg.gallery}" aria-label="يسمح بصور من المعرض" data-act="gallery"></button></div>
+      <div class="tnode"><span><b>يقدر يطلب مناطق</b><div class="note">${cfg.req ? 'مفتوح. بيبعت طلب وإنت توافق أو ترفض' : 'مقفول. زرار الطلب مش ظاهر عنده'}</div></span>${reqSwitch(S.repSel)}</div>
+      <div class="panel"><div class="row" style="justify-content:space-between"><b>عملاء مخفيين عنه: ${S.hidden[S.repSel].length}</b><button class="btn2 sm" data-act="hidepick">اختار مين يظهر له</button></div>
+        ${S.hidden[S.repSel].map((n) => `<div class="tnode"><span>${esc(n)}</span><button class="btn2 sm" data-act="unhide" data-arg="${esc(n)}">رجّعه</button></div>`).join('') || '<span class="note">كل العملاء ظاهرين له. اللي تخفيه مش هيظهر له حتى لو المنطقة كلها معاه، وهو مش هيعرف.</span>'}${granted(S.repSel).some((c) => !visTo(c[0], S.repSel)) ? `<span class="note">وفيه ${granted(S.repSel).filter((c) => !visTo(c[0], S.repSel)).length} مش ظاهر له من صفحة العملاء نفسها.</span>` : ''}</div>
+      <p class="note" style="margin:0">أي سحب أو إضافة بيتسجّل باسمك ووقته. والعملاء بيختفوا من تليفون المندوب مع أول تحديث.</p>
+      <div class="row"><button class="btn2 red sm" data-act="toast" data-arg="في التطبيق الحقيقي المندوب مش هيقدر يدخل، ومش هيتحسب في الاشتراك">إيقاف المندوب</button></div>
+    </div>`;
+};
+// النافذة اللي فوق الصفحة: التحليل، وصفحة المندوب
+let opener = null;
+const ovGo = (o) => { const prev = S.ov[S.ov.length - 2]; if (prev && prev.t === o.t && prev.r === o.r) S.ov.pop(); else S.ov.push(o); render(); };
+const OV = {
+  ana: (r) => [r ? 'تحليل ' + esc(r) : 'التحليل', AN_NOTE, `<div style="width:100%;max-width:520px">${anFilters()}</div><div class="anw">${anBody()}</div>`, r ? `<button class="btn2 sm" data-act="rep" data-arg="${esc(r)}">صفحة المندوب</button>` : ''],
+  rep: (r) => { const L = repFind(), at = L.indexOf(r); return [esc(r), isOff(r) ? 'موقوف: مش بيقدر يدخل' : 'نشط', repDetail(), `<button class="btn2 sm" data-act="anrep" data-arg="${esc(r)}">تحليل المندوب</button>${S.page === 'reps' && S.ov.length === 1 && at >= 0 && L.length > 1 ? `<button class="btn2 sm" data-act="repnear" data-arg="${esc(L[at - 1] || '')}" ${at ? '' : 'disabled'}>السابق</button><span class="note">${at + 1} من ${L.length}</span><button class="btn2 sm" data-act="repnear" data-arg="${esc(L[at + 1] || '')}" ${at < L.length - 1 ? '' : 'disabled'}>التالي</button>` : ''}`]; }
+};
+let ovShown = '';
+const drawOver = () => { const o = ovTop(), box = document.getElementById('overbox'), key = o ? o.t + '|' + o.r : '', old = box.querySelector('.obody'), y = old && key === ovShown ? old.scrollTop : 0, fresh = o && !ovShown; ovShown = key;
+  const w = document.querySelector('.wrap'); w.classList.toggle('blur', !!o); w.inert = !!o; document.body.style.overflow = o ? 'hidden' : '';
+  if (!o) { box.innerHTML = ''; return; }
+  const [t, sub, body, extra] = OV[o.t](o.r);
+  box.innerHTML = `<div class="over ${fresh ? 'in' : ''}"><div role="dialog" aria-modal="true" aria-labelledby="ovt"><div class="ohead">${S.ov.length > 1 ? '<button class="btn2 sm" data-act="ovback">→ رجوع</button>' : ''}<div><h1 id="ovt" style="font-size:22px">${t}</h1><span class="note">${sub}</span></div>${extra}<button class="x" data-act="ovclose" aria-label="اقفل">×</button></div><div class="obody">${body}</div></div></div>`;
+  box.querySelector('.obody').scrollTop = y; if (fresh) box.querySelector('.x').focus(); };
+document.addEventListener('click', (e) => { if (e.target.classList.contains('over')) ACT.ovclose(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.ov.length) S.modal ? set({ modal: null }) : ACT.ovclose(); });
 const ACT = {
+  ...INFO_ACT, infoedit: () => { infoOpen(S.info[S.repSel]); set({ modal: 'info' }); },
+  infosave: () => { const p = infoTake(true); if (!p) return; const r = S.repSel, twin = Object.keys(S.info).find((x) => x !== r && S.info[x].phone === p.phone); if (twin) { S.de = { phone: `رقم الدخول ده مع ${twin}` }; return render(); } S.info[r] = p; set({ modal: null }); toast('البيانات اتحفظت'); },
   rtoggle: (id) => { const st = S.rules[id]; if (st.off) { st.off = ''; logRule(id, 'اتشغّلت'); render(); toast('القاعدة رجعت تشتغل بنفس أرقامها'); } else if (ruleOf(id).warn) set({ modal: 'ruleOff', am: id }); else ACT.rpause(id); },
   rpause: (id) => { S.rules[id].off = today(); logRule(id, 'اتوقفت مؤقتًا'); set({ modal: null, am: null }); toast('القاعدة اتوقفت لحد ما تشغّلها'); },
   rundo: (id) => { delete S.rd[id]; render(); },
@@ -666,8 +895,8 @@ const ACT = {
     logRule(id, `من "${ruleText(r, S.rules[id].v)}" لـ"${ruleText(r, v)}"`);
     S.rules[id].v = v; delete S.rd[id]; if (id === 'range') S.range = v[0][0]; render(); toast('اتحفظ، وهيمشي على الزيارات الجاية');
   },
-  page: (a) => set({ page: a, modal: null }), sel: (a) => set({ sel: Number(a) }), locsel: (a) => set({ locSel: Number(a) }),
-  route: (a) => set({ page: 'route', routeRep: a }), rep: (a) => set({ repSel: a }), toast: (a) => toast(a),
+  page: (a) => set({ page: a, modal: null, ov: [] }), ana: () => ovGo({ t: 'ana', r: '' }), anrep: (r) => ovGo({ t: 'ana', r }), ovback: () => { S.ov.pop(); if (ovTop() && ovTop().t === 'rep') S.repSel = ovTop().r; render(); }, ovclose: () => { set({ ov: [] }); if (opener) { const b = [...document.querySelectorAll('.wrap [data-act]')].find((x) => x.dataset.act === opener[0] && x.dataset.arg === opener[1] && x.tagName === 'BUTTON'); if (b) b.focus({ preventScroll: true }); } }, anlow: (a) => { S.an.low = !!a; render(); }, sel: (a) => set({ sel: Number(a) }), locsel: (a) => set({ locSel: Number(a) }),
+  route: (a) => set({ page: 'route', routeRep: a, ov: [] }), rep: (a) => { S.repSel = a; ovGo({ t: 'rep', r: a }); }, repnear: (a) => { S.repSel = a; S.ov[S.ov.length - 1] = { t: 'rep', r: a }; render(); }, ...RF_ACT, ...AN_ACT, rfpage: (d) => { S.rf.page += Number(d); repDraw(); window.scrollTo(0, 0); }, toast: (a) => toast(a),
   decide: (a) => {
     const note = document.getElementById('tonote').value.trim();
     S.review.splice(Math.min(S.sel, S.review.length - 1), 1);
@@ -811,7 +1040,7 @@ const ACT = {
   upload: () => set({ modal: 'upload' }), closemodal: () => set({ modal: null }),
   doupload: () => { set({ modal: null }); toast('اترفع 117 عميل، واتعملت 5 مناطق جديدة'); }
 };
-document.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (el) ACT[el.dataset.act](el.dataset.arg); });
+document.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (!el) return; if (!S.ov.length) opener = [el.dataset.act, el.dataset.arg]; ACT[el.dataset.act](el.dataset.arg); });
 document.addEventListener('input', (e) => { if (!('aq' in e.target.dataset)) return; Object.assign(S.a, { q: e.target.value, sel: [], page: 0 }); const at = e.target.selectionStart; render(); const el = document.getElementById('aq'); el.focus(); el.setSelectionRange(at, at); });
 document.addEventListener('change', (e) => {
   const d = e.target.dataset;
